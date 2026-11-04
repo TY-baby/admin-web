@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.feitu.operate.mapper.DailyTimeMapper">
+    <select id="findTotalTime" resultType="RoomDailyData">
+        <![CDATA[
+        SELECT b.room_id                                                                     as roomId,
+               SUM(TIMESTAMPDIFF(SECOND, GREATEST(b.start_time, #{startTime}),
+                                         LEAST(IFNULL(b.end_time, #{endTime}), #{endTime}))) AS totalSeconds,
+               b.guild_id                                                                    as guildId
+        FROM broadcast_debut_log AS b
+        WHERE b.guild_id IS NOT NULL
+          AND (
+            (b.start_time BETWEEN #{startTime} AND #{endTime})
+                OR (b.end_time BETWEEN #{startTime} AND #{endTime})
+                OR (b.start_time <= #{startTime} AND (b.end_time >= #{endTime} OR b.end_time IS NULL))
+            )
+        GROUP BY b.room_id, b.guild_id
+        ]]>
+    </select>
+    <select id="findTotalFunds" resultType="RoomDailyData">
+        SELECT gal.room_id                      AS roomId,
+               gal.family_id                    AS guildId,
+               SUM(CASE
+                       WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                       ELSE gal.gift_price END) AS totalRevenue,
+               SUM(CASE
+                       WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                       ELSE gal.gift_price END) AS validRevenue,
+               0                                AS invalidRevenue
+        FROM gift_anchor_accept_log gal
+                 JOIN (SELECT user_id,
+                              anchor_id,
+                              family_id,
+                              live_room_id,
+                              sum(amount),
+                              order_id
+                       FROM money_anchor_bean_record
+                       GROUP BY order_id,
+                                user_id,
+                                anchor_id,
+                                family_id,
+                                live_room_id) mar ON gal.order_id = mar.order_id
+            AND gal.anchor_id = mar.anchor_id
+            AND gal.user_id = mar.user_id
+        WHERE gal.accept_time BETWEEN #{startTime} AND #{endTime}
+          AND gal.family_id IS NOT NULL
+          AND gal.room_id IS NOT NULL
+        GROUP BY gal.room_id,
+                 gal.family_id;
+    </select>
+    <insert id="addRoomDailyDataList" parameterType="java.util.List">
+        INSERT INTO broadcast_duration
+        (total_seconds, total_revenue, valid_revenue, invalid_revenue, date, room_id, guild_id,number_people)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+            #{item.totalSeconds},
+            #{item.totalRevenue},
+            #{item.validRevenue},
+            #{item.invalidRevenue},
+            #{item.date},
+            #{item.roomId},
+            #{item.guildId},
+            #{item.numberPeople}
+            )
+        </foreach>
+    </insert>
+    <select id="findRoomData" resultType="RoomDailyData">
+        select *
+        from broadcast_duration
+        where `date` between #{startTime} AND #{endTime}
+    </select>
+    <select id="findMaster" resultType="Long">
+        select occupant_id
+        from broadcast_room
+        where room_id = #{roomId}
+          and del_flag = 0
+    </select>
+    <insert id="insertRoomRewardsList" parameterType="java.util.List">
+        INSERT INTO broadcast_room_rewards
+        (room_id, guild_id, user_id, start_time, end_time,
+        total_daily_rewards, cycle_valid_revenue, cycle_return_point,
+        cycle_rewards, total_rewards)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.roomId}, #{item.guildId}, #{item.userId}, #{item.startTime},
+            #{item.endTime}, #{item.totalDailyRewards},
+            #{item.cycleValidRevenue}, #{item.cycleReturnPoint},
+            #{item.cycleRewards}, #{item.totalRewards})
+        </foreach>
+    </insert>
+    <select id="findRoomDataInApp" resultType="RoomDailyData">
+        SELECT id,
+               room_id         AS `roomId`,
+               guild_id        AS `guildId`,
+               total_seconds   AS `totalSeconds`,
+               total_revenue   AS `totalRevenue`,
+               valid_revenue   AS `validRevenue`,
+               invalid_revenue AS `invalidRevenue`,
+               `date`
+        FROM broadcast_duration
+        WHERE guild_id = #{guildId}
+          AND `date` BETWEEN #{startTime} AND #{endTime}
+    </select>
+    <select id="findTotalTimeByGuildId" resultType="RoomDailyData">
+        <![CDATA[
+        SELECT b.room_id                                                                     as roomId,
+               SUM(TIMESTAMPDIFF(SECOND, GREATEST(b.start_time, #{startTime}),
+                                         LEAST(IFNULL(b.end_time, #{endTime}), #{endTime}))) AS totalSeconds,
+               b.guild_id                                                                    as guildId
+        FROM broadcast_debut_log AS b
+        WHERE b.guild_id = #{guildId}
+          AND (
+            (b.start_time BETWEEN #{startTime} AND #{endTime})
+                OR (b.end_time BETWEEN #{startTime} AND #{endTime})
+                OR (b.start_time <= #{startTime} AND (b.end_time >= #{endTime} OR b.end_time IS NULL))
+            )
+        GROUP BY b.room_id, b.guild_id
+        ]]>
+    </select>
+    <select id="findTotalFundsByGuildId" resultType="RoomDailyData">
+        SELECT gal.room_id                      AS roomId,
+               gal.family_id                    AS guildId,
+               SUM(CASE
+                       WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                       ELSE gal.gift_price END) AS totalRevenue,
+               SUM(CASE
+                       WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                       ELSE gal.gift_price END) AS validRevenue,
+               0                                AS invalidRevenue
+        FROM gift_anchor_accept_log gal
+        WHERE gal.accept_time BETWEEN #{startTime} AND #{endTime}
+          AND gal.family_id = #{guildId}
+          AND gal.room_id IS NOT NULL
+        GROUP BY gal.room_id,
+                 gal.family_id;
+    </select>
+
+    <select id="findRoomDataInAppByUser" resultType="RoomDailyData">
+        SELECT
+        b.id,
+        b.room_id AS `roomId`,
+        b.guild_id AS `guildId`,
+        b.total_seconds AS `totalSeconds`,
+        b.total_revenue AS `totalRevenue`,
+        b.valid_revenue AS `validRevenue`,
+        b.invalid_revenue AS `invalidRevenue`,
+        b.date
+        FROM
+        broadcast_duration AS b
+        JOIN broadcast_room AS r ON b.room_id=r.room_id
+        WHERE r.occupant_id=#{userId} and r.del_flag = 0
+        <if test="startTime != null and endTime != null">
+            AND `date` BETWEEN #{startTime} AND #{endTime}
+        </if>
+    </select>
+    <select id="findTotalTimeByUser" resultType="RoomDailyData">
+        <![CDATA[
+        SELECT b.room_id                                                                     as roomId,
+               SUM(TIMESTAMPDIFF(SECOND, GREATEST(b.start_time, #{startTime}),
+                                         LEAST(IFNULL(b.end_time, #{endTime}), #{endTime}))) AS totalSeconds,
+               b.guild_id                                                                    as guildId,
+               r.occupant_id                                                                 as userId
+        FROM broadcast_debut_log AS b
+                 JOIN broadcast_room AS r ON b.room_id = r.room_id
+        WHERE r.occupant_id = #{userId}
+          and r.del_flag = 0
+          AND (
+            (b.start_time BETWEEN #{startTime} AND #{endTime})
+                OR (b.end_time BETWEEN #{startTime} AND #{endTime})
+                OR (b.start_time <= #{startTime} AND (b.end_time >= #{endTime} OR b.end_time IS NULL))
+            )
+        GROUP BY b.room_id, b.guild_id
+        ]]>
+    </select>
+    <select id="findTotalFundsByUser" resultType="RoomDailyData">
+        SELECT gal.room_id                      AS roomId,
+               gal.family_id                    AS guildId,
+               br.occupant_id                   AS userId,
+               SUM(CASE
+                       WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                       ELSE gal.gift_price END) AS totalRevenue,
+               SUM(CASE
+                       WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                       ELSE gal.gift_price END) AS validRevenue,
+               0                                AS invalidRevenue
+        FROM gift_anchor_accept_log gal
+                 JOIN broadcast_room br ON gal.room_id = br.room_id
+        WHERE gal.accept_time BETWEEN #{startTime} AND #{endTime}
+          and br.del_flag = 0
+          AND gal.room_id IS NOT NULL
+          AND br.occupant_id = #{userId}
+        GROUP BY gal.room_id,
+                 gal.family_id;
+    </select>
+    <select id="findNum" resultType="int">
+        SELECT count(DISTINCT anchor_id)
+        FROM gift_anchor_accept_log
+        WHERE room_id = #{roomId}
+          AND DATE (accept_time) = #{time};
+    </select>
+    <select id="findUser" resultType="AnchorStatistics">
+        SELECT
+        g.anchor_id AS anchorId,
+        i.nick_name AS nickName,
+        g.family_id AS isFamily,
+        SUM( CASE WHEN g.gift_kind_id = 98 THEN g.gift_price * g.gift_num ELSE g.gift_price END ) AS totalValue,
+        SUM(
+        CASE
+        WHEN g.gift_microphone_type = 1 THEN
+        ( CASE WHEN g.gift_kind_id = 98 THEN g.gift_price * g.gift_num ELSE g.gift_price END ) ELSE 0
+        END
+        ) AS onMicrophoneValue,
+        SUM(
+        CASE
+        WHEN g.gift_microphone_type = 0 THEN
+        ( CASE WHEN g.gift_kind_id = 98 THEN g.gift_price * g.gift_num ELSE g.gift_price END ) ELSE 0
+        END
+        ) AS offMicrophoneValue
+        FROM
+        gift_anchor_accept_log g
+        JOIN sys_user_information i ON g.anchor_id = i.id
+        WHERE
+        <if test="startTime != null and endTime != null">
+            <if test="startTime == endTime ">
+                accept_time BETWEEN CONCAT(#{startTime}, ' 00:00:00') AND CONCAT(#{startTime}, ' 23:59:59')
+            </if>
+            <if test="startTime != endTime">
+                accept_time BETWEEN CONCAT(#{startTime}, ' 00:00:00') AND CONCAT(#{endTime}, ' 23:59:59')
+            </if>
+            AND
+        </if>
+        room_id = #{roomId}
+        GROUP BY
+        g.anchor_id,
+        isFamily
+    </select>
+    <select id="findRoom" resultType="Long">
+        SELECT room_id
+        FROM broadcast_room
+        WHERE occupant_id = #{userId}
+          AND room_type = 1
+          and del_flag = 0
+    </select>
+    <insert id="addTemporarilyRoomDate" parameterType="java.util.List">
+        INSERT INTO broadcast_duration
+        (total_seconds, total_revenue, valid_revenue, invalid_revenue, date, room_id,
+        guild_id,number_people,is_temporarily)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+            #{item.totalSeconds},
+            #{item.totalRevenue},
+            #{item.validRevenue},
+            #{item.invalidRevenue},
+            #{item.date},
+            #{item.roomId},
+            #{item.guildId},
+            #{item.numberPeople},
+            1
+            )
+        </foreach>
+    </insert>
+    <delete id="deleteTemporarily">
+        DELETE
+        FROM broadcast_duration
+        WHERE is_temporarily = 1
+    </delete>
+    <select id="findTemporarilyRoomData" resultType="RoomDailyData">
+        <![CDATA[
+        SELECT t.roomId,
+               t.guildId,
+               COALESCE(t.totalSeconds, 0) AS totalSeconds,
+               COALESCE(f.totalRevenue, 0) AS totalRevenue,
+               COALESCE(f.validRevenue, 0) AS validRevenue,
+               0                           AS invalidRevenue
+        FROM (SELECT b.room_id                                                               AS roomId,
+                     b.guild_id                                                              AS guildId,
+                     SUM(
+                             TIMESTAMPDIFF(
+                                 SECOND, GREATEST(b.start_time, #{startTime}),
+                                         LEAST(IFNULL(b.end_time, #{endTime}), #{endTime}))) AS totalSeconds
+              FROM broadcast_debut_log AS b
+              WHERE b.guild_id IS NOT NULL
+                AND (
+                  (b.start_time BETWEEN #{startTime} AND #{endTime})
+                      OR (b.end_time BETWEEN #{startTime} AND #{endTime})
+                      OR (
+                      b.start_time <= #{startTime} AND (b.end_time >= #{endTime}
+                          OR b.end_time IS NULL
+                          ))
+                  )
+              GROUP BY b.room_id,
+                       b.guild_id) t
+                 LEFT JOIN (SELECT gal.room_id                      AS roomId,
+                                   gal.family_id                    AS guildId,
+                                   SUM(CASE
+                                           WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                                           ELSE gal.gift_price END) AS totalRevenue,
+                                   SUM(CASE
+                                           WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                                           ELSE gal.gift_price END) AS validRevenue,
+                                   0                                AS invalidRevenue
+
+                            from gift_anchor_accept_log gal where gal.accept_time BETWEEN #{startTime} AND #{endTime}
+                            GROUP BY gal.room_id,gal.family_id) f ON t.roomId = f.roomId
+            AND t.guildId = f.guildId
+        UNION
+        SELECT f.roomId,
+               f.guildId,
+               COALESCE(t.totalSeconds, 0),
+               COALESCE(f.totalRevenue, 0),
+               COALESCE(f.validRevenue, 0),
+               COALESCE(f.invalidRevenue, 0)
+        FROM (SELECT gal.room_id                      AS roomId,
+                     gal.family_id                    AS guildId,
+                     SUM(CASE
+                             WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                             ELSE gal.gift_price END) AS totalRevenue,
+                     SUM(CASE
+                             WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num
+                             ELSE gal.gift_price END) AS validRevenue,
+                     0                                AS invalidRevenue
+
+              from gift_anchor_accept_log gal where gal.accept_time BETWEEN #{startTime} AND #{endTime}
+              GROUP BY gal.room_id,gal.family_id) f
+                 LEFT JOIN (SELECT b.room_id                                                               AS roomId,
+                                   b.guild_id                                                              AS guildId,
+                                   SUM(
+                                           TIMESTAMPDIFF(
+                                               SECOND, GREATEST(b.start_time, #{startTime}),
+                                                       LEAST(IFNULL(b.end_time, #{endTime}), #{endTime}))) AS totalSeconds
+                            FROM broadcast_debut_log AS b
+                            WHERE b.guild_id IS NOT NULL
+                              AND (
+                                (b.start_time BETWEEN #{startTime} AND #{endTime})
+                                    OR (b.end_time BETWEEN #{startTime} AND #{endTime})
+                                    OR (
+                                    b.start_time <= #{startTime} AND (b.end_time >= #{endTime}
+                                        OR b.end_time IS NULL
+                                        ))
+                                )
+                            GROUP BY b.room_id,
+                                     b.guild_id) t ON f.roomId = t.roomId
+            AND f.guildId = t.guildId;
+        ]]>
+    </select>
+
+    <!--    <select id="findTemporarilyRoomData" resultType="RoomDailyData">-->
+    <!--        <![CDATA[-->
+    <!--        SELECT-->
+    <!--        t.roomId,-->
+    <!--        t.guildId,-->
+    <!--        COALESCE(t.totalSeconds, 0) as totalSeconds,-->
+    <!--        COALESCE(f.totalRevenue, 0) as totalRevenue,-->
+    <!--        COALESCE(f.validRevenue, 0) as validRevenue,-->
+    <!--        COALESCE(f.invalidRevenue, 0) as invalidRevenue-->
+    <!--        FROM-->
+    <!--        (SELECT-->
+    <!--        b.room_id as roomId,-->
+    <!--        b.guild_id as guildId,-->
+    <!--        SUM(TIMESTAMPDIFF(SECOND, GREATEST(b.start_time, #{startTime}), LEAST(IFNULL(b.end_time, #{endTime}), #{endTime}))) AS totalSeconds-->
+    <!--        FROM-->
+    <!--        broadcast_debut_log AS b-->
+    <!--        WHERE-->
+    <!--        b.guild_id IS NOT NULL AND (-->
+    <!--        (b.start_time BETWEEN #{startTime} AND #{endTime})-->
+    <!--        OR (b.end_time BETWEEN #{startTime} AND #{endTime})-->
+    <!--        OR (b.start_time <= #{startTime} AND (b.end_time >= #{endTime} OR b.end_time IS NULL))-->
+    <!--        )-->
+    <!--        GROUP BY-->
+    <!--        b.room_id, b.guild_id) t-->
+    <!--        LEFT JOIN-->
+    <!--        (SELECT-->
+    <!--        gal.room_id as roomId,-->
+    <!--        gal.family_id as guildId,-->
+    <!--        SUM(CASE-->
+    <!--                WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                ELSE gal.gift_price end) AS totalRevenue,-->
+    <!--        SUM(CASE-->
+    <!--        WHEN gal.family_id = mar.family_id AND gal.gift_microphone_type = 1 THEN (CASE-->
+    <!--                                                                                      WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                                                                                      ELSE gal.gift_price end)-->
+    <!--        ELSE 0-->
+    <!--        END) AS validRevenue,-->
+    <!--        SUM(CASE-->
+    <!--        WHEN (mar.family_id IS NULL OR gal.family_id != mar.family_id) AND gal.gift_microphone_type = 1 THEN (CASE-->
+    <!--                                                                                                                  WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                                                                                                                  ELSE gal.gift_price end)-->
+    <!--        ELSE 0-->
+    <!--        END) +-->
+    <!--        SUM(CASE-->
+    <!--        WHEN gal.gift_microphone_type = 0 THEN (CASE-->
+    <!--                                                    WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                                                    ELSE gal.gift_price end)-->
+    <!--        ELSE 0-->
+    <!--        END) AS invalidRevenue-->
+    <!--        FROM-->
+    <!--        gift_anchor_accept_log gal-->
+    <!--        JOIN-->
+    <!--        money_anchor_bean_record mar ON gal.order_id = mar.order_id AND gal.anchor_id = mar.anchor_id AND gal.user_id = mar.user_id-->
+    <!--        WHERE-->
+    <!--        gal.accept_time BETWEEN #{startTime} AND #{endTime}-->
+    <!--        AND gal.family_id is not NULL-->
+    <!--        AND gal.room_id is not NULL-->
+    <!--        GROUP BY-->
+    <!--        gal.room_id, gal.family_id) f-->
+    <!--        ON t.roomId = f.roomId AND t.guildId = f.guildId-->
+    <!--        UNION-->
+    <!--        SELECT-->
+    <!--        f.roomId,-->
+    <!--        f.guildId,-->
+    <!--        COALESCE(t.totalSeconds, 0),-->
+    <!--        COALESCE(f.totalRevenue, 0),-->
+    <!--        COALESCE(f.validRevenue, 0),-->
+    <!--        COALESCE(f.invalidRevenue, 0)-->
+    <!--        FROM-->
+    <!--        (SELECT-->
+    <!--        gal.room_id as roomId,-->
+    <!--        gal.family_id as guildId,-->
+    <!--        SUM(CASE-->
+    <!--                WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                ELSE gal.gift_price end) AS totalRevenue,-->
+    <!--        SUM(CASE-->
+    <!--        WHEN gal.family_id = mar.family_id AND gal.gift_microphone_type = 1 THEN (CASE-->
+    <!--                                                                                      WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                                                                                      ELSE gal.gift_price end)-->
+    <!--        ELSE 0-->
+    <!--        END) AS validRevenue,-->
+    <!--        SUM(CASE-->
+    <!--        WHEN (mar.family_id IS NULL OR gal.family_id != mar.family_id) AND gal.gift_microphone_type = 1 THEN (CASE-->
+    <!--                                                                                                                  WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                                                                                                                  ELSE gal.gift_price end)-->
+    <!--        ELSE 0-->
+    <!--        END) +-->
+    <!--        SUM(CASE-->
+    <!--        WHEN gal.gift_microphone_type = 0 THEN (CASE-->
+    <!--                                                    WHEN gal.gift_kind_id = 98 THEN gal.gift_price * gal.gift_num-->
+    <!--                                                    ELSE gal.gift_price end)-->
+    <!--        ELSE 0-->
+    <!--        END) AS invalidRevenue-->
+    <!--        FROM-->
+    <!--        gift_anchor_accept_log gal-->
+    <!--        JOIN-->
+    <!--        money_anchor_bean_record mar ON gal.order_id = mar.order_id AND gal.anchor_id = mar.anchor_id AND gal.user_id = mar.user_id-->
+    <!--        WHERE-->
+    <!--        gal.accept_time BETWEEN #{startTime} AND #{endTime}-->
+    <!--        AND gal.family_id is not NULL-->
+    <!--        AND gal.room_id is not NULL-->
+    <!--        GROUP BY-->
+    <!--        gal.room_id, gal.family_id) f-->
+    <!--        LEFT JOIN-->
+    <!--        (SELECT-->
+    <!--        b.room_id as roomId,-->
+    <!--        b.guild_id as guildId,-->
+    <!--        SUM(TIMESTAMPDIFF(SECOND, GREATEST(b.start_time, #{startTime}), LEAST(IFNULL(b.end_time, #{endTime}), #{endTime}))) AS totalSeconds-->
+    <!--        FROM-->
+    <!--        broadcast_debut_log AS b-->
+    <!--        WHERE-->
+    <!--        b.guild_id IS NOT NULL AND (-->
+    <!--        (b.start_time BETWEEN #{startTime} AND #{endTime})-->
+    <!--        OR (b.end_time BETWEEN #{startTime} AND #{endTime})-->
+    <!--        OR (b.start_time <= #{startTime} AND (b.end_time >= #{endTime} OR b.end_time IS NULL))-->
+    <!--        )-->
+    <!--        GROUP BY-->
+    <!--        b.room_id, b.guild_id) t-->
+    <!--        ON f.roomId = t.roomId AND f.guildId = t.guildId;-->
+    <!--        ]]>-->
+    <!--    </select>-->
+    <select id="findRoomDataInAppByGuildId" resultType="com.feitu.operate.domain.RoomDailyData">
+        SELECT b.id,
+               b.room_id         AS `roomId`,
+               b.guild_id        AS `guildId`,
+               b.total_seconds   AS `totalSeconds`,
+               b.total_revenue   AS `totalRevenue`,
+               b.valid_revenue   AS `validRevenue`,
+               b.invalid_revenue AS `invalidRevenue`,
+               b.date
+        FROM broadcast_duration AS b
+                 JOIN broadcast_room AS r ON b.room_id = r.room_id
+        WHERE b.guild_id = #{guildId}
+          and r.del_flag = 0
+    </select>
+</mapper>
+
+
+        <!--        SELECT-->
+        <!--        gugl.room_id as roomId,-->
+        <!--        gugl.family_id as guildId,-->
+        <!--        SUM(gugl.gift_price) AS totalRevenue,-->
+        <!--        SUM(CASE-->
+        <!--        WHEN gugl.family_id = mar.family_id AND gaal.gift_microphone_type = 1 THEN gugl.gift_price-->
+        <!--        ELSE 0-->
+        <!--        END) AS validRevenue,-->
+        <!--        SUM(CASE-->
+        <!--        WHEN (mar.family_id IS NULL OR gugl.family_id != mar.family_id) AND gaal.gift_microphone_type = 1 THEN gugl.gift_price-->
+        <!--        ELSE 0-->
+        <!--        END) +-->
+        <!--        SUM(CASE-->
+        <!--        WHEN gaal.gift_microphone_type = 0 THEN gugl.gift_price-->
+        <!--        ELSE 0-->
+        <!--        END) AS invalidRevenue-->
+        <!--        FROM-->
+        <!--        gift_user_give_log gugl-->
+        <!--        JOIN-->
+        <!--        money_anchor_bean_record mar ON gugl.order_id = mar.order_id AND gugl.anchor_id=mar.anchor_id AND gugl.user_id = mar.user_id-->
+        <!--        JOIN gift_anchor_accept_log gaal ON gugl.order_id=gaal.order_id AND gugl.anchor_id=gaal.anchor_id AND gugl.user_id=gaal.user_id-->
+        <!--        WHERE-->
+        <!--        gugl.give_time BETWEEN '2023-12-13 00:00:00' AND '2023-12-13 23:59:59'-->
+        <!--        AND gugl.family_id is not NULL-->
+        <!--        GROUP BY-->
+        <!--        gugl.room_id,gugl.family_id;-->
+
+
+        <!--        SELECT-->
+        <!--        gal.room_id as roomId,-->
+        <!--        gal.family_id as guildId,-->
+        <!--        SUM(gal.gift_price) AS totalRevenue,-->
+        <!--        SUM(CASE-->
+        <!--        WHEN gal.family_id = mar.family_id AND gal.gift_microphone_type = 1 THEN gal.gift_price-->
+        <!--        ELSE 0-->
+        <!--        END) AS validRevenue,-->
+        <!--        SUM(CASE-->
+        <!--        WHEN (mar.family_id IS NULL OR gal.family_id != mar.family_id) AND gal.gift_microphone_type = 1 THEN gal.gift_price-->
+        <!--        ELSE 0-->
+        <!--        END) +-->
+        <!--        SUM(CASE-->
+        <!--        WHEN gal.gift_microphone_type = 0 THEN gal.gift_price-->
+        <!--        ELSE 0-->
+        <!--        END) AS invalidRevenue-->
+        <!--        FROM-->
+        <!--        gift_anchor_accept_log gal-->
+        <!--        JOIN-->
+        <!--        money_anchor_bean_record mar ON gal.order_id = mar.order_id AND gal.anchor_id=mar.anchor_id AND gal.user_id = mar.user_id-->
+        <!--        WHERE-->
+        <!--        gal.accept_time BETWEEN '2023-12-13 00:00:00' AND '2023-12-13 23:59:59'-->
+        <!--        AND gal.family_id is not NULL-->
+        <!--        GROUP BY-->
+        <!--        gal.room_id,gal.family_id;-->
+
+
+        <!--        SELECT sum(consume_diamond) FROM money_user_consume_record-->

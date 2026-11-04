@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastBlacklistMapper">
+    
+    <resultMap type="BroadcastBlacklist" id="BroadcastBlacklistResult">
+        <result property="blacklistId"    column="blacklist_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="blacklistNotes"    column="blacklist_notes"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+    <resultMap type="BroadcastBlacklistVo" id="BroadcastBlacklistVoResult">
+        <result property="blacklistId"    column="blacklist_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="blacklistNotes"    column="blacklist_notes"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectBroadcastBlacklistVo">
+        select blacklist_id, user_id, room_id, blacklist_notes, create_time, create_by, update_time, update_by, del_flag from broadcast_blacklist
+    </sql>
+
+    <select id="selectBroadcastBlacklistList" parameterType="BroadcastBlacklist" resultMap="BroadcastBlacklistResult">
+        select bb.*,sui.avatar,sui.nick_name user_name,sui.sex
+        from broadcast_blacklist bb
+        left JOIN sys_user_information sui on bb.user_id=sui.id
+        left  join sys_user_app su on su.user_id=sui.id
+        where su.del_flag=0
+        and bb.del_flag = 0
+            <if test="userId != null "> and bb.user_id like concat('%', #{userId},'%')</if>
+            <if test="roomId != null "> and bb.room_id like concat('%',#{roomId},'%') </if>
+            <if test="userName != null "> and sui.nick_name like concat('%',#{userName},'%') </if>
+            <if test="blacklistNotes != null  and blacklistNotes != ''"> and bb.blacklist_notes like concat('%',#{blacklistNotes},'%')</if>
+        ORDER BY bb.create_time DESC
+
+    </select>
+
+    <select id="blacklistList" parameterType="BroadcastBlacklist" resultMap="BroadcastBlacklistVoResult">
+        select bb.blacklist_id,  bb.user_id,  bb.room_id,  bb.blacklist_notes,sui.avatar,sui.nick_name user_name
+        from broadcast_blacklist bb
+        left JOIN sys_user_information sui on  bb.user_id=sui.id
+        where  bb.del_flag=0
+        <if test="userId != null ">and bb.user_id = #{userId}</if>
+        <if test="roomId != null ">and bb.room_id = #{roomId}</if>
+    </select>
+
+    <select id="selectBroadcastBlacklistByBlacklistId" parameterType="Long" resultMap="BroadcastBlacklistResult">
+        <include refid="selectBroadcastBlacklistVo"/>
+        where blacklist_id = #{blacklistId}
+    </select>
+        
+    <insert id="insertBroadcastBlacklist" parameterType="BroadcastBlacklist">
+        insert into broadcast_blacklist
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="blacklistId != null">blacklist_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="blacklistNotes != null">blacklist_notes,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="blacklistId != null">#{blacklistId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="blacklistNotes != null">#{blacklistNotes},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastBlacklist" parameterType="BroadcastBlacklist">
+        update broadcast_blacklist
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="blacklistNotes != null">blacklist_notes = #{blacklistNotes},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where blacklist_id = #{blacklistId}
+    </update>
+
+    <delete id="deleteBroadcastBlacklistByBlacklistId" parameterType="Long">
+        delete from broadcast_blacklist where blacklist_id = #{blacklistId}
+    </delete>
+
+    <delete id="deleteBroadcastBlacklistByBlacklistIds" parameterType="String">
+        delete from broadcast_blacklist where blacklist_id in 
+        <foreach item="blacklistId" collection="array" open="(" separator="," close=")">
+            #{blacklistId}
+        </foreach>
+    </delete>
+</mapper>

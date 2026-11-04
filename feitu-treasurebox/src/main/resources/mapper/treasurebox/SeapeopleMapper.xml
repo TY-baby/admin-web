@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.SeapeopleMapper">
+
+    <resultMap type="Seapeople" id="SeapeopleResult">
+        <result property="id"    column="id"    />
+        <result property="kind"    column="kind"    />
+        <result property="pic"    column="pic"    />
+        <result property="probability"    column="probability"    />
+        <result property="fixedMultiple"    column="fixed_multiple"    />
+        <result property="insertTime"    column="insert_time"    />
+    </resultMap>
+
+    <sql id="selectSeapeopleVo">
+        select id, kind, pic, probability, fixed_multiple, insert_time from feitu_seapeople
+    </sql>
+
+    <select id="selectSeapeopleList" parameterType="Seapeople" resultMap="SeapeopleResult">
+        <include refid="selectSeapeopleVo"/>
+        <where>
+            <if test="kind != null  and kind != ''"> and kind = #{kind}</if>
+            <if test="pic != null  and pic != ''"> and pic = #{pic}</if>
+            <if test="probability != null "> and probability = #{probability}</if>
+            <if test="fixedMultiple != null "> and fixed_multiple = #{fixedMultiple}</if>
+            <if test="insertTime != null "> and insert_time = #{insertTime}</if>
+        </where>
+    </select>
+
+    <select id="selectSeapeopleById" parameterType="Long" resultMap="SeapeopleResult">
+        <include refid="selectSeapeopleVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectAll" resultType="com.feitu.treasurebox.domain.Seapeople">
+        select id, kind, pic, probability, fixed_multiple, insert_time from feitu_seapeople
+    </select>
+
+    <insert id="insertSeapeople" parameterType="Seapeople" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_seapeople
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="kind != null">kind,</if>
+            <if test="pic != null">pic,</if>
+            <if test="probability != null">probability,</if>
+            <if test="fixedMultiple != null">fixed_multiple,</if>
+            <if test="insertTime != null">insert_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="kind != null">#{kind},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="probability != null">#{probability},</if>
+            <if test="fixedMultiple != null">#{fixedMultiple},</if>
+            <if test="insertTime != null">#{insertTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSeapeople" parameterType="Seapeople">
+        update feitu_seapeople
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="kind != null">kind = #{kind},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="probability != null">probability = #{probability},</if>
+            <if test="fixedMultiple != null">fixed_multiple = #{fixedMultiple},</if>
+            <if test="insertTime != null">insert_time = #{insertTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSeapeopleById" parameterType="Long">
+        delete from feitu_seapeople where id = #{id}
+    </delete>
+
+    <delete id="deleteSeapeopleByIds" parameterType="String">
+        delete from feitu_seapeople where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

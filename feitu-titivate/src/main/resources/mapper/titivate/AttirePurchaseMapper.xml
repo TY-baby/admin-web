@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.titivate.mapper.AttirePurchaseMapper">
+
+    <resultMap type="com.feitu.titivate.domain.AttirePurchase" id="AttirePurchaseResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="username" column="username"/>
+        <result property="shopId"    column="shop_id"    />
+        <result property="shopName" column="shop_name"/>
+        <result property="purchasePrice" column="purchase_price"/>
+        <result property="purchaseTime"    column="purchase_time"    />
+        <result property="status" column="status"/>
+        <result property="recipientId" column="recipient_id"/>
+        <result property="recipient" column="recipient"/>
+    </resultMap>
+
+    <sql id="selectAttirePurchaseVo">
+        select id, user_id, shop_id,purchase_price, purchase_time from attire_purchase
+    </sql>
+    <sql id="selectAttirePurchaseList">
+        SELECT
+            ap.id,
+            ap.user_id,
+            u.nick_name username,
+            ap.shop_id,
+            ats.shop_name shop_name,
+            ap.purchase_price,
+            ap.purchase_time,
+            ap.status,
+            ap.recipient_id,
+            ( SELECT nick_name FROM sys_user_information WHERE id = ap.recipient_id ) AS recipient
+        FROM
+            attire_purchase ap
+                JOIN sys_user_information u ON ap.user_id = u.id
+                JOIN attire_shop ats ON ap.shop_id = ats.id
+    </sql>
+
+    <select id="selectAttirePurchaseList" parameterType="AttirePurchase" resultMap="AttirePurchaseResult">
+        <include refid="selectAttirePurchaseList"/>
+        <where>
+            <if test="userId != null "> and ap.user_id = #{userId}</if>
+            <if test="shopId != null "> and ap.shop_id = #{shopId}</if>
+            <if test="purchaseTime != null "> and ap.purchase_time = #{purchaseTime}</if>
+            <if test="createDate1 !=null and createDate2 !=null">and o.oper_time between #{createDate1} and #{createDate2} </if>
+        </where> order by ap.purchase_time desc
+    </select>
+
+    <select id="selectAttirePurchaseById" parameterType="Long" resultMap="AttirePurchaseResult">
+        <include refid="selectAttirePurchaseVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertAttirePurchase" parameterType="AttirePurchase" useGeneratedKeys="true" keyProperty="id">
+        insert into attire_purchase
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="shopId != null">shop_id,</if>
+            <if test="purchasePrice != null">purchase_price,</if>
+             purchase_time,
+            <if test="status !=null">status,</if>
+            <if test="recipientId !=null">recipient_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="shopId != null">#{shopId},</if>
+            <if test="purchasePrice != null">#{purchasePrice},</if>
+             now(),
+            <if test="status !=null">#{status},</if>
+            <if test="recipientId !=null">#{recipientId},</if>
+
+         </trim>
+    </insert>
+
+    <update id="updateAttirePurchase" parameterType="AttirePurchase">
+        update attire_purchase
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="shopId != null">shop_id = #{shopId},</if>
+            <if test="purchaseTime != null">purchase_time = #{purchaseTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAttirePurchaseById" parameterType="Long">
+        delete from attire_purchase where id = #{id}
+    </delete>
+
+    <delete id="deleteAttirePurchaseByIds" parameterType="String">
+        delete from attire_purchase where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

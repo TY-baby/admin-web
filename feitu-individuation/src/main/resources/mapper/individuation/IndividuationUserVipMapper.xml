@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.individuation.mapper.IndividuationUserVipMapper">
+
+    <resultMap type="IndividuationUserVip" id="IndividuationUserVipResult">
+        <result property="userVipId"    column="user_vip_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="vipId"    column="vip_id"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="vipOff"    column="vip_off"    />
+    </resultMap>
+
+    <sql id="selectIndividuationUserVipVo">
+        select user_vip_id, user_id, vip_id, start_time, end_time, del_flag, order_no,vip_off from individuation_user_vip
+    </sql>
+
+    <select id="selectIndividuationUserVipList" parameterType="IndividuationUserVip" resultMap="IndividuationUserVipResult">
+        select iuv.*,iv.vip_type,sui.avatar,sui.nick_name,sui.sex,iuv.vip_off from individuation_user_vip iuv
+        LEFT JOIN individuation_vip iv on iuv.vip_id=iv.vip_id
+        LEFT JOIN sys_user_information sui on iuv.user_id=sui.id
+        LEFT JOIN sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag = 0  and iuv.del_flag = 0
+            <if test="userId != null "> and iuv.user_id like concat('%', #{userId}, '%')</if>
+            <if test="nickName != null and nickName != ''"> and sui.nick_name like concat('%',  #{nickName}, '%')</if>
+            <if test="orderNo != null  and orderNo != ''"> and iuv.order_no like concat('%', #{orderNo}, '%')</if>
+            <if test="vipOff != null  and vipOff != ''"> and iuv.vip_off = #{vipOff}</if>
+            <if test="params !=null and params != ''">
+                <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != ''">
+                    and iuv.start_time between #{params.beginTime} and #{params.endTime}
+                </if>
+            </if>
+    </select>
+
+    <select id="selectIndividuationUserVipByUserVipId" parameterType="Long" resultMap="IndividuationUserVipResult">
+        <include refid="selectIndividuationUserVipVo"/>
+        where user_vip_id = #{userVipId} and del_flag = 0
+    </select>
+
+    <insert id="insertIndividuationUserVip" parameterType="IndividuationUserVip">
+        insert into individuation_user_vip
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            user_vip_id,
+            <if test="userId != null">user_id,</if>
+            <if test="vipId != null">vip_id,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="orderNo != null">order_no,</if>
+            <if test="vipOff != null">vip_off,</if>
+         </trim>
+        SELECT (SELECT IFNULL(user_vip_id, NULL) FROM individuation_user_vip where user_id=
+        <if test="userId != null">#{userId}),</if>
+        <trim suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="vipId != null">#{vipId},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="vipOff != null">#{vipOff},</if>
+         </trim>
+        ON DUPLICATE KEY UPDATE
+        <if test="userId != null">user_id=VALUES(user_id),</if>
+        <if test="vipId != null">vip_id=VALUES(vip_id),</if>
+        <if test="startTime != null">start_time=VALUES(start_time),</if>
+        <if test="endTime != null">end_time=VALUES(end_time),</if>
+        <if test="orderNo != null">order_no=VALUES(order_no),</if>
+        <if test="vipOff != null">vip_off=VALUES(vip_off),</if>
+        del_flag= '0'
+    </insert>
+
+    <update id="updateIndividuationUserVip" parameterType="IndividuationUserVip">
+        update individuation_user_vip
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="vipId != null">vip_id = #{vipId},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="vipOff != null">vip_off = #{vipOff},</if>
+        </trim>
+        where user_vip_id = #{userVipId}
+    </update>
+
+    <delete id="deleteIndividuationUserVipByUserVipId" parameterType="Long">
+        delete from individuation_user_vip where user_vip_id = #{userVipId}
+    </delete>
+
+    <delete id="deleteIndividuationUserVipByUserVipIds" parameterType="String">
+        delete from individuation_user_vip where user_vip_id in
+        <foreach item="userVipId" collection="array" open="(" separator="," close=")">
+            #{userVipId}
+        </foreach>
+    </delete>
+
+    <update id="jobUserVip">
+        UPDATE individuation_user_vip set del_flag=1 where  DATE_SUB( NOW(), INTERVAL 10 SECOND)>end_time
+    </update>
+    <update id="vipSwitch">
+        UPDATE individuation_user_vip
+        set vip_off= CASE
+                         WHEN vip_off = 1 THEN 0
+                         WHEN vip_off = 0 THEN 1
+                         ELSE vip_off END
+        where user_id = #{userId} and del_flag = 0
+
+    </update>
+    <select id="checkNowUserId" resultType="IndividuationUserVip" >
+        select *
+        from individuation_user_vip
+        where user_id = #{userId}
+          and del_flag = 0
+    </select>
+    <select id="findSwitchStatus" resultType="java.lang.String">
+        select vip_off
+        from individuation_user_vip
+        where user_id = #{value}
+          and del_flag = 0
+          and end_time > NOW()
+    </select>
+
+</mapper>

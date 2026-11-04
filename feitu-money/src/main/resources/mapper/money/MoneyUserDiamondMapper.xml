@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyUserDiamondMapper">
+
+    <resultMap type="MoneyUserDiamond" id="MoneyUserDiamondResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="diamondNum" column="diamond_num"/>
+        <result property="cumulativeDiamondNum" column="cumulative_diamond_num"/>
+        <result property="cumulativeMoney" column="cumulative_money"/>
+        <result property="addTime" column="add_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleteTime" column="delete_time"/>
+        <result property="operId" column="oper_id"/>
+        <result property="operPerson" column="oper_person"/>
+    </resultMap>
+
+    <sql id="selectMoneyUserDiamondVo">
+        select id,
+               user_id,
+               diamond_num,
+               cumulative_diamond_num,
+               cumulative_money,
+               add_time,
+               update_time,
+               delete_time,
+               oper_id,
+               oper_person
+        from money_user_diamond
+    </sql>
+
+    <select id="selectMoneyUserDiamondList" parameterType="MoneyUserDiamond" resultMap="MoneyUserDiamondResult">
+        <include refid="selectMoneyUserDiamondVo"/>
+        <where>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="diamondNum != null ">and diamond_num = #{diamondNum}</if>
+            <if test="cumulativeDiamondNum != null ">and cumulative_diamond_num = #{cumulativeDiamondNum}</if>
+            <if test="cumulativeMoney != null ">and cumulative_money = #{cumulativeMoney}</if>
+            <if test="deleteTime != null ">and delete_time = #{deleteTime}</if>
+            <if test="operId != null ">and oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''">and oper_person = #{operPerson}</if>
+        </where>
+    </select>
+
+    <select id="selectMoneyUserDiamondById" parameterType="Long" resultMap="MoneyUserDiamondResult">
+        <include refid="selectMoneyUserDiamondVo"/>
+        where user_id = #{id}
+    </select>
+
+    <select id="selectMoneyUserManage" parameterType="java.lang.Long" resultType="MoneyUserManage">
+        SELECT d.user_id AS userId,
+        sys.nick_name AS nickName,
+        d.cumulative_diamond_num AS cumulativeDiamondNum,
+        d.cumulative_money AS cumulativeMoney,
+        acc.ac AS accumulate,
+        d.diamond_num AS diamondNum,
+        muc.star_coin_consume_total AS starCoinConsumeTotal,
+        muc.star_coin_total AS starCoinTotal,
+        muc.star_coin AS starCoin
+        FROM money_user_diamond d
+        LEFT JOIN money_user_coin muc ON d.user_id = muc.user_id
+        LEFT JOIN (SELECT s.user_id, GROUP_CONCAT(s.sum) AS ac
+        FROM (SELECT c.user_id, CONCAT(c.type, ":", sum(c.consume_diamond)) AS sum
+        FROM
+        money_user_consume_record c
+        GROUP BY c.type, c.user_id
+        ORDER BY c.user_id) AS s
+        GROUP BY s.user_id) AS acc on acc.user_id = d.user_id
+        LEFT JOIN sys_user_information sys ON sys.id = d.user_id
+        left join sys_user_app sup on sys.id = sup.user_id
+        <where>
+            sys.sex is not null and sup.del_flag = '0'
+            <if test="userId != null and userId !='' ">and d.user_id = #{userId}</if>
+        </where>
+    </select>
+
+    <insert id="insertMoneyUserDiamond" parameterType="MoneyUserDiamond" useGeneratedKeys="true" keyProperty="id">
+        insert into money_user_diamond
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="diamondNum != null">diamond_num,</if>
+            <if test="cumulativeDiamondNum != null">cumulative_diamond_num,</if>
+            <if test="cumulativeMoney != null">cumulative_money,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="diamondNum != null">#{diamondNum},</if>
+            <if test="cumulativeDiamondNum != null">#{cumulativeDiamondNum},</if>
+            <if test="cumulativeMoney != null">#{cumulativeMoney},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+        </trim>
+    </insert>
+
+
+    <update id="updateMoneyUserDiamond" parameterType="MoneyUserDiamond">
+        update money_user_diamond
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="diamondNum != null">diamond_num = #{diamondNum},</if>
+            <if test="cumulativeDiamondNum != null">cumulative_diamond_num = #{cumulativeDiamondNum},</if>
+            <if test="cumulativeMoney != null">cumulative_money = #{cumulativeMoney},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="addDiamondNum">
+        update money_user_diamond
+        set diamond_num = diamond_num + #{money}
+        where user_id = #{userId}
+    </update>
+
+    <delete id="deleteMoneyUserDiamondById" parameterType="Long">
+        delete
+        from money_user_diamond
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyUserDiamondByIds" parameterType="String">
+        delete from money_user_diamond where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

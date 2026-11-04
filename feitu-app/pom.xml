@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>feitu</artifactId>
+        <groupId>com.feitu</groupId>
+        <version>3.8.6</version>
+    </parent>
+
+    <artifactId>feitu-app</artifactId>
+
+    <properties>
+        <java.version>8</java.version>
+    </properties>
+
+    <dependencies>
+        <!--阿里云发送短信client-->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>alibabacloud-dysmsapi20170525</artifactId>
+            <version>2.0.24</version>
+        </dependency>
+
+        <!--实名认证-->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>tea-openapi</artifactId>
+            <version>0.2.8</version>
+        </dependency>
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>tea-console</artifactId>
+            <version>0.0.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>tea-util</artifactId>
+            <version>0.2.21</version>
+        </dependency>
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>cloudauth20190307</artifactId>
+            <version>2.1.1</version>
+        </dependency>
+
+        <!--OCR识别-->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>ocr_api20210707</artifactId>
+            <version>1.2.0</version>
+        </dependency>
+
+        <!--阿里云实名认证 api-->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>cloudauth20200618</artifactId>
+            <version>1.0.4</version>
+        </dependency>
+
+        <!--百度云实名认证-->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20160810</version>
+        </dependency>
+
+
+        <!--礼物列表-->
+        <dependency>
+            <groupId>com.feitu</groupId>
+            <artifactId>feitu-gift</artifactId>
+            <version>3.8.6</version>
+        </dependency>
+        <!--用户钻石表-->
+        <dependency>
+            <groupId>com.feitu</groupId>
+            <artifactId>feitu-money</artifactId>
+            <version>3.8.6</version>
+        </dependency>
+
+
+
+        <dependency>
+            <groupId>com.feitu</groupId>
+            <artifactId>feitu-framework</artifactId>
+        </dependency>
+
+        <!--链表查询使用-->
+        <dependency>
+            <groupId>com.github.yulichang</groupId>
+            <artifactId>mybatis-plus-join-boot-starter</artifactId>
+            <version>1.4.7</version>
+        </dependency>
+    </dependencies>
+</project>

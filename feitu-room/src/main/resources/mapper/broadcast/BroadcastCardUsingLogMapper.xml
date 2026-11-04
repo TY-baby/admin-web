@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastCardUsingLogMapper">
+    
+    <resultMap type="BroadcastCardUsingLog" id="BroadcastCardUsingLogResult">
+        <result property="cardUsingId"    column="card_using_id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="guildId"    column="guild_id"    />
+        <result property="cardId"    column="card_id"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectBroadcastCardUsingLogVo">
+        select card_using_id, room_id, guild_id, card_id, create_time from broadcast_card_using_log
+    </sql>
+
+    <select id="selectBroadcastCardUsingLogList" parameterType="BroadcastCardUsingLog" resultMap="BroadcastCardUsingLogResult">
+        select bcul.card_using_id, bcul.room_id, bcul.guild_id, bcul.card_id,
+         bcul.create_time,br.room_title,bg.guild_name,bc.card_name from broadcast_card_using_log bcul
+        left JOIN broadcast_room br on bcul.room_id=br.room_id
+        left JOIN broadcast_guild bg on bcul.guild_id=bg.guild_id
+        left JOIN broadcast_card bc on bcul.card_id=bc.card_id
+        <where>  
+
+            <if test="multiCondition != null and multiCondition !='' "> and concat(bcul.room_id,br.room_name,bg.guild_name,bc.card_name) like concat('%',#{multiCondition},"%")</if>
+            <if test="guildId != null and guildId !='' "> and bg.guild_id=#{guildId}</if>
+            <if test="params != null and params != '' " >
+                <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != '' ">
+                    and bcul.create_time between #{params.beginTime} and #{params.endTime}</if>
+            </if>
+        </where>
+        ORDER BY bcul.create_time DESC
+    </select>
+    
+    <select id="selectBroadcastCardUsingLogByCardUsingId" parameterType="Long" resultMap="BroadcastCardUsingLogResult">
+        <include refid="selectBroadcastCardUsingLogVo"/>
+        where card_using_id = #{cardUsingId}
+    </select>
+        
+    <insert id="insertBroadcastCardUsingLog" parameterType="BroadcastCardUsingLog">
+        insert into broadcast_card_using_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="cardUsingId != null">card_using_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="cardId != null">card_id,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="cardUsingId != null">#{cardUsingId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="cardId != null">#{cardId},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastCardUsingLog" parameterType="BroadcastCardUsingLog">
+        update broadcast_card_using_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="cardId != null">card_id = #{cardId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where card_using_id = #{cardUsingId}
+    </update>
+
+    <delete id="deleteBroadcastCardUsingLogByCardUsingId" parameterType="Long">
+        delete from broadcast_card_using_log where card_using_id = #{cardUsingId}
+    </delete>
+
+    <delete id="deleteBroadcastCardUsingLogByCardUsingIds" parameterType="String">
+        delete from broadcast_card_using_log where card_using_id in 
+        <foreach item="cardUsingId" collection="array" open="(" separator="," close=")">
+            #{cardUsingId}
+        </foreach>
+    </delete>
+</mapper>

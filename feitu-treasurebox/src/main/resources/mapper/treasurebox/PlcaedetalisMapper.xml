@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.PlcaedetalisMapper">
+
+    <resultMap type="Plcaedetalis" id="PlcaedetalisResult">
+        <result property="id"    column="id"    />
+        <result property="plcae"    column="plcae"    />
+        <result property="placePic"    column="place_pic"    />
+        <result property="blackPic"    column="black_pic"    />
+        <result property="earningsNum"    column="earnings_num"    />
+        <result property="addTime"    column="add_time"    />
+    </resultMap>
+
+    <sql id="selectPlcaedetalisVo">
+        select id,  plcae, place_pic,black_pic, earnings_num, add_time from feitu_plcaedetalis
+    </sql>
+
+    <select id="selectPlcaedetalisList" parameterType="Plcaedetalis" resultMap="PlcaedetalisResult">
+        <include refid="selectPlcaedetalisVo"/>
+        <where>
+            <if test="plcae != null and plcae != ''"> and plcae = #{plcae}</if>
+            <if test="placePic != null  and placePic != ''"> and place_pic = #{placePic}</if>
+            <if test="blackPic != null  and blackPic != ''"> and black_pic = #{blackPic}</if>
+            <if test="earningsNum != null "> and earnings_num = #{earningsNum}</if>
+            <if test="addTime != null "> and add_time = #{addTime}</if>
+        </where>
+    </select>
+
+    <select id="selectPlcaedetalisById" parameterType="Long" resultMap="PlcaedetalisResult">
+        <include refid="selectPlcaedetalisVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPlcaedetalis" parameterType="Plcaedetalis" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_plcaedetalis
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="plcae != null">plcae,</if>
+            <if test="placePic != null">place_pic,</if>
+            <if test="blackPic != null">black_pic,</if>
+            <if test="earningsNum != null">earnings_num,</if>
+            <if test="addTime != null">add_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="plcae != null">#{plcae},</if>
+            <if test="placePic != null">#{placePic},</if>
+            <if test="blackPic != null">#{black_pic},</if>
+            <if test="earningsNum != null">#{earningsNum},</if>
+            <if test="addTime != null">#{addTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePlcaedetalis" parameterType="Plcaedetalis">
+        update feitu_plcaedetalis
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="plcae != null"> plcae = #{plcae},</if>
+            <if test="placePic != null">place_pic = #{placePic},</if>
+            <if test="blackPic != null">black_pic = #{blackPic},</if>
+            <if test="earningsNum != null">earnings_num = #{earningsNum},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePlcaedetalisById" parameterType="Long">
+        delete from feitu_plcaedetalis where id = #{id}
+    </delete>
+
+    <delete id="deletePlcaedetalisByIds" parameterType="String">
+        delete from feitu_plcaedetalis where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastRoomRoleMapper">
+    
+    <resultMap type="BroadcastRoomRole" id="BroadcastRoomRoleResult">
+        <result property="roomRoleId"    column="room_role_id"    />
+        <result property="roomRoleName"    column="room_role_name"    />
+        <result property="roomStatus"    column="room_status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBroadcastRoomRoleVo">
+        select room_role_id, room_role_name, room_status, del_flag, create_by, create_time, update_by, update_time from broadcast_room_role
+    </sql>
+
+    <select id="selectBroadcastRoomRoleList" parameterType="BroadcastRoomRole" resultMap="BroadcastRoomRoleResult">
+        <include refid="selectBroadcastRoomRoleVo"/>
+        <where>  
+            <if test="roomRoleName != null  and roomRoleName != ''"> and room_role_name like concat('%', #{roomRoleName}, '%')</if>
+            <if test="roomStatus != null  and roomStatus != ''"> and room_status = #{roomStatus}</if>
+        </where>
+    </select>
+    
+    <select id="selectBroadcastRoomRoleByRoomRoleId" parameterType="Long" resultMap="BroadcastRoomRoleResult">
+        <include refid="selectBroadcastRoomRoleVo"/>
+        where room_role_id = #{roomRoleId}
+    </select>
+        
+    <insert id="insertBroadcastRoomRole" parameterType="BroadcastRoomRole">
+        insert into broadcast_room_role
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomRoleId != null">room_role_id,</if>
+            <if test="roomRoleName != null">room_role_name,</if>
+            <if test="roomStatus != null">room_status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomRoleId != null">#{roomRoleId},</if>
+            <if test="roomRoleName != null">#{roomRoleName},</if>
+            <if test="roomStatus != null">#{roomStatus},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastRoomRole" parameterType="BroadcastRoomRole">
+        update broadcast_room_role
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomRoleName != null">room_role_name = #{roomRoleName},</if>
+            <if test="roomStatus != null">room_status = #{roomStatus},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where room_role_id = #{roomRoleId}
+    </update>
+
+    <delete id="deleteBroadcastRoomRoleByRoomRoleId" parameterType="Long">
+        delete from broadcast_room_role where room_role_id = #{roomRoleId}
+    </delete>
+
+    <delete id="deleteBroadcastRoomRoleByRoomRoleIds" parameterType="String">
+        delete from broadcast_room_role where room_role_id in 
+        <foreach item="roomRoleId" collection="array" open="(" separator="," close=")">
+            #{roomRoleId}
+        </foreach>
+    </delete>
+</mapper>

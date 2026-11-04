@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.law.mapper.LawSpecialMapper">
+
+    <resultMap type="LawSpecial" id="BroadcastSpecialResult">
+        <result property="specialId" column="special_id"/>
+        <result property="specialValue" column="special_value"/>
+        <result property="specialPrice" column="special_price"/>
+        <result property="specialSustain" column="special_sustain"/>
+        <result property="specialType" column="special_Type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <sql id="selectBroadcastSpecialVo">
+        select special_id, special_value, special_simple_price, special_simple_sustain, special_complex_price, special_complex_sustain, create_time, create_by, del_flag from broadcast_special
+    </sql>
+
+    <select id="selectBroadcastSpecialList" parameterType="LawSpecial" resultMap="BroadcastSpecialResult">
+        SELECT
+        bs.special_id,
+        bs.special_value,
+        bs.special_price,
+        bs.special_sustain,
+        bs.special_type,
+        brs.special_room_id,
+        brs.obtain_type,
+        brs.buy_time,
+        brs.expire_time,
+        bm.room_title,
+        bm.room_id,
+        su.user_id,
+        su.user_name,
+        brs.is_delete
+        from broadcast_special bs
+        LEFT JOIN
+        (select * from broadcast_room_special where is_delete=0) as brs on bs.special_id = brs.special_id
+        LEFT JOIN broadcast_room bm on brs.room_id = bm.room_id
+        LEFT JOIN sys_user su on su.user_id = bm.create_by
+        where
+        bs.del_flag=0
+        <if test="specialType != null and specialType != '' ">and bs.special_type=#{specialType}</if>
+    </select>
+
+    <select id="selectBroadcastSpecialBySpecialId" parameterType="Long" resultMap="BroadcastSpecialResult">
+        <include refid="selectBroadcastSpecialVo"/>
+        where special_id = #{specialId}
+    </select>
+
+    <insert id="insertBroadcastSpecial" parameterType="LawSpecial" useGeneratedKeys="true" keyProperty="specialId">
+        insert into broadcast_special
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="specialValue != null">special_value,</if>
+            <if test="specialSimplePrice != null">special_simple_price,</if>
+            <if test="specialSimpleSustain != null">special_simple_sustain,</if>
+            <if test="specialComplexPrice != null">special_complex_price,</if>
+            <if test="specialComplexSustain != null">special_complex_sustain,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="specialValue != null">#{specialValue},</if>
+            <if test="specialSimplePrice != null">#{specialSimplePrice},</if>
+            <if test="specialSimpleSustain != null">#{specialSimpleSustain},</if>
+            <if test="specialComplexPrice != null">#{specialComplexPrice},</if>
+            <if test="specialComplexSustain != null">#{specialComplexSustain},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastSpecial" parameterType="LawSpecial">
+        update broadcast_special
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="specialValue != null">special_value = #{specialValue},</if>
+            <if test="specialSimplePrice != null">special_simple_price = #{specialSimplePrice},</if>
+            <if test="specialSimpleSustain != null">special_simple_sustain = #{specialSimpleSustain},</if>
+            <if test="specialComplexPrice != null">special_complex_price = #{specialComplexPrice},</if>
+            <if test="specialComplexSustain != null">special_complex_sustain = #{specialComplexSustain},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where special_id = #{specialId}
+    </update>
+    <delete id="deleteBroadcastSpecialBySpecialId" parameterType="Long">
+        delete from broadcast_special where special_id = #{specialId}
+    </delete>
+
+    <delete id="deleteBroadcastSpecialBySpecialIds" parameterType="String">
+        delete from broadcast_special where special_id in
+        <foreach item="specialId" collection="array" open="(" separator="," close=")">
+            #{specialId}
+        </foreach>
+    </delete>
+    <select id="mySpecial" parameterType="LawRoomSpecial" resultMap="BroadcastSpecialResult">
+        SELECT bs.*,brs.use_status,brs.obtain_type from broadcast_room_special brs
+
+        <choose>
+            <when test="specialType == 0 and  specialType != null and specialType !=''">
+                LEFT JOIN broadcast_room br
+            </when>
+            <when test="specialType == 1 and  specialType != null and specialType !=''">
+                LEFT JOIN broadcast_member br
+            </when>
+        </choose>
+        on brs.room_id =br.room_id
+        LEFT JOIN broadcast_special bs
+        on bs.special_id=brs.special_id
+        where
+        brs.is_delete=0 and special_type=#{specialType}
+        <choose>
+            <when test="specialType == 0 and  specialType != null and specialType !=''">
+                AND br.occupant_id = #{userId}
+            </when>
+            <when test="specialType == 1 and  specialType != null and specialType !=''">
+                AND br.user_id = #{userId}
+            </when>
+        </choose>
+
+    </select>
+    <update id="useSpecial" parameterType="LawRoomSpecial">
+        UPDATE broadcast_room_special AS pri
+            JOIN (SELECT room_id FROM broadcast_room_special WHERE special_id = #{specialId}) AS sub
+        ON pri.room_id = sub.room_id
+            SET pri.use_status = CASE
+                WHEN pri.special_id = #{specialId} THEN 1 -- 将满足条件的记录状态修改为1
+                ELSE 0-- 将其他记录状态修改为0
+        END
+    </update>
+    <select id="findList" parameterType="LawSpecial" resultMap="BroadcastSpecialResult">
+        SELECT *
+        FROM broadcast_special
+        where special_id not in
+        ( SELECT special_id
+        FROM broadcast_room_special
+        where is_delete =0 )
+        and del_flag=0
+        <if test="specialType != null and specialType != ''">
+            and special_type=#{specialType}
+        </if>
+    </select>
+    <update id="jobSpecial">
+        UPDATE broadcast_room_special set is_delete=1,use_status='0' where  DATE_SUB( NOW(), INTERVAL 10 SECOND)>expire_time
+    </update>
+    <select id="purchaseRecord" parameterType="LawSpecial" resultMap="BroadcastSpecialResult">
+        SELECT
+            brs.special_id,
+            brs.buy_time,
+            brs.expire_time,
+            brs.obtain_type,
+            brs.use_status,
+            bs.special_value,
+            bs.special_type,
+            br.room_id,
+            br.room_title,
+            IF(brs.expire_time>NOW(),0,1) AS expire_status
+        FROM
+            broadcast_room_special brs
+                LEFT JOIN broadcast_special bs ON bs.special_id = brs.special_id
+                LEFT JOIN broadcast_room br ON br.room_id = brs.room_id
+        <where>
+            <if test="specialValue != null and specialValue !='' ">and bs.special_value LIKE concat('%',#{specialValue},'%')</if>
+            <if test="roomId != null">and br.room_id LIKE concat('%',#{roomId},'%')</if>
+            <if test="roomTitle != null and roomTitle !='' ">and br.room_title LIKE concat('%',#{roomTitle},'%')</if>
+
+        </where>
+    </select>
+</mapper>

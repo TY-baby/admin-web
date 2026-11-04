@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.TreasureboxMapper">
+
+    <resultMap type="Treasurebox" id="TreasureboxResult">
+        <result property="id" column="id"/>
+        <result property="boxName" column="box_name"/>
+        <result property="treasureboxLevel" column="treasurebox_level"/>
+        <result property="boxPic" column="box_pic"/>
+        <result property="treasureboxPrice" column="treasurebox_price"/>
+        <result property="buyTime" column="buy_time"/>
+        <result property="stateType" column="state_type"/>
+    </resultMap>
+
+    <sql id="selectTreasureboxVo">
+        select id,box_name, treasurebox_level, box_pic, treasurebox_price, buy_time,state_type
+        from feitu_treasurebox
+    </sql>
+
+    <!--查询宝箱列表-->
+    <select id="selectTreasureboxList" parameterType="Treasurebox" resultMap="TreasureboxResult">
+        <include refid="selectTreasureboxVo"/>
+        <where>
+            <if test="boxName != null ">and box_name = #{boxName}</if>
+            <if test="treasureboxLevel != null ">and treasurebox_level = #{treasureboxLevel}</if>
+            <if test="boxPic != null  and boxPic != ''">and box_pic = #{boxPic}</if>
+            <if test="treasureboxPrice != null ">and treasurebox_price = #{treasureboxPrice}</if>
+            <if test="buyTime != null ">and buy_time = #{buyTime}</if>
+            <if test="stateType != null ">and state_type = #{stateType}</if>
+        </where>
+    </select>
+
+    <!--查询宝箱-->
+    <select id="selectTreasureboxById" parameterType="Long" resultMap="TreasureboxResult">
+        <include refid="selectTreasureboxVo"/>
+        where id = #{id}
+    </select>
+
+    <!--获取所有宝箱-->
+    <select id="getTreasurebox" resultType="com.feitu.treasurebox.domain.Treasurebox">
+        select id,box_name, treasurebox_level, box_pic, treasurebox_price, buy_time,state_type
+        from feitu_treasurebox
+    </select>
+
+    <!--根据当前宝箱id查询宝箱中的所有礼物-->
+    <select id="getboxGift" resultMap="getBoxPercentageMap">
+        SELECT
+            tg.id tgId,
+            tg.probability tgp,
+            gg.id ggId,
+            gg.gift_diamond gggd,
+            gg.gift_little_picture ggglp,
+            gg.gift_name gname,
+            gg.add_time ggat
+        FROM
+            treasurebox_gift tg
+                LEFT JOIN gift_gift gg ON tg.gift_id = gg.id
+        WHERE
+            tg.treasurebox_id = #{boxId}
+    </select>
+
+    <!--查询从当天凌晨0点起到发起请求的时间的所有中奖记录-->
+    <select id="getWinRecord" resultMap="winMap">
+        SELECT fb.id                fbId,
+               fb.draw_time         fbbt,
+               sui.id               suiId,
+               sui.nick_name        suinickname
+        FROM feitu_boxrecord fb
+                 LEFT JOIN sys_user_information sui ON fb.user_id = sui.id
+        WHERE draw_time &gt;= CONCAT(CURDATE(), ' 00:00:00')
+          AND draw_time &lt;= NOW()
+    </select>
+
+    <!--根据宝箱id查询当前宝箱的所有礼物-->
+    <select id="selectByBoxId" resultMap="getBoxPercentageMap">
+        SELECT
+            tg.id tgId,
+            tg.probability tgp,
+            gg.id ggId,
+            gg.gift_name gname
+        FROM
+            treasurebox_gift tg
+                LEFT JOIN gift_gift gg ON tg.gift_id = gg.id
+        WHERE
+            tg.treasurebox_id = #{boxId}
+    </select>
+    <select id="selectTemporary" resultType="java.lang.Long">
+        select user_id from a_temporary
+    </select>
+
+    <!--新增宝箱-->
+    <insert id="insertTreasurebox" parameterType="Treasurebox" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_treasurebox
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="boxName != null">box_name,</if>
+            <if test="treasureboxLevel != null">treasurebox_level,</if>
+            <if test="boxPic != null">box_pic,</if>
+            <if test="treasureboxPrice != null">treasurebox_price,</if>
+            <if test="buyTime != null">buy_time,</if>
+            <if test="stateType != null">state_type,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="boxName != null">#{box_name},</if>
+            <if test="treasureboxLevel != null">#{treasureboxLevel},</if>
+            <if test="boxPic != null">#{boxPic},</if>
+            <if test="treasureboxPrice != null">#{treasureboxPrice},</if>
+            <if test="buyTime != null">#{buyTime},</if>
+            <if test="stateType != null">#{stateType},</if>
+        </trim>
+    </insert>
+    <insert id="insertGift"  parameterType="com.feitu.treasurebox.domain.BoxVO">
+        insert into gift_backpack(
+        user_id,
+        gift_id,
+        gift_num,
+        is_delete,
+        created_time
+        ) values
+            (#{userId},#{giftId},#{giftNumber},0,now())
+    </insert>
+
+    <!--修改宝箱-->
+    <update id="updateTreasurebox" parameterType="Treasurebox">
+        update feitu_treasurebox
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boxName != null">box_name = #{boxName},</if>
+            <if test="treasureboxLevel != null">treasurebox_level = #{treasureboxLevel},</if>
+            <if test="boxPic != null">box_pic = #{boxPic},</if>
+            <if test="treasureboxPrice != null">treasurebox_price = #{treasureboxPrice},</if>
+            <if test="buyTime != null">buy_time = #{buyTime},</if>
+            <if test="stateType != null">state_type = #{stateType},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--删除宝箱-->
+    <delete id="deleteTreasureboxById" parameterType="Long">
+        delete
+        from feitu_treasurebox
+        where id = #{id}
+    </delete>
+
+    <!--批量删除宝箱-->
+    <delete id="deleteTreasureboxByIds" parameterType="String">
+        delete from feitu_treasurebox where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--查询从当天凌晨0点起到发起请求的时间的所有中奖记录-->
+    <resultMap id="winMap" type="Boxrecord">
+        <id column="fbId" property="id"></id>
+        <result column="draw_time" property="drawTime"></result>
+        <association property="sysUserInformation" javaType="SysUserInformation">
+            <id column="suiId" property="id"></id>
+            <result column="suinickname" property="nickName"></result>
+        </association>
+    </resultMap>
+
+    <!--根据当前宝箱id查询宝箱中的所有礼物-->
+    <resultMap id="boxMap" type="TreasureboxGiftdto">
+        <id column="id" property="id"></id>
+        <result column="gId" property="giftId"></result>
+        <result column="gname" property="giftName"></result>
+        <result column="tgp" property="probability"></result>
+        <result column="tgpp" property="proportion"></result>
+        <result column="ggd" property="giftDiamond"></result>
+        <association property="giftGift" javaType="GiftGift">
+            <id column="gId" property="id"></id>
+            <result column="gname" property="giftName"></result>
+            <result column="ggp" property="giftLittlePicture"></result>
+            <result column="ggd" property="giftDiamond"></result>
+            <result column="gga" property="addTime"></result>
+        </association>
+        <association property="treasurebox" javaType="Treasurebox">
+            <id column="ftid" property="id"></id>
+            <result column="fttl" property="treasureboxLevel"></result>
+        </association>
+    </resultMap>
+
+    <!--根据宝箱id查询当前宝箱的所有礼物-->
+    <resultMap id="getBoxPercentageMap" type="com.feitu.lottery.domain.BoxPercentageVO">
+        <id column="tgId" property="id"></id>
+        <result column="tgp" property="percentage"></result>
+        <association property="gift" javaType="com.feitu.gift.domain.GiftGift">
+            <id column="ggId" property="id"></id>
+            <result column="gggd" property="giftDiamond"></result>
+            <result column="ggglp" property="giftLittlePicture"></result>
+            <result column="gname" property="giftName"></result>
+            <result column="ggat" property="addTime"></result>
+        </association>
+    </resultMap>
+</mapper>

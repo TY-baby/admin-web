@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyCompanyIncreaseDiamondLogMapper">
+    
+    <resultMap type="MoneyCompanyIncreaseDiamondLog" id="MoneyCompanyIncreaseDiamondLogResult">
+        <result property="id"    column="id"    />
+        <result property="anchorId"    column="anchor_id"    />
+        <result property="increaseDiamond"    column="increaseDiamond"    />
+        <result property="increaseTime"    column="increaseTime"    />
+        <result property="remark"    column="remark"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="deleteTime"    column="delete_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="operPerson"    column="oper_person"    />
+    </resultMap>
+
+    <sql id="selectMoneyCompanyIncreaseDiamondLogVo">
+        select id, anchor_id, increaseDiamond, increaseTime, remark, add_time, delete_time, update_time, oper_id, oper_person from money_company_increase_diamond_log
+    </sql>
+
+    <select id="selectMoneyCompanyIncreaseDiamondLogList" parameterType="MoneyCompanyIncreaseDiamondLog" resultMap="MoneyCompanyIncreaseDiamondLogResult">
+        <include refid="selectMoneyCompanyIncreaseDiamondLogVo"/>
+        <where>  
+            <if test="anchorId != null "> and anchor_id = #{anchorId}</if>
+            <if test="increaseDiamond != null "> and increaseDiamond = #{increaseDiamond}</if>
+            <if test="increaseTime != null "> and increaseTime = #{increaseTime}</if>
+            <if test="operId != null "> and oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''"> and oper_person = #{operPerson}</if>
+        </where>
+        order by increaseTime DESC
+    </select>
+    
+    <select id="selectMoneyCompanyIncreaseDiamondLogById" parameterType="Long" resultMap="MoneyCompanyIncreaseDiamondLogResult">
+        <include refid="selectMoneyCompanyIncreaseDiamondLogVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyCompanyIncreaseDiamondLog" parameterType="MoneyCompanyIncreaseDiamondLog" useGeneratedKeys="true" keyProperty="id">
+        insert into money_company_increase_diamond_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="increaseDiamond != null">increaseDiamond,</if>
+            <if test="increaseTime != null">increaseTime,</if>
+            <if test="remark != null">remark,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="anchorId != null">#{anchorId},</if>
+            <if test="increaseDiamond != null">#{increaseDiamond},</if>
+            <if test="increaseTime != null">#{increaseTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyCompanyIncreaseDiamondLog" parameterType="MoneyCompanyIncreaseDiamondLog">
+        update money_company_increase_diamond_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="increaseDiamond != null">increaseDiamond = #{increaseDiamond},</if>
+            <if test="increaseTime != null">increaseTime = #{increaseTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyCompanyIncreaseDiamondLogById" parameterType="Long">
+        delete from money_company_increase_diamond_log where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyCompanyIncreaseDiamondLogByIds" parameterType="String">
+        delete from money_company_increase_diamond_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

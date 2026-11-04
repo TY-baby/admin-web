@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.operate.mapper.BroadcastRecordMapper">
+
+    <resultMap type="BroadcastRecord" id="BroadcastRecordResult">
+        <result property="id" column="id"/>
+    </resultMap>
+
+    <sql id="selectBroadcastRecordVo">
+        SELECT b.room_id as roomId,
+               r.room_title as roomTitle,
+               b.start_time as startTime,
+               coalesce(b.end_time,'未关播') as endTime,
+               m.user_id as userId,
+               s.nick_name as nickName,
+               m.anchor_type as anchorType,
+               b.debut_active_pop as debutActivePop,
+               b.debut_barrage as debutBarrage,
+               coalesce(b.debut_income,0) as debutIncome,
+               g.guild_name as guildName
+        FROM broadcast_debut_log b
+                 JOIN broadcast_guild g ON b.guild_id = g.guild_id
+                 JOIN broadcast_member m ON b.room_id = m.room_id
+                 JOIN sys_user_information s on m.user_id = s.id
+                 JOIN broadcast_room r on b.room_id = r.room_id
+    </sql>
+
+    <select id="selectBroadcastRecordList" parameterType="BroadcastRecord" resultMap="BroadcastRecordResult">
+        <include refid="selectBroadcastRecordVo"/>
+        <where>
+            <if test="guildId != null">AND b.guild_id = #{guildId}</if>
+            <if test="roomId != null">AND b.room_id=#{roomId}</if>
+        </where>
+        AND start_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY b.start_time DESC
+    </select>
+
+    <select id="selectBroadcastRecordById" parameterType="Long" resultMap="BroadcastRecordResult">
+        <include refid="selectBroadcastRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBroadcastRecord" parameterType="BroadcastRecord">
+        insert into operate_operate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastRecord" parameterType="BroadcastRecord">
+        update operate_operate
+        <trim prefix="SET" suffixOverrides=",">
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBroadcastRecordById" parameterType="Long">
+        delete
+        from operate_operate
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteBroadcastRecordByIds" parameterType="String">
+        delete from operate_operate where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.GashaponMapper">
+
+    <resultMap type="Gashapon" id="GashaponResult">
+        <result property="id" column="id"/>
+        <result property="gashaponName" column="gashapon_name"/>
+        <result property="color" column="color"/>
+        <result property="pic" column="pic"/>
+        <result property="userDefined" column="user_defined"/>
+        <result property="originalDefined" column="original_defined"/>
+        <result property="probability" column="probability"/>
+    </resultMap>
+
+    <sql id="selectGashaponVo">
+        select id, gashapon_name, color, pic, user_defined, original_defined, probability
+        from feitu_gashapon
+    </sql>
+
+    <!--查询扭蛋机实体类列表-->
+    <select id="selectGashaponList" parameterType="Gashapon" resultMap="GashaponResult">
+        <include refid="selectGashaponVo"/>
+        <where>
+            <if test="gashaponName != null  and gashaponName != ''">and gashapon_name like concat('%', #{gashaponName},
+                '%')
+            </if>
+            <if test="color != null  and color != ''">and color = #{color}</if>
+            <if test="pic != null  and pic != ''">and pic = #{pic}</if>
+            <if test="userDefined != null ">and user_defined = #{userDefined}</if>
+            <if test="originalDefined != null ">and original_defined = #{originalDefined}</if>
+            <if test="probability != null ">and probability = #{probability}</if>
+        </where>
+    </select>
+
+    <!--查询扭蛋机实体类-->
+    <select id="selectGashaponById" parameterType="Long" resultMap="GashaponResult">
+        <include refid="selectGashaponVo"/>
+        where id = #{id}
+    </select>
+
+    <!--获取所有扭蛋-->
+    <select id="selectAll" resultType="com.feitu.treasurebox.domain.Gashapon">
+        <include refid="selectGashaponVo"/>
+    </select>
+
+    <!--新增扭蛋机实体类-->
+    <insert id="insertGashapon" parameterType="Gashapon">
+        insert into feitu_gashapon
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="gashaponName != null">gashapon_name,</if>
+            <if test="color != null">color,</if>
+            <if test="pic != null">pic,</if>
+            <if test="userDefined != null">user_defined,</if>
+            <if test="originalDefined != null">original_defined,</if>
+            <if test="probability != null">probability,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="gashaponName != null">#{gashaponName},</if>
+            <if test="color != null">#{color},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="userDefined != null">#{userDefined},</if>
+            <if test="originalDefined != null">#{originalDefined},</if>
+            <if test="probability != null">#{probability},</if>
+        </trim>
+    </insert>
+
+    <!--修改扭蛋机实体类-->
+    <update id="updateGashapon" parameterType="Gashapon">
+        update feitu_gashapon
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="gashaponName != null">gashapon_name = #{gashaponName},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="userDefined != null">user_defined = #{userDefined},</if>
+            <if test="originalDefined != null">original_defined = #{originalDefined},</if>
+            <if test="probability != null">probability = #{probability},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--删除扭蛋机实体类-->
+    <delete id="deleteGashaponById" parameterType="Long">
+        delete
+        from feitu_gashapon
+        where id = #{id}
+    </delete>
+
+    <!--批量删除扭蛋机实体类-->
+    <delete id="deleteGashaponByIds" parameterType="String">
+        delete from feitu_gashapon where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

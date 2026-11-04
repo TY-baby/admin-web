@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.officer.mapper.OfficerregulatorMapper">
+
+    <sql id="selectOfficerregulatorVo">
+        select id, user_id, job_number, officer_nickname, star_levle, recovery_efficiency, condition_state, found_time,avatar from feitu_officerregulator
+    </sql>
+
+    <!--查询客服管理列表-->
+    <select id="selectOfficerregulatorList" parameterType="OfficerreguLator" resultMap="OfficerregulatorResult">
+        <include refid="selectOfficerregulatorVo"/>
+        <where>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="jobNumber != null  and jobNumber != ''"> and job_number = #{jobNumber}</if>
+            <if test="officerNickname != null  and officerNickname != ''"> and officer_nickname like concat('%', #{officerNickname}, '%')</if>
+            <if test="starLevle != null "> and star_levle = #{starLevle}</if>
+            <if test="recoveryEfficiency != null "> and recovery_efficiency = #{recoveryEfficiency}</if>
+            <if test="conditionState != null "> and condition_state = #{conditionState}</if>
+            <if test="foundTime != null "> and found_time = #{foundTime}</if>
+            <if test="avatar != null "> and avatar = #{avatar}</if>
+        </where>
+    </select>
+
+    <!--查询客服管理-->
+    <select id="selectOfficerregulatorById" parameterType="Long" resultMap="OfficerregulatorResult">
+        <include refid="selectOfficerregulatorVo"/>
+        where id = #{id}
+    </select>
+
+    <!--根据用户id查询客服-->
+    <select id="selectByUserId" resultType="com.feitu.officer.domain.OfficerreguLator">
+        select id, user_id, job_number, officer_nickname, star_levle, recovery_efficiency, condition_state, found_time,avatar from feitu_officerregulator
+            where user_id = #{userId}
+    </select>
+
+    <!--获取所有被激活客服-->
+    <select id="getAllOfficer" resultType="com.feitu.officer.domain.OfficerreguLator">
+        SELECT
+            user_id,
+            job_number,
+            officer_nickname,
+            avatar
+        FROM
+            feitu_officerregulator
+        WHERE
+            condition_state = 0
+    </select>
+
+    <!--获取所有刚注册的客服-->
+    <select id="getOfficersOfNotOnline" resultType="com.feitu.common.core.domain.entity.SysUser">
+        SELECT
+            s.user_id,
+            s.nick_name
+        FROM
+            sys_user s
+                LEFT JOIN sys_user_role sur ON s.user_id = sur.user_id
+                LEFT JOIN sys_role sr ON sur.role_id = sr.role_id
+        WHERE
+            s.del_flag = 0
+          AND sr.role_id = 6
+          AND NOT EXISTS (
+            SELECT 1
+            FROM feitu_officerregulator fo
+            WHERE fo.user_id = s.user_id
+        )
+    </select>
+
+    <!--新增客服管理-->
+    <insert id="insertOfficerregulator" parameterType="OfficerreguLator" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_officerregulator
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="jobNumber != null">job_number,</if>
+            <if test="officerNickname != null">officer_nickname,</if>
+            <if test="starLevle != null">star_levle,</if>
+            <if test="recoveryEfficiency != null">recovery_efficiency,</if>
+            <if test="conditionState != null">condition_state,</if>
+            <if test="foundTime != null">found_time,</if>
+            <if test="avatar != null">avatar,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="jobNumber != null">#{jobNumber},</if>
+            <if test="officerNickname != null">#{officerNickname},</if>
+            <if test="starLevle != null">#{starLevle},</if>
+            <if test="recoveryEfficiency != null">#{recoveryEfficiency},</if>
+            <if test="conditionState != null">#{conditionState},</if>
+            <if test="foundTime != null">#{foundTime},</if>
+            <if test="avatar != null">#{avatar},</if>
+         </trim>
+    </insert>
+
+    <!--修改客服管理-->
+    <update id="updateOfficerregulator" parameterType="OfficerreguLator">
+        update feitu_officerregulator
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="jobNumber != null">job_number = #{jobNumber},</if>
+            <if test="officerNickname != null">officer_nickname = #{officerNickname},</if>
+            <if test="starLevle != null">star_levle = #{starLevle},</if>
+            <if test="recoveryEfficiency != null">recovery_efficiency = #{recoveryEfficiency},</if>
+            <if test="conditionState != null">condition_state = #{conditionState},</if>
+            <if test="foundTime != null">found_time = #{foundTime},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--删除客服管理-->
+    <delete id="deleteOfficerregulatorById" parameterType="Long">
+        delete from feitu_officerregulator where id = #{id}
+    </delete>
+
+    <!--批量删除客服管理-->
+    <delete id="deleteOfficerregulatorByIds" parameterType="String">
+        delete from feitu_officerregulator where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--自定义映射-->
+    <resultMap type="OfficerreguLator" id="OfficerregulatorResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="jobNumber"    column="job_number"    />
+        <result property="officerNickname"    column="officer_nickname"    />
+        <result property="starLevle"    column="star_levle"    />
+        <result property="recoveryEfficiency"    column="recovery_efficiency"    />
+        <result property="conditionState"    column="condition_state"    />
+        <result property="foundTime"    column="found_time"    />
+        <result property="avatar"    column="avatar"    />
+    </resultMap>
+</mapper>

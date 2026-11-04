@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.operate.mapper.DatingHallDataMapper">
+
+    <resultMap type="DatingHallData" id="DatingHallDataResult">
+        <result property="id" column="id"/>
+    </resultMap>
+
+    <sql id="selectDatingHallDataVo">
+        SELECT
+            b.room_id AS roomId,
+            r.room_title AS roomTitle,
+            l.label_name AS labelName,
+            b.start_time AS startTime,
+            coalesce(b.end_time,'未关播') AS endTime,
+            b.debut_active_pop AS debutActivePop,
+            b.debut_barrage AS debutBarrage,
+            coalesce(b.debut_income,0) AS debutIncome,
+            g.guild_name AS guildName,
+            m.user_id AS userId,
+            s.nick_name AS nickName,
+            m.anchor_type AS anchorType
+        FROM
+            broadcast_debut_log b
+                JOIN broadcast_guild g ON b.guild_id = g.guild_id
+                JOIN broadcast_member m ON b.room_id = m.room_id
+                JOIN sys_user_information s ON m.user_id = s.id
+                JOIN broadcast_room r ON b.room_id = r.room_id
+                JOIN broadcast_label l ON r.label_id = l.label_id
+    </sql>
+
+    <select id="selectDatingHallDataList" parameterType="DatingHallData" resultMap="DatingHallDataResult">
+        <include refid="selectDatingHallDataVo"/>
+        <where>
+            <if test="guildId != null">AND b.guild_id = #{guildId}</if>
+            <!--交友厅类型-->
+            <if test="labelId != null">AND r.label_id =#{labelId}</if>
+            <!--房间id-->
+            <if test="roomId != null">AND b.room_id=#{roomId}</if>
+            <if test="userId != null">AND m.user_id=#{userId}</if>
+            AND start_time BETWEEN #{startTime} AND #{endTime}
+        </where>
+        ORDER BY b.start_time DESC
+    </select>
+
+    <select id="selectDatingHallDataById" parameterType="Long" resultMap="DatingHallDataResult">
+        <include refid="selectDatingHallDataVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDatingHallData" parameterType="DatingHallData">
+        insert into operate_operate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDatingHallData" parameterType="DatingHallData">
+        update operate_operate
+        <trim prefix="SET" suffixOverrides=",">
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDatingHallDataById" parameterType="Long">
+        delete
+        from operate_operate
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteDatingHallDataByIds" parameterType="String">
+        delete from operate_operate where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

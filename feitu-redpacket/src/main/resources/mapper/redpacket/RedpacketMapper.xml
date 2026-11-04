@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.redpacket.mapper.RedpacketMapper">
+    <sql id="selectRedpacketVo">
+        select id,
+               deleted,
+               c_time,
+               u_time,
+               room_id,
+               user_id,
+               packet_type,
+               pat_type,
+               money,
+               num,
+               instruction,
+               expire_time,
+               expired
+        from feitu_redpacket
+    </sql>
+    <select id="selectRedpacketList" parameterType="com.feitu.redpacket.pojo.entity.Redpacket"
+            resultType="com.feitu.redpacket.pojo.entity.Redpacket">
+        <include refid="selectRedpacketVo"/>
+        <where>
+            <if test="deleted != null ">and deleted = #{deleted}</if>
+            <if test="cTime != null ">and c_time = #{cTime}</if>
+            <if test="uTime != null ">and u_time = #{uTime}</if>
+            <if test="roomId != null ">and room_id = #{roomId}</if>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="packetType != null ">and packet_type = #{packetType}</if>
+            <if test="patType != null ">and pat_type = #{patType}</if>
+            <if test="money != null ">and money = #{money}</if>
+            <if test="num != null ">and num = #{num}</if>
+            <if test="expireTime != null ">and expire_time = #{expireTime}</if>
+            <if test="expired != null ">and expired = #{expired}</if>
+            <if test="instruction != null  and instruction != ''">and instruction = #{instruction}</if>
+        </where>
+    </select>
+
+    <select id="selectRedpacketById" parameterType="Long" resultType="com.feitu.redpacket.pojo.entity.Redpacket">
+        <include refid="selectRedpacketVo"/>
+        where id = #{id}
+    </select>
+</mapper>

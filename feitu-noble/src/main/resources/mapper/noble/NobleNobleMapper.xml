@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.noble.mapper.NobleNobleMapper">
+
+    <resultMap type="AttireMyattire" id="AttireMyattireResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="userName"/>
+        <result property="shopId" column="shop_id"/>
+        <result property="shopName" column="shopName"/>
+        <result property="shopImg" column="shopImg"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryUnique" column="category_unique"/>
+        <result property="attireType" column="attireType"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="isDelete" column="is_delete"/>
+        <result property="status" column="status"/>
+    </resultMap>
+    <resultMap type="NobleNoble" id="NobleNobleResult">
+        <result property="nobleId" column="noble_id"/>
+        <result property="nobleName" column="noble_name"/>
+        <result property="nobleUnique" column="noble_unique"/>
+        <result property="nobleHead" column="noble_head"/>
+        <result property="nobleMedal" column="noble_medal"/>
+        <result property="nobleBubble" column="noble_bubble"/>
+        <result property="nobleMobilization" column="noble_mobilization"/>
+        <result property="nobleMount" column="noble_mount"/>
+        <result property="noblePrice" column="noble_price"/>
+        <result property="nobleLifespan" column="noble_lifespan"/>
+        <result property="status" column="status"/>
+        <result property="isDelete" column="is_delete"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="nobleAttireShopId" column="noble_attire_shop_id"/>
+    </resultMap>
+
+    <resultMap type="NobleNoble" id="baseMap">
+        <result property="nobleId" column="noble_id"/>
+        <result property="nobleName" column="noble_name"/>
+        <result property="nobleUnique" column="noble_unique"/>
+        <result property="nobleHead" column="noble_head"/>
+        <result property="nobleMedal" column="noble_medal"/>
+        <result property="nobleBubble" column="noble_bubble"/>
+        <result property="nobleMobilization" column="noble_mobilization"/>
+        <result property="nobleMount" column="noble_mount"/>
+        <result property="noblePrice" column="noble_price"/>
+        <result property="nobleLifespan" column="noble_lifespan"/>
+        <result property="status" column="status"/>
+        <result property="isDelete" column="is_delete"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <collection property="noblePrivileges" ofType="com.feitu.noble.domain.NoblePrivilege">
+            <id property="privilegeId" column="privilege_id"/>
+            <result property="privilegeName" column="privilege_name"/>
+        </collection>
+    </resultMap>
+
+
+    <sql id="selectNobleNobleVo">
+        select noble_id,
+               noble_name,
+               noble_unique,
+               noble_head,
+               noble_medal,
+               noble_bubble,
+               noble_mobilization,
+               noble_mount,
+               noble_price,
+               noble_lifespan,
+               status,
+               is_delete,
+               created_time,
+               updated_time,
+               noble_attire_shop_id
+        from noble_noble
+    </sql>
+    <sql id="selectNobleList">
+        SELECT n.noble_id,
+               n.noble_name,
+               n.noble_unique,
+               n.noble_head,
+               n.noble_medal,
+               n.noble_bubble,
+               n.noble_mobilization,
+               n.noble_mount,
+               n.noble_price,
+               n.noble_lifespan,
+               n.STATUS,
+               n.is_delete,
+               n.created_time,
+               n.updated_time,
+               p.privilege_id,
+               p.privilege_name
+        FROM noble_noble n
+                 LEFT JOIN noble_mid m ON n.noble_id = m.noble_id
+                 LEFT JOIN noble_privilege p ON m.privilege_id = p.privilege_id
+    </sql>
+
+    <select id="selectNobleNobleList" parameterType="NobleNoble" resultMap="NobleNobleResult">
+        <include refid="selectNobleNobleVo"/>
+        <where>
+            <if test="nobleName != null  and nobleName != ''">and noble_name like concat('%', #{nobleName}, '%')</if>
+            <if test="nobleUnique != null  and nobleUnique != ''">and noble_unique = #{nobleUnique}</if>
+            <if test="nobleHead != null  and nobleHead != ''">and noble_head = #{nobleHead}</if>
+            <if test="nobleMedal != null  and nobleMedal != ''">and noble_medal = #{nobleMedal}</if>
+            <if test="nobleBubble != null  and nobleBubble != ''">and noble_bubble = #{nobleBubble}</if>
+            <if test="nobleMobilization != null  and nobleMobilization != ''">and noble_mobilization =
+                #{nobleMobilization}
+            </if>
+            <if test="nobleMount != null ">and noble_mount = #{nobleMount}</if>
+            <if test="noblePrice != null ">and noble_price = #{noblePrice}</if>
+            <if test="nobleLifespan != null  and nobleLifespan != ''">and noble_lifespan = #{nobleLifespan}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="isDelete != null ">and is_delete = #{isDelete}</if>
+            <if test="createdTime != null ">and created_time = #{createdTime}</if>
+            <if test="updatedTime != null ">and updated_time = #{updatedTime}</if>
+        </where>
+    </select>
+
+    <select id="selectNobleNobleByNobleId" parameterType="Long" resultMap="NobleNobleResult">
+        <include refid="selectNobleNobleVo"/>
+        where noble_id = #{nobleId}
+    </select>
+    <select id="selectNobleList" resultMap="NobleNobleResult">
+        <include refid="selectNobleNobleVo"></include>
+    </select>
+    <select id="getNobleList" resultMap="baseMap">
+        <include refid="selectNobleList"></include>
+        WHERE n.STATUS != 1
+        AND n.is_delete != 1
+        AND p.STATUS != 1
+        AND p.is_delete !=1 order by n.noble_id asc,p.privilege_id asc
+    </select>
+    <select id="getById" resultType="com.feitu.noble.domain.NobleNoble">
+        <include refid="selectNobleNobleVo"></include>
+        where noble_id = #{nobleId}
+    </select>
+    <select id="getNoble" resultMap="baseMap">
+        <include refid="selectNobleList"></include> where n.noble_id =#{value}
+    </select>
+    <select id="selectMyAttire" resultType="java.lang.Integer">
+        select count(0) from attire_myattire where shop_id =#{s} and user_id =#{userId}
+    </select>
+    <select id="selectAttire" resultType="java.lang.Long">
+        select category_id from attire_shop where id =#{value}
+    </select>
+    <select id="getMyAttire" resultMap="AttireMyattireResult">
+        select m.id, m.user_id, m.shop_id,s.shop_img shopImg, m.category_id,ac.category_unique, m.created_time, m.updated_time, m.expire_time,m.is_delete,m.status
+        from attire_myattire m left join attire_shop s on m.shop_id =s.id left join attire_category ac on ac.id = m.category_id
+        where m.user_id = #{value}
+    </select>
+
+    <insert id="insertNobleNoble" parameterType="NobleNoble" useGeneratedKeys="true" keyProperty="nobleId">
+        insert into noble_noble
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="nobleName != null">noble_name,</if>
+            <if test="nobleUnique != null">noble_unique,</if>
+            <if test="nobleHead != null">noble_head,</if>
+            <if test="nobleMedal != null">noble_medal,</if>
+            <if test="nobleBubble != null">noble_bubble,</if>
+            <if test="nobleMobilization != null">noble_mobilization,</if>
+            <if test="nobleMount != null">noble_mount,</if>
+            <if test="noblePrice != null">noble_price,</if>
+            <if test="nobleLifespan != null">noble_lifespan,</if>
+            <if test="status != null">status,</if>
+            <if test="isDelete != null">is_delete,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="categoryId != null">category_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="nobleName != null">#{nobleName},</if>
+            <if test="nobleUnique != null">#{nobleUnique},</if>
+            <if test="nobleHead != null">#{nobleHead},</if>
+            <if test="nobleMedal != null">#{nobleMedal},</if>
+            <if test="nobleBubble != null">#{nobleBubble},</if>
+            <if test="nobleMobilization != null">#{nobleMobilization},</if>
+            <if test="nobleMount != null">#{noble_mount},</if>
+            <if test="noblePrice != null">#{noblePrice},</if>
+            <if test="nobleLifespan != null">#{nobleLifespan},</if>
+            <if test="status != null">#{status},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+        </trim>
+    </insert>
+    <insert id="insertMyAttire">
+        insert into attire_myattire
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="shopId != null">shop_id,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="expireTime != null">expire_time,</if>
+            <if test="isDelete !=null">is_delete,</if>
+            <if test="status !=null">status,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="shopId != null">#{shopId},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="expireTime != null">#{expireTime},</if>
+            <if test="isDelete !=null">#{isDelete},</if>
+            <if test="status !=null">#{status}</if>
+        </trim>
+    </insert>
+
+    <update id="updateNobleNoble" parameterType="NobleNoble">
+        update noble_noble
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="nobleName != null">noble_name = #{nobleName},</if>
+            <if test="nobleUnique != null">noble_unique = #{nobleUnique},</if>
+            <if test="nobleHead != null">noble_head = #{nobleHead},</if>
+            <if test="nobleMedal != null">noble_medal = #{nobleMedal},</if>
+            <if test="nobleBubble != null">noble_bubble = #{nobleBubble},</if>
+            <if test="nobleMobilization != null">noble_mobilization = #{nobleMobilization},</if>
+            <if test="nobleMount != null">noble_mount = #{nobleMount},</if>
+            <if test="noblePrice != null">noble_price = #{noblePrice},</if>
+            <if test="nobleLifespan != null">noble_lifespan = #{nobleLifespan},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+        </trim>
+        where noble_id = #{nobleId}
+    </update>
+    <update id="updateMyNoble">
+        update noble_my_purchase
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="nobleUserId != null">noble_user_id = #{nobleUserId},</if>
+            <if test="nobleId != null">noble_id = #{nobleId},</if>
+            <if test="buyingTime != null">buying_time = #{buyingTime},</if>
+            <if test="expirationTime != null">expiration_time = #{expirationTime},</if>
+            <if test="useStatus != null">use_status = #{useStatus},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+        </trim>
+        where noble_user_id =#{nobleUserId} and noble_id =#{nobleId}
+    </update>
+    <update id="updateAttire">
+        update attire_shop set shop_img = #{shopImg} where id = #{id}
+    </update>
+    <update id="updateMyAttire">
+        update attire_myattire
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="shopId != null">shop_id = #{shopId},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="expireTime != null">expire_time = #{expireTime},</if>
+            <if test="isDelete !=null">is_delete = #{isDelete},</if>
+        </trim>
+        where <if test="userId != null">user_id =#{userId}</if>
+            <if test="shopId !=null">and shop_id =#{shopId}</if>
+
+    </update>
+    <update id="updateMyAttireStatus">
+        update attire_myattire set status = 1 where id in
+                                              <foreach collection="attireMyattires" item="attireMyattire" separator="," open="(" close=")">#{attireMyattire.id}</foreach>
+    </update>
+    <update id="updateMyattireStatus">
+        update attire_myattire set status=0 where user_id =  #{value}
+    </update>
+
+    <delete id="deleteNobleNobleByNobleId" parameterType="Long">
+        delete
+        from noble_noble
+        where noble_id = #{nobleId}
+    </delete>
+
+    <delete id="deleteNobleNobleByNobleIds" parameterType="String">
+        delete from noble_noble where noble_id in
+        <foreach item="nobleId" collection="array" open="(" separator="," close=")">
+            #{nobleId}
+        </foreach>
+    </delete>
+</mapper>

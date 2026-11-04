@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.system.mapper.SysUserInformationMapper">
+    <resultMap id="BaseResultMap" type="com.feitu.common.core.domain.entity.SysUserInformation">
+        <id property="id" column="id"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="experience" column="experience"/>
+        <result property="charmGrade" column="charm_grade"/>
+        <result property="wealthGrade" column="wealth_grade"/>
+        <result property="charmValue" column="charm_value"/>
+        <result property="wealthValue" column="wealth_value"/>
+        <result property="sex" column="sex"/>
+        <result property="area" column="area"/>
+        <result property="avatar" column="avatar"/>
+        <result property="birthdayTime" column="birthday_time"/>
+        <result property="signature" column="signature"/>
+        <result property="fans" column="fans"/>
+        <result property="care" column="care"/>
+        <result property="album" column="album"/>
+        <result property="dressUp" column="dress_up"/>
+        <result property="hopeTags" column="hope_tags"/>
+        <result property="personalTags" column="personal_tags"/>
+        <result property="nobleId" column="noble_id"/>
+        <result property="invitationIsPoliteId" column="invitation_is_polite_id"/>
+        <result property="realAuthenticationId" column="real_authentication_id"/>
+        <result property="realAuthenticationStatus" column="real_authentication_status"/>
+        <result property="attire" column="attire"/>
+    </resultMap>
+
+
+    <sql id="Base_Column_List">
+        select id,
+               nick_name,
+               experience,
+               charm_grade,
+               wealth_grade,
+               charm_value,
+               wealth_value,
+               sex,
+               area,
+               avatar,
+               birthday_time,
+               signature,
+               fans,
+               care,
+               album,
+               dress_up,
+               hope_tags,
+               personal_tags,
+               noble_id,
+               invitation_is_polite_id,
+               real_authentication_id,
+               real_authentication_status
+        from sys_user_information i
+    </sql>
+
+    <update id="incrCare" parameterType="Long">
+        update sys_user_information
+            left join sys_user_app on sys_user_app.user_id = sys_user_information.id
+        set care = care + 1
+        where id = #{userId}
+          and del_flag = 0
+    </update>
+
+    <update id="incrFans" parameterType="Long">
+        update sys_user_information
+            left join sys_user_app on sys_user_app.user_id = sys_user_information.id
+        set fans = fans + 1
+        where id = #{friendId}
+          and del_flag = 0
+    </update>
+
+    <update id="decrCare" parameterType="Long">
+        update sys_user_information
+            left join sys_user_app on sys_user_app.user_id = sys_user_information.id
+        set care = care - 1
+        where id = #{userId}
+          and del_flag = 0
+    </update>
+
+    <update id="decrFans" parameterType="Long">
+        update sys_user_information
+            left join sys_user_app on sys_user_app.user_id = sys_user_information.id
+        set fans = fans - 1
+        where id = #{friendId}
+          and del_flag = 0
+    </update>
+
+
+    <update id="increaseWealthValue" parameterType="com.feitu.common.core.domain.entity.SysUserInformation">
+        update sys_user_information
+            left join sys_user_app on sys_user_app.user_id = sys_user_information.id
+        set wealth_grade = #{wealthGrade},
+            wealth_value = #{wealthValue}
+        where id = #{id}
+          and del_flag = 0
+    </update>
+
+    <update id="increaseCharmValue" parameterType="com.feitu.common.core.domain.entity.SysUserInformation">
+        update sys_user_information
+            left join sys_user_app on sys_user_app.user_id = sys_user_information.id
+        set charm_grade = #{charmGrade},
+            charm_value = #{charmValue}
+        where id = #{id}
+          and del_flag = 0
+    </update>
+
+
+    <select id="selectId" resultMap="com.feitu.system.mapper.SysUserMapper.SysUserResult">
+        select i.id, u.phonenumber, i.nick_name
+        from sys_user_information i
+                 left join sys_user_app u on u.user_id = i.id
+        where u.user_id = #{select}
+          and del_flag = 0
+    </select>
+
+    <select id="selectPhoneNumber" resultMap="com.feitu.system.mapper.SysUserMapper.SysUserResult">
+        select i.id, u.phonenumber, i.nick_name
+        from sys_user_information i
+                 left join sys_user_app u on u.user_id = i.id
+        where u.phonenumber = #{select}
+          and del_flag = 0
+    </select>
+
+    <insert id="insertIncreaseUserStatistics">
+        insert into sys_index(`key`, value, description)
+        values (#{crux}, 0, #{description})
+    </insert>
+
+    <update id="updateIncreaseUserStatistics">
+        UPDATE sys_index
+        SET value = value + 1
+        WHERE `key` = #{key};
+    </update>
+
+    <select id="getInformationAXNByID" resultType="com.feitu.common.core.domain.entity.SysUserInformation">
+        select i.nick_name, i.avatar, i.sex,i.birthday_time
+        from sys_user_app u
+                 left join sys_user_information i on u.user_id = i.id
+        where u.del_flag = '0'
+          and u.status = '0'
+          and u.user_id = #{userId}
+    </select>
+
+    <select id="selectRealAuthenticationStatus" resultType="com.feitu.common.core.domain.entity.SysUserInformation">
+        select real_authentication_id, real_authentication_status
+        from sys_user_information
+                 LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id
+        where id = #{userId}
+          AND del_flag = 0
+    </select>
+
+    <select id="selectRealAuthName" resultType="java.lang.String">
+        select name
+        from feitu_real_authentication
+        where id = #{realAuthenticationId}
+    </select>
+
+    <update id="mqUpdateById" parameterType="com.feitu.system.domain.vo.InformationMQ">
+        update sys_user_information
+        LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id
+        <set>
+            <if test="nickName != null and nickName != ''">
+                nick_name = #{nickName},
+            </if>
+            <if test="avatar != null and avatar != ''">
+                avatar = #{avatar},
+            </if>
+            <if test="signature != null">
+                signature = #{signature},
+            </if>
+            <if test="album != null and album != ''">
+                album = #{album},
+            </if>
+            <if test="id != null and id != ''">
+                id = #{id},
+            </if>
+        </set>
+        where id = #{id} AND del_flag = 0
+    </update>
+
+    <update id="updatePersonalInformation">
+        update sys_user_information
+        LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id
+        <set>
+            <if test="sex != null">
+                sex = #{sex},
+            </if>
+            <if test="area != null and area != ''">
+                area = #{area},
+            </if>
+            <if test="birthdayTime != null">
+                birthday_time = #{birthdayTime},
+            </if>
+            <if test="hopeTags != null and hopeTags != ''">
+                hope_tags = #{hopeTags},
+            </if>
+            <if test="personalTags != null and personalTags != ''">
+                personal_tags = #{personalTags},
+            </if>
+            <if test="id != null and id != ''">
+                id = #{id},
+            </if>
+        </set>
+        where id = #{id} AND del_flag = 0
+    </update>
+
+    <update id="updateDressUp">
+        update sys_user_information
+        LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id
+        <set>
+            <if test="dressUp != null">dress_up = #{dressUp},</if>
+            <if test="nobleId != null">noble_id = #{nobleId},</if>
+            <if test="attire != null">attire = #{attire},</if>
+        </set>
+        where id = #{id} AND del_flag = 0
+    </update>
+
+    <select id="selectRealAuth" resultType="Integer">
+        select real_authentication_status
+        from sys_user_information
+                 LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id
+        where id = #{id}
+          AND del_flag = 0
+    </select>
+
+    <update id="updateArtificialExamine">
+        update sys_user_information
+        LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id
+        <set>
+            <if test="nickName != null and nickName != ''">
+                nick_name = #{nickName},
+            </if>
+            <if test="avatar != null and avatar != ''">
+                avatar = #{avatar},
+            </if>
+            <if test="signature != null">
+                signature = #{signature},
+            </if>
+            <if test="album != null and album != ''">
+                album = #{album},
+            </if>
+            <if test="id != null and id != ''">
+                id = #{id},
+            </if>
+        </set>
+        where id = #{id}
+        AND del_flag = 0
+    </update>
+
+    <select id="findNickName" resultType="String">
+        SELECT nick_name
+        FROM sys_user_information
+        WHERE id = #{userid}
+    </select>
+<!--    带用户主账户状态 备用-->
+<!--    SELECT nick_name ,del_flag-->
+<!--    FROM sys_user_information-->
+<!--    LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id-->
+<!--    WHERE id = #{userid}-->
+
+    <select id="getListByIds" resultType="com.feitu.common.core.domain.entity.SysUserInformation">
+        SELECT id,nick_name,avatar
+        FROM sys_user_information
+        LEFT JOIN sys_user_app ON sys_user_app.user_id = sys_user_information.id
+        where id in
+        <foreach collection="list" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        and del_flag = 0
+    </select>
+
+    <select id="getCheckRealAuth" resultType="java.lang.Long">
+        select i.id
+        from sys_user_information i
+                 left join sys_user_app s on s.user_id = i.id
+        where i.real_authentication_id = #{realAuthId}
+          and s.del_flag = 0
+    </select>
+
+    <select id="selectRealAuthInfo" resultType="java.util.Map">
+        SELECT a.user_id,
+               r.NAME,
+               r.Id_No,
+               a.phonenumber
+        FROM sys_user_app a
+                 LEFT JOIN sys_user_information i ON a.user_id = i.id
+                 LEFT JOIN feitu_real_authentication r ON r.id = i.real_authentication_id
+        where a.user_id = #{userId}
+    </select>
+
+    <select id="existNickName" resultType="java.lang.Long">
+        select i.id
+        FROM sys_user_app a
+                 LEFT JOIN sys_user_information i ON a.user_id = i.id
+        where a.del_flag = 0
+          and i.nick_name like #{nickName}
+          and a.user_id != #{userId}
+    </select>
+
+</mapper>

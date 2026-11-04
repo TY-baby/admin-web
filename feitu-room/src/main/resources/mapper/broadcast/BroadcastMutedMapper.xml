@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastMutedMapper">
+    
+    <resultMap type="BroadcastMuted" id="BroadcastMutedResult">
+        <result property="mutedId"    column="muted_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="debutLogId"    column="debut_log_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="duration"    column="duration"    />
+        <result property="mutedStatus"    column="muted_status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <resultMap type="BroadcastMutedVo" id="BroadcastMutedVoResult">
+        <result property="mutedId"    column="muted_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="debutLogId"    column="debut_log_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="duration"    column="duration"    />
+        <result property="mutedStatus"    column="muted_status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBroadcastMutedVo">
+        select muted_id, user_id, room_id, debut_log_id, create_time, duration, muted_status, create_by, update_by, update_time from broadcast_muted
+    </sql>
+
+    <select id="selectBroadcastMutedList" parameterType="BroadcastMuted" resultMap="BroadcastMutedResult">
+        select bm.*,sui.avatar,sui.nick_name user_name,sui.sex from broadcast_muted bm
+        left JOIN sys_user_information sui on bm.user_id=sui.id
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0
+            <if test="userId != null "> and bm.user_id = #{userId}</if>
+            <if test="roomId != null "> and bm.room_id = #{roomId}</if>
+            <if test="debutLogId != null "> and bm.debut_log_id = #{debutLogId}</if>
+            <if test="mutedStatus != null and mutedStatus != '' "> and bm.muted_status = #{mutedStatus}</if>
+    </select>
+
+    <select id="mutedList" parameterType="BroadcastMuted" resultMap="BroadcastMutedVoResult">
+        select bm.muted_id, bm.user_id, bm.room_id, bm.debut_log_id,sui.avatar,sui.nick_name user_name
+        from broadcast_muted bm
+        left JOIN sys_user_information sui on bm.user_id=sui.id
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0
+        and bm.muted_status=0
+        <if test="userId != null ">and bm.user_id = #{userId}</if>
+        <if test="roomId != null ">and bm.room_id = #{roomId}</if>
+        <if test="debutLogId != null ">and bm.debut_log_id = #{debutLogId}</if>
+        <if test="mutedStatus != null and mutedStatus != '' ">and bm.muted_status = #{mutedStatus}</if>
+    </select>
+    
+    <select id="selectBroadcastMutedByMutedId" parameterType="Long" resultMap="BroadcastMutedResult">
+        <include refid="selectBroadcastMutedVo"/>
+        where muted_id = #{mutedId}
+    </select>
+        
+    <insert id="insertBroadcastMuted" parameterType="BroadcastMuted">
+        insert into broadcast_muted
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mutedId != null">muted_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="debutLogId != null">debut_log_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="duration != null">duration,</if>
+            <if test="mutedStatus != null">muted_status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="mutedId != null">#{mutedId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="debutLogId != null">#{debutLogId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="duration != null">#{duration},</if>
+            <if test="mutedStatus != null">#{mutedStatus},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastMuted" parameterType="BroadcastMuted">
+        update broadcast_muted
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="debutLogId != null">debut_log_id = #{debutLogId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="mutedStatus != null">muted_status = #{mutedStatus},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where muted_id = #{mutedId}
+    </update>
+
+    <delete id="deleteBroadcastMutedByMutedId" parameterType="Long">
+        delete from broadcast_muted where muted_id = #{mutedId}
+    </delete>
+
+    <delete id="deleteBroadcastMutedByMutedIds" parameterType="String">
+        delete from broadcast_muted where muted_id in 
+        <foreach item="mutedId" collection="array" open="(" separator="," close=")">
+            #{mutedId}
+        </foreach>
+    </delete>
+    <update id="clearByDebutLogId" >
+        UPDATE broadcast_muted set muted_status =1 where debut_log_id=#{debutLogId}
+    </update>
+</mapper>

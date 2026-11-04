@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.operate.mapper.BroadcastRoomRewardsMapper">
+    
+    <resultMap type="BroadcastRoomRewards" id="BroadcastRoomRewardsResult">
+        <result property="id"    column="id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="guildId"    column="guild_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="dailyRewards"    column="daily_rewards"    />
+        <result property="totalDailyRewards"    column="total_daily_rewards"    />
+        <result property="cycleValidRevenue"    column="cycle_valid_revenue"    />
+        <result property="cycleReturnPoint"    column="cycle_return_point"    />
+        <result property="cycleRewards"    column="cycle_rewards"    />
+        <result property="totalRewards"    column="total_rewards"    />
+    </resultMap>
+
+    <sql id="selectBroadcastRoomRewardsVo">
+        select id, room_id, guild_id, user_id, start_time, end_time, daily_rewards, total_daily_rewards, cycle_valid_revenue, cycle_return_point, cycle_rewards, total_rewards from broadcast_room_rewards
+    </sql>
+
+    <select id="selectBroadcastRoomRewardsList" parameterType="BroadcastRoomRewards" resultMap="BroadcastRoomRewardsResult">
+        <include refid="selectBroadcastRoomRewardsVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="roomId != null "> and room_id = #{roomId}</if>
+            <if test="guildId != null "> and guild_id = #{guildId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="endTime != null "> and end_time = #{endTime}</if>
+            <if test="dailyRewards != null  and dailyRewards != ''"> and daily_rewards = #{dailyRewards}</if>
+            <if test="totalDailyRewards != null "> and total_daily_rewards = #{totalDailyRewards}</if>
+            <if test="cycleValidRevenue != null "> and cycle_valid_revenue = #{cycleValidRevenue}</if>
+            <if test="cycleReturnPoint != null "> and cycle_return_point = #{cycleReturnPoint}</if>
+            <if test="cycleRewards != null "> and cycle_rewards = #{cycleRewards}</if>
+            <if test="totalRewards != null "> and total_rewards = #{totalRewards}</if>
+        </where>
+    </select>
+    
+    <select id="selectBroadcastRoomRewardsById" parameterType="Long" resultMap="BroadcastRoomRewardsResult">
+        <include refid="selectBroadcastRoomRewardsVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertBroadcastRoomRewards" parameterType="BroadcastRoomRewards" useGeneratedKeys="true" keyProperty="id">
+        insert into broadcast_room_rewards
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">room_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="dailyRewards != null">daily_rewards,</if>
+            <if test="totalDailyRewards != null">total_daily_rewards,</if>
+            <if test="cycleValidRevenue != null">cycle_valid_revenue,</if>
+            <if test="cycleReturnPoint != null">cycle_return_point,</if>
+            <if test="cycleRewards != null">cycle_rewards,</if>
+            <if test="totalRewards != null">total_rewards,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">#{roomId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="dailyRewards != null">#{dailyRewards},</if>
+            <if test="totalDailyRewards != null">#{totalDailyRewards},</if>
+            <if test="cycleValidRevenue != null">#{cycleValidRevenue},</if>
+            <if test="cycleReturnPoint != null">#{cycleReturnPoint},</if>
+            <if test="cycleRewards != null">#{cycleRewards},</if>
+            <if test="totalRewards != null">#{totalRewards},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastRoomRewards" parameterType="BroadcastRoomRewards">
+        update broadcast_room_rewards
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="dailyRewards != null">daily_rewards = #{dailyRewards},</if>
+            <if test="totalDailyRewards != null">total_daily_rewards = #{totalDailyRewards},</if>
+            <if test="cycleValidRevenue != null">cycle_valid_revenue = #{cycleValidRevenue},</if>
+            <if test="cycleReturnPoint != null">cycle_return_point = #{cycleReturnPoint},</if>
+            <if test="cycleRewards != null">cycle_rewards = #{cycleRewards},</if>
+            <if test="totalRewards != null">total_rewards = #{totalRewards},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBroadcastRoomRewardsById" parameterType="Long">
+        delete from broadcast_room_rewards where id = #{id}
+    </delete>
+
+    <delete id="deleteBroadcastRoomRewardsByIds" parameterType="String">
+        delete from broadcast_room_rewards where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastSpecialMapper">
+
+    <resultMap type="BroadcastSpecial" id="BroadcastSpecialResult">
+        <result property="specialId"    column="special_id"    />
+        <result property="specialValue"    column="special_value"    />
+        <result property="specialPrice"    column="special_price"    />
+        <result property="specialSustain"    column="special_sustain"    />
+        <result property="specialType"    column="special_Type"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="orderId"    column="order_id"    />
+    </resultMap>
+
+    <sql id="selectBroadcastSpecialVo">
+        select special_id, special_value, special_simple_price, special_simple_sustain, special_complex_price, special_complex_sustain, create_time, create_by, del_flag,order_id from broadcast_special
+    </sql>
+
+    <select id="selectBroadcastSpecialList" parameterType="BroadcastSpecial" resultMap="BroadcastSpecialResult">
+        SELECT
+        bs.special_id,
+        bs.special_value,
+        bs.special_price,
+        bs.special_sustain,
+        bs.special_type,
+        brs.special_room_id,
+        brs.obtain_type,
+        brs.buy_time,
+        brs.expire_time,
+        brs.order_id,
+        bm.room_title,
+        bm.room_id,
+        su.user_id,
+        su.user_name
+        from broadcast_special bs
+        LEFT JOIN broadcast_room_special brs on bs.special_id = brs.special_id
+        LEFT JOIN broadcast_room bm on brs.room_id = bm.room_id
+        LEFT JOIN sys_user su on su.user_id = bm.create_by
+        where
+        bs.del_flag=0
+        <if test="specialType != null and specialType != '' "> and bs.special_type=#{specialType}</if>
+        <if test="orderId != null and orderId != '' "> and bs.order_id LIKE CONCAT('%',#{orderId},'%'</if>
+    </select>
+
+    <select id="selectBroadcastSpecialBySpecialId" parameterType="Long" resultMap="BroadcastSpecialResult">
+        <include refid="selectBroadcastSpecialVo"/>
+        where special_id = #{specialId}
+    </select>
+
+    <insert id="insertBroadcastSpecial" parameterType="BroadcastSpecial" useGeneratedKeys="true" keyProperty="specialId">
+        insert into broadcast_special
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="specialValue != null">special_value,</if>
+            <if test="specialSimplePrice != null">special_simple_price,</if>
+            <if test="specialSimpleSustain != null">special_simple_sustain,</if>
+            <if test="specialComplexPrice != null">special_complex_price,</if>
+            <if test="specialComplexSustain != null">special_complex_sustain,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="orderId != null">order_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="specialValue != null">#{specialValue},</if>
+            <if test="specialSimplePrice != null">#{specialSimplePrice},</if>
+            <if test="specialSimpleSustain != null">#{specialSimpleSustain},</if>
+            <if test="specialComplexPrice != null">#{specialComplexPrice},</if>
+            <if test="specialComplexSustain != null">#{specialComplexSustain},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="orderId != null">#{orderId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastSpecial" parameterType="BroadcastSpecial">
+        update broadcast_special
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="specialValue != null">special_value = #{specialValue},</if>
+            <if test="specialSimplePrice != null">special_simple_price = #{specialSimplePrice},</if>
+            <if test="specialSimpleSustain != null">special_simple_sustain = #{specialSimpleSustain},</if>
+            <if test="specialComplexPrice != null">special_complex_price = #{specialComplexPrice},</if>
+            <if test="specialComplexSustain != null">special_complex_sustain = #{specialComplexSustain},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+        </trim>
+        where special_id = #{specialId}
+    </update>
+    <update id="specialExpireTime">
+        update broadcast_room_special set is_delete = #{isDelete} where special_room_id = #{specialId}
+    </update>
+    <insert id="giveSpecial" parameterType="BroadcastSpecial" useGeneratedKeys="true" keyProperty="specialId">
+INSERT INTO broadcast_room_special
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        <if test="specialId != null">special_id,</if>
+        <if test="roomId != null">room_id,</if>
+        <if test="obtainType != null">obtain_type,</if>
+        <if test="buyTime != null">buy_time,</if>
+        <if test="expireTime != null">expire_time,</if>
+        <if test="giveBy != null">give_by,</if>
+        <if test="orderId != null">order_id,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+        <if test="specialId != null">#{specialId},</if>
+        <if test="roomId != null">#{roomId},</if>
+        <if test="obtainType != null">#{obtainType},</if>
+        <if test="buyTime != null">#{buyTime},</if>
+        <if test="expireTime != null">#{expireTime},</if>
+        <if test="giveBy != null">#{giveBy},</if>
+        <if test="orderId != null">#{orderId},</if>
+    </trim>
+</insert>
+
+
+    <delete id="deleteBroadcastSpecialBySpecialId" parameterType="Long">
+        delete from broadcast_special where special_id = #{specialId}
+    </delete>
+
+    <delete id="deleteBroadcastSpecialBySpecialIds" parameterType="String">
+        delete from broadcast_special where special_id in
+        <foreach item="specialId" collection="array" open="(" separator="," close=")">
+            #{specialId}
+        </foreach>
+    </delete>
+</mapper>

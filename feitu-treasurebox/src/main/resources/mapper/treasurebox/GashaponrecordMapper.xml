@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.GashaponrecordMapper">
+
+    <resultMap type="Gashaponrecord" id="GashaponrecordResult">
+        <result property="id" column="id"/>
+        <result property="batchNum" column="batch_num"/>
+        <result property="userId" column="user_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="positionSelected" column="position_selected"/>
+        <result property="luckGashapon" column="luck_gashapon"/>
+        <result property="userDefined" column="user_defined"/>
+        <result property="writeMoment" column="write_moment"/>
+        <result property="payMoney" column="pay_money"/>
+        <result property="prizeCurrency" column="prize_currency"/>
+        <result property="winner" column="winner"/>
+    </resultMap>
+
+    <sql id="selectGashaponrecordVo">
+        select id,
+               batch_num,
+               user_id,
+               room_id,
+               position_selected,
+               luck_gashapon,
+               user_defined,
+               write_moment,
+               pay_money,
+               prize_currency,
+               winner
+        from feitu_gashaponrecord
+    </sql>
+
+    <!--查询扭蛋机抽奖记录列表-->
+    <select id="selectGashaponrecordList" parameterType="Gashaponrecord" resultMap="GashaponrecordMap">
+        SELECT
+        fg.id fgId,
+        fg.batch_num fgbn,
+        fg.user_id fguserId,
+        fg.position_selected fgps,
+        fg.luck_gashapon fglg,
+        fg.user_defined fgud,
+        fg.write_moment fgwm,
+        fg.pay_money fgPay,
+        fg.prize_currency fgpc,
+        fg.winner fgw,
+        sui.id suiId,
+        sui.nick_name suinickname,
+        br.room_id brrId
+        FROM
+        feitu_gashaponrecord fg
+        LEFT JOIN sys_user_information sui ON sui.id = fg.user_id
+        LEFT JOIN broadcast_room br ON br.room_id = fg.room_id
+        <!--        <include refid="selectGashaponrecordVo"/>-->
+        <where>
+            <if test="id != null ">and sui.id = #{id}</if>
+            <if test="batchNum != null ">and batch_num = #{batchNum}</if>
+            <if test="positionSelected != null  and positionSelected != ''">and position_selected =
+                #{positionSelected}
+            </if>
+            <if test="luckGashapon != null  and luckGashapon != ''">and luck_gashapon = #{luckGashapon}</if>
+            <if test="userDefined != null ">and user_defined = #{userDefined}</if>
+            <if test="writeMoment != null ">and write_moment = #{writeMoment}</if>
+            <if test="payMoney != null ">and pay_money = #{payMoney}</if>
+            <if test="prizeCurrency != null ">and prize_currency = #{prizeCurrency}</if>
+            <if test="winner != null ">and winner = #{winner}</if>
+        </where>
+    </select>
+
+    <!--查询扭蛋机抽奖记录-->
+    <select id="selectGashaponrecordById" parameterType="Long" resultMap="GashaponrecordResult">
+        <include refid="selectGashaponrecordVo"/>
+        where id = #{id}
+    </select>
+
+    <!--根据房间id查询游戏记录-->
+    <select id="getListByRoomId" resultMap="getListByRoomIdMap">
+        SELECT fg.id                fgId,
+               fg.position_selected fgps,
+               fg.user_defined      fgud,
+               fg.winner            fgw,
+               fg.batch_num         fgbn,
+               fg.pay_money         fgp,
+               fg.write_moment      fgwm,
+               br.room_id           brId,
+               sua.user_id          suaId,
+               sua.user_name        suausername
+        FROM feitu_gashaponrecord fg
+                 LEFT JOIN sys_user_app sua ON fg.user_id = sua.user_id
+                 LEFT JOIN broadcast_room br ON fg.room_id = br.room_id
+        WHERE br.room_id = #{roomId}
+        ORDER BY fg.write_moment DESC
+    </select>
+
+    <!--查询用户的所有游戏记录-->
+    <select id="getListByUserId" resultMap="getListByRoomIdMap">
+        SELECT fg.id                fgId,
+               fg.position_selected fgps,
+               fg.user_defined      fgud,
+               fg.write_moment      fgwm,
+               fg.batch_num         fgbn,
+               fg.pay_money         fgp,
+               fg.winner            fgw,
+               br.room_id           brId,
+               sua.user_id          suaId,
+               sua.user_name        suausername
+        FROM feitu_gashaponrecord fg
+                 LEFT JOIN sys_user_app sua ON fg.user_id = sua.user_id
+                 LEFT JOIN broadcast_room br ON fg.room_id = br.room_id
+        where sua.user_id = #{userId}
+        ORDER BY fg.write_moment DESC
+    </select>
+
+    <!--查询所有用户的中奖记录-->
+    <select id="getListAll" resultMap="getListALlMap">
+        SELECT DISTINCT (fg.color) fgc,
+                        fgr.id fgrId,
+                        fgr.write_moment fgrwm
+        FROM feitu_gashaponrecord fgr
+                 LEFT JOIN feitu_gashapon fg
+                           on fg.id = fgr.luck_gashapon
+        ORDER BY write_moment DESC
+    </select>
+
+    <!--根据批号和用户id查询当前玩家的中奖记录-->
+    <select id="getUserWinInformation" resultType="Gashaponrecord">
+        SELECT user_id,
+               room_id,
+               position_selected,
+               luck_gashapon,
+               user_defined,
+               write_moment,
+               pay_money,
+               prize_currency,
+               winner
+        FROM feitu_gashaponrecord
+        WHERE user_id = #{arg0}
+          AND batch_num = #{arg1}
+    </select>
+
+    <!--根据批号查询所有中奖信息-->
+    <select id="getByBatchNum" resultType="com.feitu.treasurebox.domain.Gashaponrecord" resultMap="GashaponMap">
+        SELECT fg.id             fgId,
+               fg.prize_currency fgpc,
+               sui.id            suiId,
+               sui.nick_name     suinickname
+        FROM feitu_gashaponrecord fg
+                 LEFT JOIN sys_user_information sui ON fg.user_id = sui.id
+        WHERE fg.batch_num = #{batchNum}
+          AND fg.winner = 1
+        ORDER BY fg.write_moment DESC
+    </select>
+
+    <!--根据批号和用户id查询当前用户参与当前游戏的情况-->
+    <select id="selectGashaponByUserId" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        SELECT id,
+               batch_num batchNum,
+               user_id userId,
+               room_id roomId,
+               position_selected positionSelected,
+               luck_gashapon luckGashapon,
+               user_defined userDefined,
+               write_moment writeMoment,
+               pay_money payMoney,
+               prize_currency prizeCurrency,
+               winner winner
+        FROM feitu_gashaponrecord
+        WHERE user_id = #{userId}
+          AND batch_num = #{batchNum}
+    </select>
+
+    <!--滚动历史中奖扭蛋展示-->
+    <select id="gashaponrecordService" resultMap="LucklyGashaponMap">
+        SELECT fg.gashapon_name fgname, fg.pic fgp
+        FROM (
+                 SELECT luck_gashapon,
+                        batch_num,
+                        MAX(write_moment) as latest_moment
+                 FROM feitu_gashaponrecord
+                 WHERE luck_gashapon IS NOT NULL
+                 GROUP BY batch_num, luck_gashapon
+                 ORDER BY latest_moment DESC LIMIT 5
+             ) AS subquery
+                 LEFT JOIN feitu_gashapon fg ON fg.id = subquery.luck_gashapon
+        ORDER BY subquery.latest_moment DESC
+    </select>
+
+    <!--根据用户id和批号查询用户当期游戏参与情况-->
+    <select id="selectByUserId" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        <include refid="selectGashaponrecordVo"/>
+        WHERE user_id = #{arg0}
+          And batch_num = #{arg1}
+    </select>
+
+    <!--根据批号查询当前游戏所有参与用户的情况-->
+    <select id="selectByBatchNum" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        <include refid="selectGashaponrecordVo"/>
+        where batch_num = #{batchNum}
+    </select>
+
+    <!--根据批号判断当前游戏是否有用户参与-->
+    <select id="selectByBatchNumAndUserId" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        <include refid="selectGashaponrecordVo"/>
+        where batch_num = #{batchNum}
+    </select>
+
+    <!--根据用户id和批号查看当前用户是否参加过游戏-->
+    <select id="findByUserIdAndBatchNum" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        <include refid="selectGashaponrecordVo"/>
+        where user_id = #{arg0}
+          And batch_num = #{arg1}
+    </select>
+
+    <!--查询扭蛋机历史记录营收比-->
+    <select id="gashaponRevenueRatioHistory" resultType="com.feitu.treasurebox.domain.GashaponResultVO">
+        SELECT SUM(pay_money) consumption, SUM(prize_currency) prizeCurrency
+        FROM feitu_gashaponrecord
+    </select>
+
+    <!--查询扭蛋机今日记录营收比-->
+    <select id="gashaponRevenueRatioNow" resultType="com.feitu.treasurebox.domain.GashaponResultVO">
+        SELECT SUM(pay_money) consumption, SUM(prize_currency) prizeCurrency
+        FROM feitu_gashaponrecord
+        WHERE DATE (write_moment) = CURDATE()
+    </select>
+
+    <!--最近的一条没被消费的数据-->
+    <select id="selectByRecently" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        SELECT * FROM feitu_gashaponrecord WHERE luck_gashapon IS NULL AND user_id = #{userId}
+    </select>
+
+    <!--根据批号查询一条-->
+    <select id="selectForBatchNum" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        <include refid="selectGashaponrecordVo"/>
+        where batch_num = #{batchNum}
+        LIMIT 1
+    </select>
+
+    <!--无人参与扭蛋查询-->
+    <select id="selectByOneBatchNum" parameterType="string" resultType="com.feitu.treasurebox.domain.Gashaponrecord">
+        SELECT id,
+               batch_num batchNum,
+               user_id userId,
+               room_id roomId,
+               position_selected positionSelected,
+               luck_gashapon luckGashapon,
+               user_defined userDefined,
+               write_moment writeMoment,
+               pay_money payMoney,
+               prize_currency prizeCurrency,
+               winner winner
+        FROM feitu_gashaponrecord
+        WHERE batch_num = #{snowBatchNum}
+    </select>
+    <select id="findList" resultMap="getListALlMap">
+        SELECT DISTINCT (fg.color) fgc,
+                        fgr.id fgrId,
+                        fgr.write_moment fgrwm,
+                        fgr.position_selected fgrps,
+                        fgr.winner fgrw,
+                        fgr.batch_num fgrbn,
+                        fgr.luck_gashapon fgrlg,
+                        fgr.pay_money fgrpm,
+                        fgr.room_id fgrri,
+                        fgr.user_defined fgrud,
+                        fgr.prize_currency fgrp
+        FROM feitu_gashaponrecord fgr
+                 LEFT JOIN feitu_gashapon fg
+                           on fg.id = fgr.luck_gashapon
+        WHERE fgr.user_id = #{userId}
+        AND fgr.luck_gashapon IS NOT NULL
+        AND fgr.luck_gashapon != -1
+        ORDER BY write_moment DESC
+    </select>
+    <select id="selectGashaponByUserIdPic" resultType="com.feitu.lottery.domain.GashaponVO">
+        select  gn.pic pic,g.luck_gashapon LuckGashapon from feitu_gashaponrecord g left join  feitu_gashapon gn on g.luck_gashapon = gn.id where g.user_id = #{userId} and g.batch_num = #{snowBatchNum}
+    </select>
+
+    <!--查询所有用户的中奖记录-->
+    <resultMap id="getListALlMap" type="com.feitu.treasurebox.domain.Gashaponrecord">
+        <id column="fgrId" property="id"></id>
+        <result column="fgrwm" property="writeMoment"></result>
+        <result column="fgrps" property="positionSelected"></result>
+        <result column="fgrw" property="winner"></result>
+        <result column="fgrbn" property="batchNum"></result>
+        <result column="fgrlg" property="luckGashapon"></result>
+        <result column="fgrpm" property="payMoney"></result>
+        <result column="fgrri" property="roomId"></result>
+        <result column="fgrud" property="userDefined"></result>
+        <result column="fgrp" property="prizeCurrency"></result>
+        <association property="gashapon" javaType="com.feitu.treasurebox.domain.Gashapon">
+            <result column="fgc" property="color"></result>
+        </association>
+    </resultMap>
+
+    <!--新增扭蛋机抽奖记录-->
+    <insert id="insertGashaponrecord" parameterType="Gashaponrecord" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_gashaponrecord
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="batchNum != null">batch_num,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="positionSelected != null">position_selected,</if>
+            <if test="luckGashapon != null">luck_gashapon,</if>
+            <if test="userDefined != null">user_defined,</if>
+            <if test="writeMoment != null">write_moment,</if>
+            <if test="payMoney != null">pay_money,</if>
+            <if test="prizeCurrency != null">prize_currency,</if>
+            <if test="winner != null">winner,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="batchNum != null">#{batchNum},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="positionSelected != null">#{positionSelected},</if>
+            <if test="luckGashapon != null">#{luckGashapon},</if>
+            <if test="userDefined != null">#{userDefined},</if>
+            <if test="writeMoment != null">#{writeMoment},</if>
+            <if test="payMoney != null">#{payMoney},</if>
+            <if test="prizeCurrency != null">#{prizeCurrency},</if>
+            <if test="winner != null">#{winner},</if>
+        </trim>
+    </insert>
+
+    <!--修改扭蛋机抽奖记录-->
+    <update id="updateGashaponrecord" parameterType="Gashaponrecord">
+        update feitu_gashaponrecord
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="batchNum != null">batch_num = #{batchNum},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="positionSelected != null">position_selected = #{positionSelected},</if>
+            <if test="luckGashapon != null">luck_gashapon = #{luckGashapon},</if>
+            <if test="userDefined != null">user_defined = #{userDefined},</if>
+            <if test="writeMoment != null">write_moment = #{writeMoment},</if>
+            <if test="payMoney != null">pay_money = #{payMoney},</if>
+            <if test="prizeCurrency != null">prize_currency = #{prizeCurrency},</if>
+            <if test="winner != null">winner = #{winner},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--根据用户id和批号修改用户参与游戏情况-->
+    <update id="updateGashaponByUserId">
+        update feitu_gashaponrecord
+        <trim prefix="SET" suffixOverrides=",">
+            <!--            <if test="roomId != null">room_id = #{roomId},</if>-->
+            <if test="positionSelected != null">position_selected = #{positionSelected},</if>
+            <if test="luckGashapon != null">luck_gashapon = #{luckGashapon},</if>
+            <if test="userDefined != null">user_defined = #{userDefined},</if>
+            <if test="writeMoment != null">write_moment = #{writeMoment},</if>
+            <if test="payMoney != null">pay_money = #{payMoney},</if>
+            <if test="prizeCurrency != null">prize_currency = #{prizeCurrency},</if>
+            <if test="winner != null">winner = #{winner},</if>
+        </trim>
+        WHERE
+        user_id = #{arg0} And batch_num = #{arg1}
+    </update>
+
+    <!--批量修改-->
+    <update id="batchUpdateGashaponrecords">
+        update feitu_gashaponrecord
+        <set>
+            <foreach collection="list" item="item" separator="," >
+                <if test="item.winner != null">winner = #{item.winner},</if>
+                <if test="item.payMoney != null">pay_money = #{item.payMoney},</if>
+                <if test="item.roomId != null">room_id = #{item.roomId},</if>
+                <if test="item.positionSelected != null">position_selected = #{item.positionSelected},</if>
+                <if test="item.luckGashapon != null">luck_gashapon = #{item.luckGashapon},</if>
+                <if test="item.userDefined != null">user_defined = #{item.userDefined},</if>
+                <if test="item.writeMoment != null">write_moment = #{item.writeMoment},</if>
+                <if test="item.prizeCurrency != null">prize_currency = #{item.prizeCurrency},</if>
+            </foreach>
+        </set>
+        where id in
+        <foreach collection="list" item="item" open="(" close=")" separator="," >
+            #{item.id}
+        </foreach>
+    </update>
+    <!--修改扭蛋机抽奖记录-->
+    <update id="updateGashaponrecords">
+        update feitu_gashaponrecord set luck_gashapon = #{luckGashapon} where batch_num=#{batchNum}
+    </update>
+    <!--删除扭蛋机抽奖记录-->
+    <delete id="deleteGashaponrecordById" parameterType="Long">
+        delete
+        from feitu_gashaponrecord
+        where id = #{id}
+    </delete>
+
+    <!--批量删除扭蛋机抽奖记录-->
+    <delete id="deleteGashaponrecordByIds" parameterType="String">
+        delete from feitu_gashaponrecord where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--删除数据库中批次号为null的数据-->
+    <delete id="deleteForNullData">
+        delete
+        from feitu_gashaponrecord
+        where batch_num IS NULL
+    </delete>
+
+    <!--自定义映射-->
+    <!--查询扭蛋机抽奖记录列表、-->
+    <resultMap id="GashaponrecordMap" type="Gashaponrecord">
+        <id column="fgId" property="id"></id>
+        <result column="fgbn" property="batchNum"></result>
+        <result column="fguserId" property="userId"></result>
+        <result column="fgps" property="positionSelected"></result>
+        <result column="fglg" property="luckGashapon"></result>
+        <result column="fgud" property="userDefined"></result>
+        <result column="fgwm" property="writeMoment"></result>
+        <result column="fgPay" property="payMoney"></result>
+        <result column="fgpc" property="prizeCurrency"></result>
+        <result column="fgw" property="winner"></result>
+        <association property="sysUserInformation" javaType="sysUserInformation">
+            <id column="suiId" property="id"></id>
+            <result column="suinickname" property="nickName"></result>
+        </association>
+        <association property="broadcastRoom" javaType="broadcastRoom">
+            <id column="brrId" property="roomId"></id>
+        </association>
+    </resultMap>
+
+    <!--滚动历史中奖扭蛋展示-->
+    <resultMap id="LucklyGashaponMap" type="com.feitu.treasurebox.domain.Gashapon">
+        <result column="fgname" property="gashaponName"></result>
+        <result column="fgp" property="pic"></result>
+    </resultMap>
+
+    <!--根据批号查询所有中奖信息-->
+    <resultMap id="GashaponMap" type="Gashaponrecord">
+        <id column="fgId" property="id"></id>
+        <result column="fgpc" property="prizeCurrency"></result>
+        <association property="sysUserInformation" javaType="sysUserInformation">
+            <id column="suiId" property="id"></id>
+            <result column="suinickname" property="nickName"></result>
+        </association>
+    </resultMap>
+
+    <!--查询用户的所有游戏记录、根据房间id查询游戏记录-->
+    <resultMap id="getListByRoomIdMap" type="Gashaponrecord">
+        <id column="fgId" property="id"></id>
+        <result column="fgps" property="positionSelected"></result>
+        <result column="fgud" property="userDefined"></result>
+        <result column="fgwm" property="writeMoment"></result>
+        <result column="fgp" property="payMoney"></result>
+        <result column="fgbn" property="batchNum"></result>
+        <result column="fgw" property="winner"></result>
+        <association property="sysUserApp" javaType="sysUserApp">
+            <id column="suaId" property="userId"></id>
+            <result column="suausername" property="userName"></result>
+        </association>
+        <association property="broadcastRoom" javaType="broadcastRoom">
+            <id column="brId" property="roomId"></id>
+        </association>
+    </resultMap>
+
+</mapper>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastReportMapper">
+    
+    <resultMap type="BroadcastReport" id="BroadcastReportResult">
+        <result property="reportId"    column="report_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="notes"    column="notes"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="handleStatus"    column="handle_status"    />
+        <result property="handleNotes"    column="handle_notes"    />
+        <result property="reportKey"    column="report_key"    />
+    </resultMap>
+    <resultMap type="BroadcastReport" extends="BroadcastReportResult" id="list">
+        <collection property="imges" column="{reportId=report_id}" javaType="java.util.List"
+                    ofType="BroadcastReportImge"
+                    select="com.feitu.broadcast.mapper.BroadcastReportImgeMapper.selectBroadcastReportImgeList">
+            <result property="imgeId"    column="imge_id"    />
+            <result property="url"    column="url"    />
+            <result property="reportId"    column="report_id"    />
+        </collection>
+    </resultMap>
+
+    <sql id="selectBroadcastReportVo">
+        select report_id, user_id, room_id, notes, create_time, handle_status, handle_notes, report_key from broadcast_report
+    </sql>
+
+    <select id="selectBroadcastReportList" parameterType="BroadcastReport" resultMap="list">
+        select br.*,sui.nick_name user_name,sui.avatar,sui.sex
+        from broadcast_report br
+        left join sys_user_information sui on sui.id=br.user_id
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0
+            <if test="userId != null ">and br.user_id like concat('%',#{userId},'%')</if>
+            <if test="roomId != null ">and br.room_id like concat('%',#{roomId},'%') </if>
+            <if test="params != null">
+                <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
+                    and br.create_time between #{params.beginCreateTime} and #{params.endCreateTime}
+                </if>
+            </if>
+            <if test="handleStatus != null  and handleStatus != ''">and br.handle_status = #{handleStatus}</if>
+        ORDER BY br.create_time DESC
+    </select>
+    
+    <select id="selectBroadcastReportByReportId" parameterType="Long" resultMap="BroadcastReportResult">
+        <include refid="selectBroadcastReportVo"/>
+        where report_id = #{reportId}
+    </select>
+        
+    <insert id="insertBroadcastReport" parameterType="BroadcastReport" useGeneratedKeys="true" keyProperty="reportId">
+        insert into broadcast_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="notes != null">notes,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="handleStatus != null">handle_status,</if>
+            <if test="handleNotes != null">handle_notes,</if>
+            <if test="reportKey != null">report_key,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="notes != null">#{notes},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="handleStatus != null">#{handleStatus},</if>
+            <if test="handleNotes != null">#{handleNotes},</if>
+            <if test="reportKey != null">#{reportKey},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastReport" parameterType="BroadcastReport">
+        update broadcast_report
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="notes != null">notes = #{notes},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="handleStatus != null">handle_status = #{handleStatus},</if>
+            <if test="handleNotes != null">handle_notes = #{handleNotes},</if>
+            <if test="reportKey != null">report_key = #{reportKey},</if>
+        </trim>
+        where report_id = #{reportId}
+    </update>
+
+    <delete id="deleteBroadcastReportByReportId" parameterType="Long">
+        delete from broadcast_report where report_id = #{reportId}
+    </delete>
+
+    <delete id="deleteBroadcastReportByReportIds" parameterType="String">
+        delete from broadcast_report where report_id in 
+        <foreach item="reportId" collection="array" open="(" separator="," close=")">
+            #{reportId}
+        </foreach>
+    </delete>
+</mapper>

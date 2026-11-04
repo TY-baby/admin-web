@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <title>兔币充值</title>
+
+</head>
+<body>
+<div class="recharge-container">
+    <!-- <div>兔币充值</div> -->
+    <div style="display: flex;align-items: center;" id="myElement">
+        <div class="search-bar">
+            <input  class="search-input" type="number" placeholder="请输入用户ID或手机号">
+            <div id="user-info" style="display:none;">
+                <p>用户ID: <span id="userId"></span></p>
+                <p>手机号: <span id="phoneNumber"></span></p>
+                <p>昵称: <span id="nickName"></span></p>
+            </div>
+        </div>
+        <div  class="search-btn" >确定</div>
+    </div>
+
+    <div class="recharge_top" id="myInfo">
+
+    </div>
+    <div class="recharge_cen">
+        <div class="recharge_ul" id="rechargeOptions"></div>
+    </div>
+
+    <div class="btn">确定充值</div>
+    <div class="payment" id="pay">
+
+    </div>
+
+    <div class="disclaimer">
+        <p>本平台绝不会泄露用户的任何信息，一经发现任何泄露或欺诈行为，情节严重将追究法律责任!</p>
+        <p class="t1">本平台严禁任何非正当渠道充值行为，一旦发现严重者将永久封停账户，同时保留法律追究的权利; 我们呼吁用户合法健康消费，支持正版，反对盗版和非法充值行为，谢谢您的支持!</p>
+    </div>
+    <div class="loader" id="loader"></div>
+
+</div>
+</body>
+<script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+<script th:inline="javascript">
+    function ifZfb() {
+        var userAgent = navigator.userAgent.toLowerCase();
+        if (userAgent.match(/MicroMessenger/i) == "micromessenger") {
+
+        }else{
+            const listItem = document.getElementById('pay');
+            listItem.innerHTML = `
+                    <div class="payment_title">支付方式</div>
+                        <div class="payment_box">
+                            <div class="payment_li"> <img src="https://mfeitu.oss-cn-chengdu.aliyuncs.com/Images/44ffe26a-baa0-48da-9a4f-6da256c28308.png" alt="" class="payment_img" /> 支付宝支付</div>
+                        </div>  `;
+
+        }
+
+    }
+    ifZfb()
+    $('.btn').click(function(){
+        var userAgent = navigator.userAgent.toLowerCase();
+        if (userAgent.match(/MicroMessenger/i) == "micromessenger") {
+            let arr = []
+            $('.recharge_li').each(function() {
+                if ($(this).hasClass('recharge_select')) {
+                    let str = $(this).attr('class')
+                    arr = str.split(' ')
+                }
+            });
+
+            if (!userData) {
+                alert("请先查询用户信息");
+                return;
+            }else{
+                callWechatPay(arr[1])
+            }
+        }else{
+            let arr = []
+            $('.recharge_li').each(function() {
+                if ($(this).hasClass('recharge_select')) {
+                    let str = $(this).attr('class')
+                    arr = str.split(' ')
+                }
+            });
+            if (!userData) {
+                alert("请先查询用户信息");
+                return;
+            }else{
+                var url = `http://app.mfeitu.live/payment/pay/${userData.userId}/${arr[1]}`; // 设置超链接的目标URL地址
+                window.open(url, '_self');
+
+            }
+        }
+    })
+    var userData = null;
+    $('.search-btn').click(function(){
+        searchUser()
+    })
+    function searchUser() {
+        console.log(userQuery)
+        var userQuery = document.querySelector('.search-bar input').value;
+        if (!userQuery) {
+            return;
+        }
+        fetch('http://pay.mfeitu.live/api/wechat/findUser', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ "user": userQuery })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.msg === "success") {
+                    userData = data.user;
+                    let element = document.getElementById("myElement");
+                    element.style.display = "none"; // 设置元素不显示
+                    let elements = document.getElementById("myInfo");
+                    elements.style.display = "flex"; // 设置元素不显示
+                    const optionsList = document.getElementById('myInfo');
+                    const listItem = document.getElementById('myInfo');
+                    listItem.innerHTML = `
+                        <img src="${userData.avatar}"  alt="" class="recharge_top_ative" />
+                            <div style='text-align:left'>
+                                <div>昵称：${userData.nickName}</div>
+                                <div>电话：${userData.phoneNumber}</div>
+                                <div>账号：${userData.userId}</div>
+                            </div>
+                            <div class="recharge_top_switch"  id='switch'>切换账号</div>`;
+                    $('#switch').click(function(){
+                        location.reload()
+                        // document.querySelector('.search-bar input').value = ''
+                        // let elements = document.getElementById("myInfo");
+                        // elements.style.display = "none"; // 设置元素不显示
+                        // let element = document.getElementById("myElement");
+                        // element.style.display = "flex"; // 设置元素不显示
+                        // optionsList.innerHTML = ``
+                    })
+
+                } else {
+                    alert("未找到用户");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("查询请求出错");
+            });
+    }
+    function fetchRechargeOptions() {
+        fetch('http://pay.mfeitu.live/api/wechat/TopUpList', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+
+                if (data.code === 200) {
+                    populateRechargeOptions(data.data);
+                } else {
+                    console.error('Error fetching recharge options:', data.err_tips);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+    }
+
+    function populateRechargeOptions(options) {
+        const optionsList = document.getElementById('rechargeOptions');
+        for (const key in options) {
+            const option = options[key];
+            option.key = key
+            const listItem = document.createElement('div');
+            listItem.classList.add("recharge_li");
+            listItem.classList.add(key);
+            listItem.innerHTML = `
+                <div class="li_name"><img src="https://mfeitu.oss-cn-chengdu.aliyuncs.com/staticResources/tubi%402x.png"  alt="" class="recharge_img" />
+                    <div class="name">${option.diamond}</div>
+                </div>
+                <div class="li_money">¥ ${parseInt(option.price) / 100}</div>`;
+            listItem.onclick = function() {
+                let arr = $('.recharge_li')
+                for(let i = 0;i<arr.length; i++ ){
+                    $('.recharge_li').removeClass("recharge_select")
+                }
+                listItem.classList.add("recharge_select")
+
+            };
+            optionsList.appendChild(listItem);
+
+        }
+    }
+    function callWechatPay(topUpId) {
+
+        var requestData = {
+            "user": userData.userId,
+            "TopUpId": topUpId
+        };
+        loader.style.display = 'block';
+        document.body.style.pointerEvents = 'none';
+        fetch('http://pay.mfeitu.live/api/wechat/pay', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.msg && data.msg === "failed") {
+                    alert("支付请求失败");
+                    return;
+                }
+                appId = data.wechatAppId;
+                timeStamp = data.wechatTimeStamp;
+                nonceStr = data.wechatNonceStr;
+                packageValue = data.wechatPackage;
+                signType = data.wechatSignType;
+                paySign = data.wechatPaySign;
+                if (typeof WeixinJSBridge == "undefined") {
+                    if (document.addEventListener) {
+                        document.addEventListener('WeixinJSBridgeReady', onBridgeReady, false);
+                    } else if (document.attachEvent) {
+                        document.attachEvent('WeixinJSBridgeReady', onBridgeReady);
+                        document.attachEvent('onWeixinJSBridgeReady', onBridgeReady);
+                    }
+                } else {
+                    onBridgeReady();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("支付请求出错");
+            }).finally(() => {
+            // 隐藏加载指示器并恢复页面交互
+            loader.style.display = 'none';
+            document.body.style.pointerEvents = 'auto';
+        });;
+    }
+
+    function onBridgeReady() {
+        WeixinJSBridge.invoke(
+            'getBrandWCPayRequest', {
+                "appId": appId,
+                "timeStamp": timeStamp,
+                "nonceStr": nonceStr,
+                "package": packageValue,
+                "signType": signType,
+                "paySign": paySign
+            },
+            function (res) {
+                if (res.err_msg == "get_brand_wcpay_request:ok") {
+                    window.location.reload();
+                } else {
+                    window.location.reload();
+                }
+            }
+        );
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        fetchRechargeOptions();
+        var searchInput = document.querySelector('.search-bar input');
+        var lastQuery = '';
+        searchInput.addEventListener('blur', function() {
+            var currentQuery = searchInput.value;
+            if (currentQuery !== lastQuery) {
+                searchUser();
+                lastQuery = currentQuery;
+            }
+        });
+        searchInput.addEventListener('keypress', function(event) {
+            if (event.keyCode === 13) {
+                searchUser();
+                lastQuery = searchInput.value;
+            }
+        });
+    });
+
+</script>
+<style>
+    #myInfo{
+        display: none;
+    }
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+    }
+    html, body {
+        width: 100%;
+        overflow-x: hidden;
+
+    }
+    .recharge-container {
+        max-width: 100%;
+        height: 100%;
+        margin: 0px auto;
+        background-color: #fff;
+        padding: 20px 0;
+        border-radius: 0px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    .search-btn{
+        width: 100px;
+        height: 40px;
+        border-radius: 20px;
+        text-align: center;
+        line-height: 40px;
+        background-color:#47D1FF ;
+        margin-right: 30px;
+        color:#fff;
+        margin-left: 10px;
+    }
+    .search-bar {
+        width:320px;
+        padding: 10px;
+        margin-bottom: 20px;
+        height: 30px;
+        border-radius: 30px;
+        background-color: #F8F8F8;
+        border: 1px solid #F8F8F8;
+        margin: 0 auto ;
+    }
+
+    .search-input{
+        width:200px;
+        padding: 10px;
+        height: 10px;
+        background-color: #F8F8F8;
+        margin: 0 auto;
+        font-size: 18px;
+        border:none;
+        outline: none;
+        -webkit-appearance: none;
+        -webkit-tap-highlight-color: transparent;
+
+    }
+
+    #user-info {
+        background-color: #f9f9f9;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 5px;
+        font-size: 15px;
+    }
+
+    .disclaimer {
+        font-size: 13px;
+        padding: 0 20px;
+        text-align: left;
+    }
+    #user-info p {
+        margin: 2px 0;
+    }
+    .recharge-options {
+        list-style: none;
+        padding: 0;
+    }
+
+    .recharge-options li {
+        background-color: #f1f1f1;
+        margin-bottom: 10px;
+        padding: 10px 15px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .recharge-options li:hover {
+        background-color: #e7e7e7;
+    }
+
+    .amount {
+        font-weight: bold;
+    }
+
+    .price {
+        background-color: #ff686b;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 15px;
+    }
+
+    .t1{
+        line-height: 20px;
+        color: red;
+
+    }
+    .loader {
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #3498db;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 2s linear infinite;
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        z-index: 1000;
+        display: none;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .recharge_top{
+        width: 90%;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(0deg, rgba(71, 209, 255, 0.3) , rgba(255, 255, 255, 1));
+        padding: 0 5%;
+    }
+    .recharge_top_ative{
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        margin-right: 20px;
+    }
+    .recharge_top_switch{
+        width: 90px;
+        height: 30px;
+        line-height: 30px;
+        color: #47D1FF;
+        border: 1px solid #47D1FF;
+        border-radius: 30px;
+        margin-left: auto;
+        text-align: center;
+    }
+    .recharge_cen{
+        width: 100%;
+        height: 400px;
+        padding: 0 5%;
+    }
+    .recharge_ul{
+        width: 90%;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-top: 60px;
+    }
+    .recharge_li{
+        width: 30%;
+        height: 100px;
+        border-radius: 20px;
+        background: #F8F8F8;
+        border: 1px solid #EEEEEE;
+        margin-bottom: 20px;
+
+    }
+    .recharge_select{
+        border:1px solid #47D1FF !important;
+        background-color: #EAF5F8 !important;
+        color: #47D1FF !important;
+    }
+    .li_name{
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    .name{
+        font-size: 20px;
+    }
+    .recharge_img{
+        width: 30px;
+        height: 36px;
+        margin-right: 10px;
+    }
+    .li_money{
+        width: 100%;
+        text-align: center;
+        font-size: 16px;
+        color: #666666;
+        margin-top: 10px;
+    }
+    .btn{
+        width: 260px;
+        height: 50px;
+        background: linear-gradient(90deg, #86E1FF, #40D0FF);
+        border-radius: 57px;
+        margin: 0 auto;
+        line-height: 50px;
+        text-align: center;
+        color: #FFF;
+        font-size: 20px;
+        margin-bottom: 30px;
+        margin-top: 20px;
+    }
+    .payment{
+        width: 300px;
+        margin-left: 20px;
+        text-align: left;
+        margin-bottom: 20px;
+    }
+    .payment_title{
+
+
+    }
+    .payment_box{
+        margin-top: 20px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+
+    }
+    .payment_li{
+        width: 40%;
+        height: 40px;
+        background: #F8F8F8;
+        border: 1px solid #EEEEEE;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 20px;
+        padding:0 10px;
+    }
+    .payment_img{
+        width: 26px;
+        height: 26px;
+        margin-right: 10px;
+    }
+</style>
+
+</html>

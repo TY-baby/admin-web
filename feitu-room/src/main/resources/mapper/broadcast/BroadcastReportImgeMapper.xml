@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastReportImgeMapper">
+    
+    <resultMap type="BroadcastReportImge" id="BroadcastReportImgeResult">
+        <result property="imgeId"    column="imge_id"    />
+        <result property="url"    column="url"    />
+        <result property="reportId"    column="report_id"    />
+    </resultMap>
+
+    <sql id="selectBroadcastReportImgeVo">
+        select imge_id, url, report_id from broadcast_report_imge
+    </sql>
+
+    <select id="selectBroadcastReportImgeList" parameterType="BroadcastReportImge" resultMap="BroadcastReportImgeResult">
+        <include refid="selectBroadcastReportImgeVo"/>
+        <where>  
+            <if test="reportId != null "> and report_id = #{reportId}</if>
+        </where>
+    </select>
+    <select id="findByReportId" resultMap="BroadcastReportImgeResult">
+        <include refid="selectBroadcastReportImgeVo"/>
+        <where>
+            <if test="reportId != null "> and report_id = #{reportId}</if>
+        </where>
+    </select>
+    
+    <select id="selectBroadcastReportImgeByImgeId" parameterType="Long" resultMap="BroadcastReportImgeResult">
+        <include refid="selectBroadcastReportImgeVo"/>
+        where imge_id = #{imgeId}
+    </select>
+        
+    <insert id="insertBroadcastReportImge" parameterType="BroadcastReportImge" useGeneratedKeys="true" keyProperty="imgeId">
+        insert into broadcast_report_imge
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="url != null">url,</if>
+            <if test="reportId != null">report_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="url != null">#{url},</if>
+            <if test="reportId != null">#{reportId},</if>
+         </trim>
+    </insert>
+
+    <insert id="insertImge" parameterType="list" useGeneratedKeys="true" keyProperty="imgeId">
+        insert into broadcast_report_imge(url, report_id)
+        values
+        <foreach item="imge" index="index" collection="list" separator=",">
+            (#{imge.url}, #{imge.reportId})
+        </foreach>
+
+    </insert>
+
+    <update id="updateBroadcastReportImge" parameterType="BroadcastReportImge">
+        update broadcast_report_imge
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="url != null">url = #{url},</if>
+            <if test="reportId != null">report_id = #{reportId},</if>
+        </trim>
+        where imge_id = #{imgeId}
+    </update>
+
+    <delete id="deleteBroadcastReportImgeByImgeId" parameterType="Long">
+        delete from broadcast_report_imge where imge_id = #{imgeId}
+    </delete>
+
+    <delete id="deleteBroadcastReportImgeByImgeIds" parameterType="String">
+        delete from broadcast_report_imge where imge_id in 
+        <foreach item="imgeId" collection="array" open="(" separator="," close=")">
+            #{imgeId}
+        </foreach>
+    </delete>
+</mapper>

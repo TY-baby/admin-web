@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.board.mapper.RankingMapper">
+
+    <insert id="daily">
+        INSERT INTO `feitu`.`board_daily`(`date`, `board_data`,`type`)
+        VALUES (#{date}, #{data}, #{type})
+    </insert>
+    <insert id="weekly">
+        INSERT INTO `feitu`.`board_weekly`(`start_date`, `end_date`, `board_data`,`type`)
+        VALUES (#{startDate}, #{endDate}, #{data},#{type})
+    </insert>
+</mapper>

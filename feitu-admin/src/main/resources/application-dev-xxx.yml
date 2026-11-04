@@ -1,0 +1,248 @@
+# 项目相关配置
+feitu:
+  # 名称
+  name: FeiTu
+  # 版本
+  version: 3.8.6
+  # 版权年份
+  copyrightYear: 2023
+  # 实例演示开关
+  demoEnabled: true
+  # 文件路径 示例（ Windows配置D:/feitu/uploadPath，Linux配置 /home/feitu/uploadPath）
+  profile: /home/feitu/uploadpath
+  # 获取ip地址开关
+  addressEnabled: false
+  # 验证码类型 math 数字计算 char 字符验证
+  captchaType: math
+#sendCodeUtils里面的配置 但是没用上 这个不是我的\
+# 日志配置
+logging:
+  level:
+    com.feitu: debug
+    org.springframework: warn
+    org.springframework.jdbc.datasource.DataSourceTransactionManager: debug
+#阿里发短信认证
+ali:
+  secretId: ${FEITU_ALI_AUTH_AK:}
+  secretKey: ${FEITU_ALI_AUTH_SK:}
+  send:
+    #参数：
+    region: cn-hangzhou #区域id
+    endpointOverrideUrl: dysmsapi.aliyuncs.com
+    templateCode: SMS_290038652 #短信模版
+    #  signName: 飞兔账号 #短信标签 需要申请
+    signName: 四川星火互娱网络信息科技  #短信标签
+    #人脸识别认证
+  real:
+    sceneId: 0 #要接入的认证场景ID Long
+    outerOrderNo: a #您自定义的业务唯一标识
+    endpoint: cloudauth.aliyuncs.com #人像识别
+    #图片识别认证
+    imgEndpoint: ocr-api.cn-hangzhou.aliyuncs.com #图片识别
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+# 数据源配置
+spring:
+  jackson:
+    default-property-inclusion: non_null
+  #  用postman访问不到 百度要我加的这个
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages,i18n/ThirdLogin,i18n/contactTheOfficial,i18n/appMessages
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 10MB
+      # 设置总上传的文件大小
+      max-request-size: 20MB
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关
+      enabled: false
+  # redis 配置
+  redis:
+    # 地址
+    host: feitu_redis
+    # 端口，默认为6379
+    port: 6379
+    # 数据库索引
+    database: 0
+    # 密码
+    password: Xhhy20231008
+    # 连接超时时间
+    timeout: 60s
+    lettuce:
+      pool:
+        # 连接池中的最小空闲连接
+        min-idle: 0
+        # 连接池中的最大空闲连接
+        max-idle: 8
+        # 连接池的最大数据库连接数
+        max-active: 8
+        # #连接池最大阻塞等待时间（使用负值表示没有限制）
+        max-wait: -1ms
+  #  rabbitmq:
+  #    host: 47.109.140.231
+  #    port: 7111
+  #    username: admin
+  #    password: admin
+  #    virtual-host: /
+  #    publisher-returns: true
+  #    publisher-confirm-type: correlated
+  rabbitmq:
+    host: feitu_rabbitmq
+    port: 7111
+    username: admin
+    password: admin
+    virtual-host: /
+    publisher-returns: true
+    publisher-confirm-type: correlated
+    listener:
+      simple:
+        default-requeue-rejected: true  #不丢弃 消息重新回放队列
+        acknowledge-mode: auto #自动确认
+        retry:
+          enabled: true #消费者重试机制开启
+          max-attempts: 2 #消费者最大重试次数
+          initial-interval: 5000ms #重试间隔时间（单位毫秒）
+          max-interval: 600000ms #重试最大时间间隔（单位毫秒） 10分钟
+          multiplier: 2 #间隔时间乘子，间隔时间*乘子=下一次的间隔时间，最大不能超过设置的最大间隔时间
+  elasticsearch:
+    rest:
+      uris: 47.109.140.231:9200         #---ES的连接地址，多个地址用逗号分隔
+      connection-timeout: 10000           #---连接超时时间(默认1s)
+      read-timeout: 10000                 #---读取超时时间(默认30s)
+    custom:
+      enable-es-creates-auto: false         #---项目启动创建索引
+      number-of-shards: 3                #---创建分片
+      number-of-replicas: 1              #---创建备份
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    druid:
+      # 主库数据源
+      master:
+        #                url: jdbc:mysql://47.109.140.231:3306/feitu?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        #                username: root
+        #                password: 967283f44a3c1658
+        url: jdbc:mysql://feitu_mysql:3306/feitu?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: root
+        password: Xhhy20231008
+      # 从库数据源
+      slave:
+        # 从数据源开关/默认关闭
+        enabled: false
+        url:
+        username:
+        password:
+      # 初始连接数
+      initialSize: 5
+      # 最小连接池数量
+      minIdle: 10
+      # 最大连接池数量
+      maxActive: 20
+      # 配置获取连接等待超时的时间
+      maxWait: 60000
+      # 配置连接超时时间
+      connectTimeout: 30000
+      # 配置网络超时时间
+      socketTimeout: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      timeBetweenEvictionRunsMillis: 60000
+      # 配置一个连接在池中最小生存的时间，单位是毫秒
+      minEvictableIdleTimeMillis: 300000
+      # 配置一个连接在池中最大生存的时间，单位是毫秒
+      maxEvictableIdleTimeMillis: 900000
+      # 配置检测连接是否有效
+      validationQuery: SELECT 1
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      webStatFilter:
+        enabled: true
+      statViewServlet:
+        enabled: true
+        # 设置白名单，不填则允许所有访问
+        allow:
+        url-pattern: /druid/*
+        # 控制台管理用户名和密码
+        login-username: feitu
+        login-password: 123456
+      filter:
+        stat:
+          enabled: true
+          # 慢SQL记录
+          log-slow-sql: true
+          slow-sql-millis: 1000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: abcdefghijklmnopqrstuvwxyz
+  # 令牌有效期（默认3天 /分钟）
+  app:
+    expireTime: 4320
+  back:
+    expireTime: 60
+  # 是否允许账户多终端同时登录（true允许 false不允许）
+  soloLogin: false
+# MyBatis配置
+#mybatis:
+#  # 搜索指定包别名
+#  typeAliasesPackage: com.feitu.**.domain
+#  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+#  mapperLocations: classpath*:mapper/**/*Mapper.xml
+#  # 加载全局的配置文件
+#  configLocation: classpath:mybatis/mybatis-config.xml
+mybatis-plus:
+  # 搜索指定包别名
+  typeAliasesPackage: com.feitu.**.domain
+  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 加载全局的配置文件
+  configLocation: classpath:mybatisPlus/mybatis-config.xml
+  #配置全局逻辑删除
+  global-config:
+    db-config:
+      logic-delete-field: delFlag
+      logic-delete-value: 1 # 逻辑已删除值(默认为1)
+      logic-not-delete-value: 0 # 逻辑未删除值(默认为0)
+# PageHelper分页插件
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+#fastdfs文件存储配置
+fastdfs:
+  prefixUrl: http://47.109.140.231:9999
+# Swagger配置
+swagger:
+  # 是否开启swagger
+  enabled: true
+  # 请求前缀
+  pathMapping: /
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*
+zego-token:
+  appId: 2018407450
+  serverSecret: c130dd92bd43905f6ebea31d01b1a9af
+  effectiveTimeInSeconds: 86400

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.transfer.mapper.GongmallMapper">
+    <select id="findContractStatus" resultType="int">
+        SELECT processStatus
+        FROM money_anchor_bean
+        WHERE anchor_id = #{anchorId}
+    </select>
+    <update id="updateContractStatus">
+        UPDATE `feitu`.`money_anchor_bean`
+        SET `processStatus` = #{processStatus}
+        WHERE `anchor_id` = #{anchorId}
+    </update>
+    <insert id="addTrans" parameterType="com.feitu.transfer.entity.MoneyGongmallTrans">
+        INSERT INTO `feitu`.`money_gongmall_trans`
+        (`user_id`, `out_biz_no`, `status`, `amount`, `trans_amount`, `six`, `name`, `mobile`, `identity`,
+         `bank_account`, `salary_type`, `commit_time`)
+        VALUES (#{userId}, #{outBizNo}, #{status}, #{amount}, #{transAmount}, #{six}, #{name}, #{mobile}, #{identity},
+                #{bankAccount}, #{salaryType}, #{commitTime})
+    </insert>
+    <update id="updTrans" parameterType="com.feitu.transfer.entity.MoneyGongmallTrans">
+        UPDATE `feitu`.`money_gongmall_trans`
+        SET `status`  = #{status},
+            `end_time`=#{endTime}
+        WHERE `out_biz_no` = #{outBizNo}
+    </update>
+    <update id="editTrans" parameterType="com.feitu.transfer.entity.MoneyGongmallTrans">
+        UPDATE `feitu`.`money_gongmall_trans`
+        SET `status`  = #{status},
+            `notify`=#{notify},
+            `end_time`=#{endTime}
+        WHERE `out_biz_no` = #{outBizNo}
+          AND `status` = 'UNDERWAY'
+    </update>
+    <select id="findTrans" resultType="com.feitu.transfer.entity.MoneyGongmallTrans">
+        SELECT id           AS id,
+               user_id      AS userId,
+               out_biz_no   AS outBizNo,
+               status       AS status,
+               amount       AS amount,
+               trans_amount AS transAmount,
+               six          AS six,
+               name         AS name,
+               mobile       AS mobile,
+            identity AS identity,
+            bank_account AS bankAccount,
+            salary_type AS salaryType,
+            notify AS notify,
+            commit_time AS commitTime,
+            end_time AS endTime
+        FROM
+            money_gongmall_trans
+        WHERE `out_biz_no` = #{outBizNo}
+    </select>
+    <select id="findTransList" resultType="com.feitu.transfer.entity.MoneyGongmallTrans">
+        SELECT out_biz_no   AS outBizNo,
+               status       AS status,
+               amount       AS amount,
+               trans_amount AS transAmount,
+               six          AS six,
+               salary_type  AS salaryType,
+               commit_time  AS commitTime,
+               end_time     AS endTime
+        FROM money_gongmall_trans
+        WHERE `user_id` = #{userId}
+        ORDER BY commit_time DESC
+            LIMIT #{offset}, #{rows}
+    </select>
+    <select id="findTransListCount" resultType="int">
+        SELECT count(*)
+        FROM money_gongmall_trans
+        WHERE `user_id` = #{userId}
+    </select>
+    <insert id="addContractNotify" parameterType="com.feitu.transfer.entity.ContractNotify">
+        INSERT INTO `feitu`.`money_contract_notify`(`identity`, `name`, `contract_notify`, `add_time`,`bank`,`ali`)
+        VALUES (#{identity}, #{name}, #{contractNotify}, #{addTime},#{bankAccountNo},#{alipayAccountNo})
+    </insert>
+    <select id="findContract" resultType="com.feitu.transfer.entity.ContractNotify">
+        SELECT `identity`, `name`, `contract_notify` as contractNotify, `add_time` as addTime,`bank` as bankAccountNo,`ali` as alipayAccountNo from `feitu`.`money_contract_notify` WHERE identity=#{identity}
+    </select>
+</mapper>

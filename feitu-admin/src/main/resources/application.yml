@@ -1,0 +1,287 @@
+server:
+  port: 8080
+feituConfig:
+
+  mysqlhost: 8.137.96.82     # 8.137.103.151
+  redishost: 8.137.96.82
+  rabbitmqhost: 8.137.96.82
+  eshost: 8.137.96.82
+  redisPwd: Xhhy20231008Xhhy
+  rabbitmqAccount: admin
+  rabbitmqPwd: Xhhy20231008Xhhy
+  mysqlAccount: root
+  mysqlPwd: Feitu20231008Feitu
+
+#  mysqlhost: 43.139.127.57     # 8.137.103.151
+#  redishost: 43.139.127.57
+#  rabbitmqhost: 43.139.127.57
+#  eshost: 8.137.103.151
+#  redisPwd: Xhhy20231008
+#  rabbitmqAccount: root
+#  rabbitmqPwd: Feitu20231008
+#  mysqlAccount: root
+#  mysqlPwd: Feitu20231008
+
+#  mysqlhost: 192.168.25.3
+#  redishost: 192.168.25.3
+#  rabbitmqhost: 192.168.25.3
+#  eshost: 8.137.103.151
+#  redisPwd: root
+#  rabbitmqAccount: admin
+#  rabbitmqPwd: admin
+#  mysqlAccount: root
+#  mysqlPwd: root
+
+# 项目相关配置
+feitu:
+  # 名称
+  name: FeiTu
+  # 版本
+  version: 3.8.6
+  # 版权年份
+  copyrightYear: 2023
+  # 实例演示开关
+  demoEnabled: true
+  # 文件路径 示例（ Windows配置D:/feitu/uploadPath，Linux配置 /home/feitu/uploadPath）
+  profile: /home/feitu/uploadpath
+  # 获取ip地址开关
+  addressEnabled: false
+  # 验证码类型 math 数字计算 char 字符验证
+  captchaType: math
+#sendCodeUtils里面的配置 但是没用上 这个不是我的\
+
+
+#房间默认背景图
+def_bkgd: http://8.137.103.151:8080/bg.png
+
+#验证码开关  true 打开  false 关闭
+code:
+  flag: true
+#  flag: false
+
+# 日志配置
+logging:
+  level:
+    com.feitu: debug
+    org.springframework: warn
+    org.springframework.jdbc.datasource.DataSourceTransactionManager: debug
+
+#阿里发短信认证
+ali:
+  secretId: ${FEITU_ALI_AUTH_AK:}
+  secretKey: ${FEITU_ALI_AUTH_SK:}
+  send:
+    #参数：
+    region: cn-hangzhou #区域id
+    endpointOverrideUrl: dysmsapi.aliyuncs.com
+#    templateCode: SMS_290038652 #短信模版
+    templateCode: SMS_464465199 #短信模版
+#    signName: 四川星火互娱网络信息科技  #短信标签
+    signName: 飞兔语音  #短信标签
+
+    #人脸识别认证
+  real:
+    sceneId: 1000008800 #要接入的认证场景ID Long
+    outerOrderNo: e0c34a77f5ac40a5aa5e6ed20c35ascd #您自定义的业务唯一标识
+    endpoint: cloudauth.aliyuncs.com #人像识别
+    #图片识别认证
+    imgEndpoint: ocr-api.cn-hangzhou.aliyuncs.com #图片识别
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+# Spring配置
+spring:
+  jackson:
+    default-property-inclusion: non_null
+  cache:
+    type: ehcache
+    ehcache:
+      config: classpath:ehcache.xml
+
+
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages,i18n/ThirdLogin,i18n/contactTheOfficial,i18n/appMessages
+  # druid dev
+  profiles:
+    active: druid
+
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 50MB
+      # 设置总上传的文件大小
+      max-request-size: 150MB
+
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关
+      enabled: false
+  # redis 配置
+  redis:
+    # 地址
+    host: ${feituConfig.redishost}
+    # 端口，默认为6379
+    port: 6379
+    # 数据库索引
+    database: 0
+    # 密码
+    password: ${feituConfig.redisPwd}
+    # 连接超时时间
+    timeout: 60s
+
+    lettuce:
+      pool:
+        # 连接池中的最小空闲连接
+        min-idle: 0
+        # 连接池中的最大空闲连接
+        max-idle: 8
+        # 连接池的最大数据库连接数
+        max-active: 8
+        # #连接池最大阻塞等待时间（使用负值表示没有限制）
+        max-wait: -1ms
+#  redis-slave:
+#    host: ${feituConfig.slave-redishost}
+#    password: ${feituConfig.slave-redisPwd}
+#    port: 6379
+#    timeout: 60s
+
+
+  #  rabbitmq:
+  #    host: 8.137.103.151
+  #    port: 7111
+  #    username: admin
+  #    password: admin
+  #    virtual-host: /
+  #    publisher-returns: true
+  #    publisher-confirm-type: correlated
+  rabbitmq:
+    host: ${feituConfig.rabbitmqhost}
+#    port: 5672
+    port: 7111
+    username: ${feituConfig.rabbitmqAccount}
+    password: ${feituConfig.rabbitmqPwd}
+    virtual-host: /
+    publisher-returns: true
+    publisher-confirm-type: correlated
+    listener:
+      simple:
+        default-requeue-rejected: true  #不丢弃 消息重新回放队列
+        acknowledge-mode: auto #自动确认
+        retry:
+          enabled: true #消费者重试机制开启
+          max-attempts: 2 #消费者最大重试次数
+          initial-interval: 5000ms #重试间隔时间（单位毫秒）
+          max-interval: 600000ms #重试最大时间间隔（单位毫秒） 10分钟
+          multiplier: 2 #间隔时间乘子，间隔时间*乘子=下一次的间隔时间，最大不能超过设置的最大间隔时间
+  elasticsearch:
+#    rest:
+#      uris: ["http://8.137.103.151:9200"]
+#    rest:
+#      uris: http://8.137.103.151:9200     #---ES的连接地址，多个地址用逗号分隔
+#      connection-timeout: 10000           #---连接超时时间(默认1s)
+#      read-timeout: 10000                 #---读取超时时间(默认30s)
+    custom:
+      enable-es-creates-auto: false         #---项目启动创建索引
+      number-of-shards: 3                #---创建分片
+      number-of-replicas: 1              #---创建备份
+  data:
+    elasticsearch:
+      client:
+        reactive:
+          endpoints: ${feituConfig.eshost}:9200
+          connection-timeout: 10000
+          socket-timeout: 10000
+
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: abcdefghijklmnopqrstuvwxyz
+  # 令牌有效期（默认3天 /分钟）
+  app:
+    expireTime: 4320
+  back:
+    expireTime: 60
+  # 是否允许账户多终端同时登录（true允许 false不允许）
+  soloLogin: false
+
+# MyBatis配置
+#mybatis:
+#  # 搜索指定包别名
+#  typeAliasesPackage: com.feitu.**.domain
+#  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+#  mapperLocations: classpath*:mapper/**/*Mapper.xml
+#  # 加载全局的配置文件
+#  configLocation: classpath:mybatis/mybatis-config.xml
+
+mybatis-plus:
+  # 搜索指定包别名
+  typeAliasesPackage: com.feitu.**.domain
+  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 加载全局的配置文件
+  configLocation: classpath:mybatisPlus/mybatis-config.xml
+
+  #配置全局逻辑删除
+  global-config:
+    db-config:
+      logic-delete-field: delFlag
+      logic-delete-value: 1 # 逻辑已删除值(默认为1)
+      logic-not-delete-value: 0 # 逻辑未删除值(默认为0)
+
+# PageHelper分页插件
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+
+#fastdfs文件存储配置
+fastdfs:
+  prefixUrl: http://47.109.140.231:9999
+
+# Swagger配置
+swagger:
+  # 是否开启swagger
+  enabled: true
+  # 请求前缀
+  pathMapping: /
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*
+
+zego-token:
+  appId: 2018407450
+  serverSecret: c130dd92bd43905f6ebea31d01b1a9af
+  effectiveTimeInSeconds: 86400
+  appSign: a04dd750416c7ff0b678122dacb9d9e6153dda6ce8f6b71250440d73317df86a
+  callbackSecret: a04dd750416c7ff0b678122dacb9d9e6
+
+#zego-token:
+#  appId: 1842235535
+#  serverSecret: e1fee1a6bbff8c9890f2753184148235
+#  effectiveTimeInSeconds: 86400
+#  appSign: 5535204c7b555840be7015f5bd88683ccacbc497d7d013d97b2965fe44665967
+#  callbackSecret: 5535204c7b555840be7015f5bd88683c
+download:
+  wgt: http://download.mfeitu.live/download
+red-packet:
+  allocation-factor: 0.1
+  max-percent: 0.7
+  max-money: 999
+

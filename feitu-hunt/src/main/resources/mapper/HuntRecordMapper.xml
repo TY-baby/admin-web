@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.hunt.mapper.HuntRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.feitu.hunt.pojo.entity.HuntRecord">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="deleted" column="deleted" jdbcType="INTEGER"/>
+        <result property="cTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="uTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="huntId" column="hunt_id" jdbcType="BIGINT"/>
+        <result property="huntGiftId" column="gift_id" jdbcType="BIGINT"/>
+        <result property="userId" column="user_id" jdbcType="BIGINT"/>
+    </resultMap>
+
+
+    <select id="huntStatisticsHis" resultType="com.feitu.hunt.pojo.vo.HuntMoneyRecordVO">
+        SELECT SUM(pay) consumption, SUM(price) prizeCurrency
+        FROM feitu_hunt_record
+    </select>
+    <select id="huntStatistics" resultType="com.feitu.hunt.pojo.vo.HuntMoneyRecordVO">
+        SELECT SUM(pay) consumption, SUM(price) prizeCurrency
+        FROM feitu_hunt_record
+        WHERE DATE (c_time) = CURDATE()
+    </select>
+    <select id="getVOListByUserId" resultType="com.feitu.hunt.pojo.vo.HuntRecordVO">
+        select
+        flg.NAME,
+        DATE_FORMAT(fhr.c_time, '%Y-%m-%d') AS getTime
+        from feitu_lucky_hunt_gift flg
+        join feitu_hunt_record fhr
+        on flg.hunt_id = fhr.hunt_id and flg.id = fhr.hunt_gift_id and fhr.deleted = 0
+        where
+        flg.deleted = 0
+        <if test="huntId != null">
+            and fhr.hunt_id = #{huntId}
+        </if>
+        <if test="userId != null">
+            and fhr.user_id = #{userId}
+        </if>
+        order By fhr.c_time desc
+
+    </select>
+    <select id="getVOList" resultType="com.feitu.hunt.pojo.vo.HuntRecordVO">
+        select
+        fhr.user_id,
+        fhr.hunt_id,
+        flh.NAME AS huntName,
+        flh.picture AS huntPicture,
+        flh.price AS huntPrice,
+        flg.NAME,
+        flg.picture AS giftPicture,
+        flg.price AS giftPrice,
+        DATE_FORMAT(fhr.c_time, '%Y-%m-%d') AS getTime
+        from feitu_lucky_hunt flh
+        join feitu_lucky_hunt_gift flg
+        on flh.id = flg.hunt_id and flg.deleted = 0
+        join feitu_hunt_record fhr
+        on flg.hunt_id = fhr.hunt_id and flg.id = fhr.hunt_gift_id and fhr.deleted = 0
+        where
+        flh.deleted = 0
+        <if test="huntRecord.huntId != null">
+            and fhr.hunt_id = #{huntRecord.huntId}
+        </if>
+        <if test="huntRecord.userId != null">
+            and fhr.user_id = #{huntRecord.userId}
+        </if>
+        <if test="huntRecord.huntGiftId != null">
+            and fhr.hunt_gift_id = #{huntRecord.huntGiftId}
+        </if>
+        <if test="huntRecord.orderId != null">
+            and fhr.order_id = #{huntRecord.orderId}
+        </if>
+        order By fhr.c_time desc
+    </select>
+    <select id="listRecord" resultType="com.feitu.hunt.pojo.entity.HuntRecord">
+        select DATE_FORMAT(c_time, '%Y-%m-%d') AS payTime,
+               hunt_id,hunt_gift_id,
+               user_id,pay,price
+        from feitu_hunt_record order By c_time desc
+    </select>
+</mapper>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastDefBkgdMapper">
+
+    <resultMap type="BroadcastDefBkgd" id="BroadcastDefBkgdResult">
+        <result property="defBkgdId" column="def_bkgd_id"/>
+        <result property="url" column="url"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="imgeTitle" column="imge_title"/>
+    </resultMap>
+
+    <sql id="selectBroadcastDefBkgdVo">
+        select def_bkgd_id, url, create_by, create_time,imge_title
+        from broadcast_def_bkgd
+    </sql>
+
+    <select id="selectBroadcastDefBkgdList" parameterType="BroadcastDefBkgd" resultMap="BroadcastDefBkgdResult">
+        <include refid="selectBroadcastDefBkgdVo"/>
+        <where>
+
+            <if test="imgeTitle != null and imgeTitle != ''">
+               and imge_title like concat('%',#{imgeTitle},'%')
+            </if>
+            <if test="params != null and params != ''">
+                <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
+                    and create_time between #{params.beginCreateTime} and #{params.endCreateTime}
+                </if>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastDefBkgdByDefBkgdId" parameterType="Long" resultMap="BroadcastDefBkgdResult">
+        <include refid="selectBroadcastDefBkgdVo"/>
+        where def_bkgd_id = #{defBkgdId}
+    </select>
+
+    <insert id="insertBroadcastDefBkgd" parameterType="BroadcastDefBkgd" useGeneratedKeys="true"
+            keyProperty="defBkgdId">
+        insert into broadcast_def_bkgd
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="url != null">url,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="imgeTitle != null">imge_title,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="url != null">#{url},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="imgeTitle != null">#{imgeTitle},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastDefBkgd" parameterType="BroadcastDefBkgd">
+        update broadcast_def_bkgd
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="url != null">url = #{url},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="imgeTitle != null">imge_title = #{imgeTitle},</if>
+        </trim>
+        where def_bkgd_id = #{defBkgdId}
+    </update>
+
+    <delete id="deleteBroadcastDefBkgdByDefBkgdId" parameterType="Long">
+        delete
+        from broadcast_def_bkgd
+        where def_bkgd_id = #{defBkgdId}
+    </delete>
+
+    <delete id="deleteBroadcastDefBkgdByDefBkgdIds" parameterType="String">
+        delete from broadcast_def_bkgd where def_bkgd_id in
+        <foreach item="defBkgdId" collection="array" open="(" separator="," close=")">
+            #{defBkgdId}
+        </foreach>
+    </delete>
+    <update id="updateDefBkgd">
+        update broadcast_room SET  room_background=(SELECT url FROM broadcast_def_bkgd WHERE def_bkgd_id=#{defBkgdId})
+        where room_id =#{roomId}
+    </update>
+    <select id="getDefOne" resultType="String">
+        select url from broadcast_def_bkgd limit 1
+    </select>
+</mapper>

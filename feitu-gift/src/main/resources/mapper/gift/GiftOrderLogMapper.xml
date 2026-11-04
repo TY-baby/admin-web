@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.gift.mapper.GiftOrderLogMapper">
+
+<!--        private Long id;
+    private Long anchorId;
+    private Long familyId;
+    private Long roomId;
+    private Date acceptTime;
+    private Long userId;
+    private Long giftId;
+    private Integer giftNum;
+    private BigDecimal giftPrice;
+    private Long debutLogId;
+    private Integer giftReceiveType;
+    private Integer giftMicrophoneType;
+    private Long orderId;
+    private Long giftKindId;-->
+    <resultMap type="GiftOrderLog" id="GiftOrderLogResult">
+        <result property="id" column="id"/>
+        <result property="anchorId" column="anchor_id"/>
+        <result property="anchorNickName" column="anchorNickName"/>
+        <result property="familyId" column="family_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="acceptTime" column="accept_time"/>
+        <result property="userId" column="user_id"/>
+        <result property="userNickName" column="userNickName"/>
+        <result property="giftId" column="gift_id"/>
+        <result property="giftNum" column="gift_num"/>
+        <result property="giftPrice" column="gift_price"/>
+        <result property="anchorId" column="anchor_id"/>
+        <result property="debutLogId" column="debut_log_id"/>
+        <result property="giftReceiveType" column="gift_receive_type"/>
+        <result property="giftMicrophoneType" column="gift_microphone_type"/>
+        <result property="orderId" column="order_id"/>
+        <result property="giftKindId" column="gift_kind_id"/>
+    </resultMap>
+
+    <sql id="selectGiftOrderLogVo">
+        select *
+        from gift_anchor_accept_log
+    </sql>
+    <sql id="selectGiftOrderLogVoList">
+        select g.*,i.nick_name userNickName,u.nick_name anchorNickName
+        from gift_anchor_accept_log g left join sys_user_information i on g.user_id = i.id left join sys_user_information u on g.anchor_id = u.id
+    </sql>
+
+    <select id="selectGiftOrderLogList" parameterType="GiftOrderLog" resultMap="GiftOrderLogResult">
+        <include refid="selectGiftOrderLogVoList"/>
+        <where>
+            <if test="orderId != null ">and g.order_id = #{orderId}</if>
+            <if test="userId != null  and userId != ''">and g.user_id = #{userId}</if>
+            <if test="anchorId != null  and anchorId != ''">and g.anchor_id = #{anchorId}</if>
+            <if test="createDate1 !=null and createDate2 !=null">and g.accept_time between #{createDate1} and #{createDate2} </if>
+        </where>
+        order by accept_time desc
+    </select>
+
+    <select id="selectGiftOrderLogById" parameterType="Long" resultMap="GiftOrderLogResult">
+        <include refid="selectGiftOrderLogVo"/>
+        where id = #{id}
+    </select>
+    <insert id="insertGiftUserLog">
+        insert into
+        gift_user_give_log(user_id,gift_id,anchor_id,room_id,family_id,give_time,gift_num,gift_price,gift_give_type,order_id,gift_kind_id)
+        values
+            (#{userId},#{giftDTO.giftId},#{anchorId},#{giftDTO.roomId},#{giftDTO.familyId},now(),#{giftDTO.number},#{giftPrice},#{temp},#{snowFlakeId},#{kindId})
+    </insert>
+    <insert id="insertGiftAnchorLog">
+        insert into gift_anchor_accept_log(anchor_id, family_id, room_id, accept_time, user_id, gift_id, gift_num,
+                                           gift_price, debut_log_id, gift_receive_type, gift_deserved,
+                                           gift_microphone_type, order_id,gift_kind_id)
+        values (#{anchorId}, #{giftDTO.familyId}, #{giftDTO.roomId}, now(), #{userId}, #{giftDTO.giftId},
+                #{giftDTO.number}, #{giftPrice}, #{deButLogId}, #{temp}, #{giftDeserved}, #{state}, #{snowFlakeId},#{giftKindId})
+    </insert>
+
+    <insert id="insertBoxGiftAnchorLog">
+        insert into gift_anchor_accept_log(anchor_id, family_id, room_id, accept_time, user_id, gift_id, gift_num,
+                                           gift_price, debut_log_id, gift_receive_type, gift_deserved,
+                                           gift_microphone_type, order_id,gift_kind_id)
+        values (#{anchorId}, #{anchorGuildId}, #{roomId}, now(), #{userId}, #{id},
+                #{giftNum}, #{giftPrice}, #{debutLogId}, #{temp}, #{anchorSubtract}, #{i}, #{snowFlakeId},#{i1})
+    </insert>
+    <insert id="insertBoxGiftUserLog">
+        insert into
+            gift_user_give_log(user_id,gift_id,anchor_id,room_id,family_id,give_time,gift_num,gift_price,gift_give_type,order_id,gift_kind_id)
+        values
+            (#{userId},#{giftId},#{anchorId},#{roomId},#{anchorGuildId},now(),#{giftNum},#{giftPrice},#{temp},#{snowFlakeId},#{l})
+    </insert>
+</mapper>

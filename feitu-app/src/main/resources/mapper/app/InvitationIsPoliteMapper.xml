@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.app.mapper.InvitationIsPoliteMapper">
+
+    <resultMap id="BaseResultMap" type="com.feitu.app.app.domain.InvitationIsPolite">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="url" column="url" jdbcType="VARCHAR"/>
+            <result property="delFlag" column="del_flag" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,url,del_flag
+    </sql>
+
+<!--    <select id="selectById" parameterType="java.lang.Long" resultType="com.feitu.app.domain.InvitationIsPolite">-->
+<!--        select id,url-->
+<!--        from feitu_invitation_is_polite where id = #{id}-->
+<!--    </select>-->
+</mapper>

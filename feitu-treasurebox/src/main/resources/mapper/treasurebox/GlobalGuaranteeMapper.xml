@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.GlobalGuaranteeMapper">
+
+    <resultMap type="GlobalGuarantee" id="GlobalGuaranteeResult">
+        <result property="id"    column="id"    />
+        <result property="guaranteeMoney"    column="guarantee_money"    />
+        <result property="payMoney"    column="pay_money"    />
+    </resultMap>
+
+    <sql id="selectGlobalGuaranteeVo">
+        select id, guarantee_money,pay_money from feitu_global_guarantee
+    </sql>
+
+    <select id="selectGlobalGuaranteeList" parameterType="GlobalGuarantee" resultMap="GlobalGuaranteeResult">
+        <include refid="selectGlobalGuaranteeVo"/>
+        <where>
+            <if test="guaranteeMoney != null "> and guarantee_money = #{guaranteeMoney}</if>
+            <if test="payMoney != null "> and pay_money = #{payMoney}</if>
+        </where>
+    </select>
+
+    <select id="selectGlobalGuaranteeById" parameterType="Long" resultMap="GlobalGuaranteeResult">
+        <include refid="selectGlobalGuaranteeVo"/>
+        <if test="id != null " >where id = #{id}</if>
+        <if test="id == null " >limit 1</if>
+    </select>
+    <select id="getWhite" resultType="java.lang.String">
+        select user_id_list from feitu_gash_white limit 1
+    </select>
+
+    <insert id="insertGlobalGuarantee" parameterType="GlobalGuarantee" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_global_guarantee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="guaranteeMoney != null">guarantee_money,</if>
+            <if test="payMoney != null">pay_money,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="guaranteeMoney != null">#{guaranteeMoney},</if>
+            <if test="payMoney != null">#{payMoney},</if>
+         </trim>
+    </insert>
+    <insert id="insertGlobalGuaranteeNow" parameterType="GlobalGuarantee" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_global_guarantee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            id,
+            pay_money,
+            <if test="guaranteeMoney != null">guarantee_money,</if>
+        </trim>
+        SELECT (SELECT IFNULL(id, NULL) FROM feitu_global_guarantee where pay_money=0 limit 1),
+        <trim suffixOverrides=",">
+            0,
+            <if test="guaranteeMoney != null">#{guaranteeMoney},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE
+        <if test="guaranteeMoney != null">guarantee_money=VALUES(guarantee_money)</if>
+    </insert>
+
+    <update id="updateGlobalGuarantee" parameterType="GlobalGuarantee">
+        update feitu_global_guarantee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="guaranteeMoney != null">guarantee_money = #{guaranteeMoney},</if>
+            <if test="payMoney != null">pay_money = #{payMoney},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="updateGlobal">
+        update feitu_global_guarantee set guarantee_money = guarantee_money - #{bigDecimal} where id = 1
+    </update>
+    <update id="updateGlobalAdd">
+        update feitu_global_guarantee set guarantee_money = guarantee_money + #{bigDecimal1} where id = 1
+    </update>
+
+    <delete id="deleteGlobalGuaranteeById" parameterType="Long">
+        delete from feitu_global_guarantee where id = #{id}
+    </delete>
+
+    <delete id="deleteGlobalGuaranteeByIds" parameterType="String">
+        delete from feitu_global_guarantee where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

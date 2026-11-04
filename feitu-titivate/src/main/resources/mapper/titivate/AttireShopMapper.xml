@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.titivate.mapper.AttireShopMapper">
+
+    <resultMap type="com.feitu.titivate.domain.AttireShop" id="AttireShopResult">
+        <result property="id"    column="id"    />
+        <result property="shopName"    column="shop_name"    />
+        <result property="shopImg"    column="shop_img"    />
+        <result property="shopPrice"    column="shop_price"    />
+        <result property="shopLifespan"    column="shop_lifespan"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="attireType"    column="attire_type"    />
+        <result property="categoryUnique"    column="category_unique"    />
+        <result property="shopStatus"    column="shop_status"    />
+        <result property="createdTime"    column="created_time"    />
+        <result property="updatedTime"    column="updated_time"    />
+        <result property="onSaleTime"    column="onsaletime"    />
+        <result property="offSaleTime"    column="offsaletime"    />
+    </resultMap>
+
+    <sql id="selectAttireShopVo">
+        select id, shop_name, shop_img, shop_price, shop_lifespan, category_id, shop_status, created_time, updated_time from attire_shop
+    </sql>
+    <sql id="selectShopList">
+        SELECT
+            ats.id,
+            ats.shop_name,
+            ats.shop_img,
+            ats.shop_price,
+            ats.shop_lifespan,
+            ac.id category_id,
+            ac.attire_type attire_type,
+            ac.category_unique,
+            ats.shop_status,
+            ats.created_time,
+            ats.updated_time,
+            ats.onsaletime,
+            ats.offsaletime
+        FROM
+            attire_shop ats
+                JOIN attire_category ac on ats.category_id = ac.id
+    </sql>
+    <select id="selectAttireShopList" parameterType="com.feitu.titivate.domain.AttireShop" resultMap="AttireShopResult">
+        <include refid="selectShopList"/>
+        <where>
+            <if test="shopName != null  and shopName != ''"> and ats.shop_name like concat('%', #{shopName}, '%')</if>
+            <if test="shopImg != null  and shopImg != ''"> and ats.shop_img = #{shopImg}</if>
+            <if test=" shopLifespan != null  and shopLifespan != ''"> and  ats.shop_lifespan = #{ shopLifespan}</if>
+            <if test="categoryId != null "> and ats.category_id = #{categoryId}</if>
+            <if test="shopStatus != null "> and ats.shop_status = #{shopStatus}</if>
+            <if test="createdTime != null "> and ats.created_time = #{createdTime}</if>
+            <if test="updatedTime != null "> and ats.updated_time = #{updatedTime}</if>
+            and ats.shop_status in(0,1,3,4,5)
+        </where>
+    </select>
+    <select id="selectAttireList" parameterType="com.feitu.titivate.domain.AttireShop" resultMap="AttireShopResult">
+        <include refid="selectShopList"/>
+        <where>
+           ats.shop_status in (0,6)
+        </where>
+    </select>
+
+    <select id="selectAttireShopById" parameterType="Long" resultMap="AttireShopResult">
+        <include refid="selectAttireShopVo"/>
+        where id = #{id} and shop_status !=2
+    </select>
+    <select id="getShopList" resultMap="AttireShopResult">
+        select id,shop_name from attire_shop
+    </select>
+    <select id="selectBatchIds" resultMap="AttireShopResult">
+        <include refid="selectShopList"></include>
+        <where>
+            <if test="ids !=null">ats.id in
+            <foreach collection="ids" item="id" separator="," close=")" open="(">
+                #{id}
+            </foreach>
+            </if>
+        </where>
+    </select>
+
+
+    <insert id="insertAttireShop" parameterType="com.feitu.titivate.domain.AttireShop" useGeneratedKeys="true" keyProperty="id">
+        insert into attire_shop
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="shopName != null">shop_name,</if>
+            <if test="shopImg != null">shop_img,</if>
+            <if test="shopPrice != null">shop_price,</if>
+            <if test=" shopLifespan != null"> shop_lifespan,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="shopStatus != null">shop_status,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="onSaleTime != null">onsaletime,</if>
+            <if test="offSaleTime != null">offSaleTime,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="shopName != null">#{shopName},</if>
+            <if test="shopImg != null">#{shopImg},</if>
+            <if test="shopPrice != null">#{shopPrice},</if>
+            <if test=" shopLifespan != null">#{ shopLifespan},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="shopStatus != null">#{shopStatus},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="onSaleTime != null">#{onSaleTime},</if>
+            <if test="offSaleTime != null">#{offSaleTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAttireShop" parameterType="com.feitu.titivate.domain.AttireShop">
+        update attire_shop
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="shopName != null">shop_name = #{shopName},</if>
+            <if test="shopImg != null">shop_img = #{shopImg},</if>
+            <if test="shopPrice != null">shop_price = #{shopPrice},</if>
+            <if test=" shopLifespan != null"> shop_lifespan = #{ shopLifespan},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="shopStatus != null">shop_status = #{shopStatus},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="onSaleTime != null">onsaletime = #{onSaleTime},</if>
+            <if test="offSaleTime != null">offsaletime =  #{offSaleTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="batchUpdate">
+        update attire_shop set shop_status =#{shopStateOffsale}
+        <if test="shopStateOffsale ==1">
+            ,onsaletime=now()
+        </if>
+        <if test="shopStateOffsale==0">
+            ,offsaletime=now()
+        </if>
+        <where>
+            id in
+            <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </where>
+    </update>
+
+    <select id="selectUserDiamondNow" resultType="java.lang.Long">
+        SELECT mud.diamond_num
+        from money_user_diamond as mud
+        where mud.user_id =#{userId}
+    </select>
+    <select id="selectFindByUser" resultType="java.lang.Integer">
+        select count(id) from sys_user_information where id =#{recipientId}
+    </select>
+    <select id="selectAttireListByType" resultType="com.feitu.titivate.domain.AttireShop">
+        <include refid="selectShopList"/>
+        <where>
+            ats.shop_status in (0,6)
+                and ac.id = #{type}
+                and ats.shop_img is not null
+        </where>
+    </select>
+
+    <delete id="deleteAttireShopById" parameterType="Long">
+        update attire_shop set shop_status=2 where id = #{id}
+
+    </delete>
+
+    <delete id="deleteAttireShopByIds" parameterType="String">
+        update attire_shop set shop_status = 2 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <insert id="addFirstAttire" parameterType="Long">
+        INSERT INTO `feitu`.`money_first_recharge_12_attire`(user_id) VALUES (#{userId})
+    </insert>
+</mapper>

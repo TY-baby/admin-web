@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastGuildCardMapper">
+
+    <resultMap type="BroadcastGuildCard" id="BroadcastGuildCardResult">
+        <result property="guildCardId" column="guild_card_id" jdbcType="BIGINT"/>
+        <result property="cardId" column="card_id"/>
+        <result property="guildId" column="guild_id"/>
+        <result property="cardTotal" column="card_total"/>
+        <result property="cardSed" column="card_sed"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="cardAccess" column="card_access"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_By"/>
+
+    </resultMap>
+
+    <sql id="selectBroadcastGuildCardVo">
+        select guild_card_id, card_id, guild_id, card_total, card_sed, create_time, create_by, card_access from broadcast_guild_card
+    </sql>
+
+    <select id="selectBroadcastGuildCardList" parameterType="BroadcastGuildCard" resultMap="BroadcastGuildCardResult">
+        select
+        bgc.guild_card_id,
+        bgc.card_id,
+        bgc.guild_id,
+        bgc.card_total,
+        bgc.card_sed,
+        bgc.create_time,
+        bgc.create_by,
+        bgc.card_access,
+        bc.card_name,
+        bc.card_ageing,
+        bc.effective_date_end,
+        bc.effective_time_start,
+        bc.effective_time_end,
+        bc.effective_date_start,
+        bc.card_scene,
+        bg.guild_name
+        from broadcast_guild_card bgc
+        LEFT JOIN broadcast_card bc on bgc.card_id=bc.card_id
+        LEFT JOIN broadcast_guild bg on bgc.guild_id=bg.guild_id
+        <where>
+            <if test="cardId != null ">and bc.card_id = #{cardId}</if>
+            <if test="guildId != null ">and bg.guild_id = #{guildId}</if>
+            <if test="cardAccess != null  and cardAccess != ''">and bc.card_access = #{cardAccess}</if>
+            <if test="params != null and params != '' ">
+                <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != '' ">
+                    and bc.effective_date_start between #{params.beginTime} and #{params.endTime}
+                </if>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastGuildCardByGuildCardId" parameterType="Long" resultMap="BroadcastGuildCardResult">
+        <include refid="selectBroadcastGuildCardVo"/>
+        where guild_card_id = #{guildCardId}
+    </select>
+
+    <insert id="insertBroadcastGuildCard" parameterType="BroadcastGuildCard" useGeneratedKeys="true"
+            keyProperty="guildCardId">
+        insert into broadcast_guild_card
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="cardId != null">card_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="cardTotal != null">card_total,</if>
+            <if test="cardSed != null">card_sed,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="cardAccess != null">card_access,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="cardId != null">#{cardId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="cardTotal != null">#{cardTotal},</if>
+            <if test="cardSed != null">#{cardSed},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="cardAccess != null">#{cardAccess},</if>
+            <if test="updateTime != null">#{update_time},</if>
+            <if test="updateBy != null">#{update_by},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastGuildCard" parameterType="BroadcastGuildCard">
+        update broadcast_guild_card
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="cardId != null">card_id = #{cardId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="cardTotal != null">card_total = #{cardTotal},</if>
+            <if test="cardSed != null">card_sed = #{cardSed},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="cardAccess != null">card_access = #{cardAccess},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where guild_card_id = #{guildCardId}
+    </update>
+
+    <delete id="deleteBroadcastGuildCardByGuildCardId" parameterType="Long">
+        delete from broadcast_guild_card where guild_card_id = #{guildCardId}
+    </delete>
+    <select id="selectBroadcastGuildCardByGuildCardIds" parameterType="String" resultType="String">
+        select bc.card_name from broadcast_guild_card bgc
+        left join broadcast_card bc on bgc.card_id=bc.card_id
+        where bgc.card_id in
+        <foreach item="cardId" collection="array" open="(" separator="," close=")">
+            #{cardId}
+        </foreach>
+    </select>
+
+    <delete id="deleteBroadcastGuildCardByGuildCardIds" parameterType="String">
+        delete from broadcast_guild_card where guild_card_id in
+        <foreach item="guildCardId" collection="array" open="(" separator="," close=")">
+            #{guildCardId}
+        </foreach>
+    </delete>
+    <select id="getCardInfo" resultMap="BroadcastGuildCardResult">
+   select
+        bgc.guild_card_id,
+        bgc.card_id,
+        bc.card_name
+        from broadcast_guild_card bgc
+        LEFT JOIN broadcast_card bc on bgc.card_id=bc.card_id
+           where bgc.guild_id=#{guildId}
+    </select>
+    <update id="usingCard" parameterType="Long" >
+        update broadcast_guild_card set card_sed=card_sed+1 where guild_card_id = #{guildCardId}
+    </update>
+    <select id="getResidueCard" resultType="int">
+       SELECT (card_total - card_sed) AS residue  FROM broadcast_guild_card where guild_card_id = #{guildCardId};
+    </select>
+</mapper>

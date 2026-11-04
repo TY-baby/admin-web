@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.noble.mapper.NobleMyPurchaseMapper">
+
+    <resultMap type="NobleMyPurchase" id="NobleMyPurchaseResult">
+        <result property="id" column="id"/>
+        <result property="nobleUserId" column="noble_user_id"/>
+        <result property="nobleId" column="noble_id"/>
+        <result property="buyingTime" column="buying_time"/>
+        <result property="expirationTime" column="expiration_time"/>
+        <result property="useStatus" column="use_status"/>
+        <result property="isDelete" column="is_delete"/>
+    </resultMap>
+
+    <sql id="selectNobleMyPurchaseVo">
+        select id, noble_user_id, noble_id, buying_time, expiration_time, use_status, is_delete
+        from noble_my_purchase
+    </sql>
+
+    <select id="selectNobleMyPurchaseList" parameterType="NobleMyPurchase" resultMap="NobleMyPurchaseResult">
+        <include refid="selectNobleMyPurchaseVo"/>
+        <where>
+            <if test="nobleUserId != null ">and noble_user_id = #{nobleUserId}</if>
+            <if test="nobleId != null ">and noble_id = #{nobleId}</if>
+            <if test="buyingTime != null ">and buying_time = #{buyingTime}</if>
+            <if test="expirationTime != null ">and expiration_time = #{expirationTime}</if>
+            <if test="useStatus != null ">and use_status = #{useStatus}</if>
+            <if test="isDelete != null ">and is_delete = #{isDelete}</if>
+        </where>
+    </select>
+
+    <select id="selectNobleMyPurchaseById" parameterType="Long" resultMap="NobleMyPurchaseResult">
+        <include refid="selectNobleMyPurchaseVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectNobleMyPurchaseFindIds" resultMap="NobleMyPurchaseResult">
+        <include refid="selectNobleMyPurchaseVo"/>
+        where noble_user_id =#{userId}
+    </select>
+    <select id="selectNobleMyPurchase" resultMap="NobleMyPurchaseResult">
+        <include refid="selectNobleMyPurchaseVo"/>
+        where noble_user_id = #{userId}
+        and use_status = #{useStatus} and is_delete=#{isDelete}
+    </select>
+    <select id="selectUseStatusOne" resultMap="NobleMyPurchaseResult" >
+        <include refid="selectNobleMyPurchaseVo"/>
+        where noble_user_id = #{nobleUserId}
+        and use_status = #{useStatus} order by noble_id desc
+    </select>
+    <select id="selectUserNoble" resultMap="baseMap">
+        select
+            n.noble_id,
+            n.noble_name,
+            n.noble_head,
+            n.noble_medal,
+            n.noble_bubble,
+            n.noble_mobilization,
+            n.noble_mount,
+            m.expiration_time
+        from noble_my_purchase m left join noble_noble n on m.noble_id = n.noble_id where m.noble_user_id =#{value} and m.is_delete = 0 and m.use_status = 0
+    </select>
+    <resultMap id="baseMap" type="UserNobleForm">
+        <id property="nobleId" column="noble_id"/>
+        <result property="nobleName" column="noble_name"/>
+        <result property="nobleHead" column="noble_head"/>
+        <result property="nobleMedal" column="noble_medal"/>
+        <result property="nobleBubble" column="noble_bubble"/>
+        <result property="nobleMobilization" column="noble_mobilization"/>
+        <result property="mount" column="noble_mount"/>
+        <result property="expirationTime" column="expiration_time"/>
+    </resultMap>
+
+    <insert id="insertNobleMyPurchase" parameterType="NobleMyPurchase">
+        insert into noble_my_purchase
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="nobleUserId != null">noble_user_id,</if>
+            <if test="nobleId != null">noble_id,</if>
+            <if test="buyingTime != null">buying_time,</if>
+            <if test="expirationTime != null">expiration_time,</if>
+            <if test="useStatus != null">use_status,</if>
+            <if test="isDelete != null">is_delete,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="nobleUserId != null">#{nobleUserId},</if>
+            <if test="nobleId != null">#{nobleId},</if>
+            <if test="buyingTime != null">#{buyingTime},</if>
+            <if test="expirationTime != null">#{expirationTime},</if>
+            <if test="useStatus != null">#{useStatus},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+        </trim>
+    </insert>
+
+    <update id="updateNobleMyPurchase" parameterType="NobleMyPurchase">
+        update noble_my_purchase
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="nobleUserId != null">noble_user_id = #{nobleUserId},</if>
+            <if test="nobleId != null">noble_id = #{nobleId},</if>
+            <if test="buyingTime != null">buying_time = #{buyingTime},</if>
+            <if test="expirationTime != null">expiration_time = #{expirationTime},</if>
+            <if test="useStatus != null">use_status = #{useStatus},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="updateNobleMyPurchaseList">
+        update noble_my_purchase set use_status = 1,is_delete = 0 where noble_user_id =#{userId} and use_status=0
+        <if test="id !=null and id !=''">and id =#{id}</if>
+    </update>
+    <update id="updateByUserId">
+        UPDATE noble_my_purchase SET expiration_time = DATE_ADD(expiration_time, INTERVAL 30 DAY) WHERE noble_user_id = #{nobleUserId} and use_status = #{useStatus} and is_delete = #{isDelete};
+    </update>
+
+
+    <delete id="deleteNobleMyPurchaseById" parameterType="Long">
+        delete
+        from noble_my_purchase
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteNobleMyPurchaseByIds" parameterType="String">
+        delete from noble_my_purchase where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

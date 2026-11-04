@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastSerialRequestLogMapper">
+
+    <resultMap type="BroadcastSerialRequestLog" id="BroadcastSerialRequestLogResult">
+        <result property="requestLogId" column="request_log_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="concurTime" column="concur_time"/>
+        <result property="userId" column="user_id"/>
+        <result property="serialId" column="serial_id"/>
+        <result property="debutLogId" column="debut_log_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="downTime" column="down_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectBroadcastSerialRequestLogVo">
+        select request_log_id, room_id, create_time, concur_time, user_id, serial_id, debut_log_id, create_by,down_time ,update_timefrom broadcast_serial_request_log
+    </sql>
+
+    <select id="selectBroadcastSerialRequestLogList" parameterType="BroadcastSerialRequestLog"
+            resultMap="BroadcastSerialRequestLogResult">
+        <include refid="selectBroadcastSerialRequestLogVo"/>
+        <where>
+            <if test="roomId != null ">and room_id = #{roomId}</if>
+            <if test="concurTime != null ">and concur_time = #{concurTime}</if>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="serialId != null ">and serial_id = #{serialId}</if>
+            <if test="debutLogId != null ">and debut_log_id = #{debutLogId}</if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastSerialRequestLogByRequestLogId" parameterType="Long"
+            resultMap="BroadcastSerialRequestLogResult">
+        <include refid="selectBroadcastSerialRequestLogVo"/>
+        where request_log_id = #{requestLogId}
+    </select>
+
+    <insert id="insertBroadcastSerialRequestLog" parameterType="BroadcastSerialRequestLog" useGeneratedKeys="true"
+            keyProperty="requestLogId">
+        insert into broadcast_serial_request_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">room_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="concurTime != null">concur_time,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="serialId != null">serial_id,</if>
+            <if test="debutLogId != null">debut_log_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="downTime != null">down_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">#{roomId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="concurTime != null">#{concurTime},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="serialId != null">#{serialId},</if>
+            <if test="debutLogId != null">#{debutLogId},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="downTime != null">#{downTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastSerialRequestLog" parameterType="BroadcastSerialRequestLog">
+        update broadcast_serial_request_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="concurTime != null">concur_time = #{concurTime},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="serialId != null">serial_id = #{serialId},</if>
+            <if test="debutLogId != null">debut_log_id = #{debutLogId},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="downTime != null">down_time = #{downTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where request_log_id = #{requestLogId}
+    </update>
+
+    <delete id="deleteBroadcastSerialRequestLogByRequestLogId" parameterType="Long">
+        delete from broadcast_serial_request_log where request_log_id = #{requestLogId}
+    </delete>
+
+    <delete id="deleteBroadcastSerialRequestLogByRequestLogIds" parameterType="String">
+        delete from broadcast_serial_request_log where request_log_id in
+        <foreach item="requestLogId" collection="array" open="(" separator="," close=")">
+            #{requestLogId}
+        </foreach>
+    </delete>
+    <insert id="saveLog" parameterType="broadcastSerialRequestLog">
+        INSERT INTO broadcast_serial_request_log (`room_id`, `create_time`, `concur_time`, `user_id`, `serial_id`,
+        `debut_log_id`, `create_by`,`update_time`)
+        SELECT `room_id`,
+        `create_time`,
+        `concur_time`,
+        `user_id`, `serial_id`,
+        `debut_log_id`,
+        #{createBy}
+        AS `create_by` ,
+        NOW() as `update_time`
+        FROM broadcast_serial_request
+        <where>
+            <if test="debutLogId != null">and debut_log_id = #{debutLogId}</if>
+            <if test="roomId != null">and room_id = #{roomId}</if>
+            <if test="userId != null">and user_id = #{userId}</if>
+        </where>
+
+    </insert>
+    <update id="downMike" parameterType="BroadcastSerial">
+        UPDATE broadcast_serial_request_log
+        set
+            concur_time= NOW()
+        where
+            (room_id,user_id,serial_id) in
+            (SELECT room_id,user_id,serial_id from broadcast_serial WHERE serial_id=#{serialId})
+        <if test="debutLogId != null">and debut_log_id=#{debutLogId}</if>
+    </update>
+
+</mapper>

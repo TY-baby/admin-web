@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.SessionlistMapper">
+
+    <resultMap type="com.feitu.treasurebox.domain.Sessionlist" id="SessionlistResult">
+        <result property="id"    column="id"    />
+        <result property="conversationId"    column="conversation_id"    />
+        <result property="userId"    column="user_id"    />
+<!--        <result property="userPortrait"    column="user_portrait"    />-->
+        <result property="recipientId"    column="recipient_id"    />
+<!--        <result property="recipientPortrait"    column="recipient_portrait"    />-->
+<!--        <result property="conversationName"    column="conversation_name"    />-->
+        <result property="message"    column="message"    />
+        <result property="unreadMessageCount"    column="unread_message_count"    />
+        <result property="type"    column="type"    />
+        <result property="userDel"    column="user_del"    />
+        <result property="recipientDel"    column="recipient_del"    />
+        <result property="saveTime"    column="save_time"    />
+        <result property="recipientMessageCount"    column="recipient_message_count"    />
+    </resultMap>
+
+    <sql id="selectSessionlistVo">
+        select id, conversation_id, user_id,  recipient_id, message, unread_message_count, type, user_del, recipient_del,save_time,recipient_message_count from feitu_sessionlist
+    </sql>
+
+    <!--查询会话列表列表-->
+    <select id="selectSessionlistList" parameterType="com.feitu.treasurebox.domain.Sessionlist" resultMap="SessionlistResult">
+        <include refid="selectSessionlistVo"/>
+        <where>
+            <if test="conversationId != null "> and conversation_id = #{conversationId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="recipientId != null "> and recipient_id = #{recipientId}</if>
+            <if test="message != null  and message != ''"> and message = #{message}</if>
+            <if test="unreadMessageCount != null "> and unread_message_count = #{unreadMessageCount}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="userDel != null "> and user_del = #{userDel}</if>
+            <if test="recipientDel != null "> and recipient_del = #{recipientDel}</if>
+            <if test="saveTime != null "> and save_time = #{saveTime}</if>
+            <if test="recipientMessageCount != null "> and recipient_message_count = #{recipientMessageCount}</if>
+        </where>
+    </select>
+
+    <!--查询会话列表-->
+    <select id="selectSessionlistById" parameterType="Long" resultMap="SessionlistResult">
+        <include refid="selectSessionlistVo"/>
+        where id = #{id}
+    </select>
+
+    <!--查询当期用户所有会话-->
+    <select id="getAllSessionList" resultType="com.feitu.treasurebox.domain.Sessionlist">
+        <include refid="selectSessionlistVo"/>
+        where user_id = #{userId} AND user_del = 0
+        ORDER BY save_time DESC
+    </select>
+    <!--查询当期用户好友会话-->
+    <select id="getFriendSessionList" resultType="com.feitu.treasurebox.domain.Sessionlist">
+        SELECT
+        fs.id,
+        fs.conversation_id,
+        fs.user_id,
+        fs.recipient_id,
+        fs.message,
+        fs.unread_message_count,
+        fs.type,
+        fs.user_del,
+        fs.recipient_del,
+        fs.save_time,
+        fs.recipient_message_count
+        FROM
+        feitu_sessionlist fs
+        WHERE
+        fs.user_del = 0
+        AND fs.recipient_id IN (SELECT f1.friend_id
+        FROM feitu_friend AS f1,
+        feitu_friend AS f2
+        WHERE f1.user_id = fs.user_id
+        AND f1.friend_id = f2.user_id
+        AND f2.friend_id = fs.user_id
+        and f1.del_flag = 0
+        and f2.del_flag = 0)
+        <if test = "userId != null" >
+            AND fs.user_id = #{userId}
+        </if>
+        GROUP BY fs.id
+        ORDER BY
+        fs.save_time DESC
+    </select>
+    <!--查询当期用户陌生人会话-->
+    <select id="getStrangerSessionList" resultType="com.feitu.treasurebox.domain.Sessionlist">
+        SELECT
+        fs.id,
+        fs.conversation_id,
+        fs.user_id,
+        fs.recipient_id,
+        fs.message,
+        fs.unread_message_count,
+        fs.type,
+        fs.user_del,
+        fs.recipient_del,
+        fs.save_time,
+        fs.recipient_message_count
+        FROM
+        feitu_sessionlist AS fs
+        WHERE
+        fs.user_del = 0
+        AND fs.user_id = #{userId}
+        AND fs.recipient_id NOT IN ( SELECT f1.friend_id
+                                     FROM feitu_friend AS f1,
+                                          feitu_friend AS f2
+                                     WHERE f1.user_id = fs.user_id
+                                       AND f1.friend_id = f2.user_id
+                                       AND f2.friend_id = fs.user_id
+                                       and f1.del_flag = 0
+                                       and f2.del_flag = 0 )
+        ORDER BY
+        fs.save_time DESC
+    </select>
+
+
+    <!--根据发送人id和接收人id查询发送人的会话列表-->
+    <select id="selectByUserIdAndRecipientId" resultType="com.feitu.treasurebox.domain.Sessionlist">
+        <include refid="selectSessionlistVo"/>
+            WHERE user_id = #{arg0} AND recipient_id = #{arg1}
+    </select>
+
+    <!--根据接收人id和发送人id查询发送人的会话列表-->
+    <select id="selectByRecipientIdAndUserId" resultType="com.feitu.treasurebox.domain.Sessionlist">
+        <include refid="selectSessionlistVo"/>
+        WHERE recipient_id = #{arg0} AND user_id = #{arg1}
+    </select>
+
+    <!--查询系统通知最近的一条消息-->
+    <select id="selectNoticeByTime" resultMap="SysNoticeVOMap">
+        SELECT
+            n.notice_title AS nntl,
+            n.notice_type AS nnt,
+            CAST(n.notice_content AS CHAR) AS nnc,
+            n.create_by AS ncb,
+            n.create_time AS nct,
+            n.remark AS nr,
+            u.avatar AS ua,
+            u.nick_name AS un
+        FROM
+            sys_notice n
+                JOIN sys_user u ON n.create_by = u.user_name
+        WHERE n.status = 0
+        ORDER BY n.create_time DESC
+            LIMIT 1
+    </select>
+
+    <!--根据会话id查询接送人-->
+    <select id="selectByConversationId" parameterType="java.lang.String" resultType="com.feitu.treasurebox.domain.Sessionlist">
+        select id, conversation_id, user_id, recipient_id, message, unread_message_count, type, user_del, recipient_del,save_time,recipient_message_count from feitu_sessionlist
+        where conversation_id = #{conversationId}
+    </select>
+
+    <!--查询当前用户全部消息-->
+    <select id="selelctAllByUserId" resultType="com.feitu.treasurebox.domain.Sessionlist">
+        select id, conversation_id, user_id, recipient_id, message, unread_message_count, type, user_del, recipient_del,save_time,recipient_message_count from feitu_sessionlist
+        where user_id = #{userId}
+    </select>
+
+    <!--根据用户名模糊查询-->
+    <select id="getUseByNickName" resultType="com.feitu.common.core.domain.entity.SysUserInformation">
+        SELECT * FROM sys_user_information WHERE nick_name LIKE '%' #{nickName} '%'
+    </select>
+
+    <!--新增会话列表-->
+    <insert id="insertSessionlist" parameterType="com.feitu.treasurebox.domain.Sessionlist">
+        insert into feitu_sessionlist
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="conversationId != null">conversation_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="recipientId != null">recipient_id,</if>
+            <if test="message != null">message,</if>
+            <if test="unreadMessageCount != null">unread_message_count,</if>
+            <if test="type != null">type,</if>
+            <if test="userDel != null">user_del,</if>
+            <if test="recipientDel != null">recipient_del,</if>
+            <if test="saveTime != null">save_time,</if>
+            <if test="recipientMessageCount != null">recipient_message_count,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="conversationId != null">#{conversationId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="recipientId != null">#{recipientId},</if>
+            <if test="message != null">#{message},</if>
+            <if test="unreadMessageCount != null">#{unreadMessageCount},</if>
+            <if test="type != null">#{type},</if>
+            <if test="userDel != null">#{userDel},</if>
+            <if test="recipientDel != null">#{recipientDel},</if>
+            <if test="saveTime != null">#{saveTime},</if>
+            <if test="recipientMessageCount != null">#{recipientMessageCount},</if>
+         </trim>
+    </insert>
+
+    <!--修改会话列表-->
+    <update id="updateSessionlist" parameterType="com.feitu.treasurebox.domain.Sessionlist">
+        update feitu_sessionlist
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="conversationId != null">conversation_id = #{conversationId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="recipientId != null">recipient_id = #{recipientId},</if>
+            <if test="message != null">message = #{message},</if>
+            <if test="unreadMessageCount != null">unread_message_count = #{unreadMessageCount},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="userDel != null">user_del = #{userDel},</if>
+            <if test="recipientDel != null">recipient_del = #{recipientDel},</if>
+            <if test="saveTime != null">save_time = #{saveTime},</if>
+            <if test="recipientMessageCount != null">recipient_message_count = #{recipientMessageCount},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--发送者删除聊天记录-->
+    <update id="deRecipientlUser">
+        update feitu_sessionlist
+        SET user_del = 1
+        where user_id = #{userId}
+    </update>
+
+    <!--删除会话列表-->
+    <delete id="deleteSessionlistById" parameterType="Long">
+        delete from feitu_sessionlist where id = #{id}
+    </delete>
+
+    <!--批量删除会话列表-->
+    <delete id="deleteSessionlistByIds" parameterType="String">
+        delete from feitu_sessionlist where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--自定义映射-->
+    <!--查询系统通知最近的一条消息-->
+    <resultMap id="SysNoticeVOMap" type="com.feitu.treasurebox.domain.SysNocticeVO">
+        <result column="nntl" property="noticeTitle"></result>
+        <result column="nnt" property="noticeType"></result>
+        <result column="nnc" property="noticeContent"></result>
+        <result column="ncb" property="createBy"></result>
+        <result column="nct" property="updateTime"></result>
+        <result column="nr" property="remark"></result>
+        <association property="sysUser" javaType="com.feitu.common.core.domain.entity.SysUser">
+            <result column="ua" property="avatar"></result>
+            <result column="un" property="nickName"></result>
+        </association>
+    </resultMap>
+</mapper>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyUserConsumediamondMapper">
+    
+    <resultMap type="MoneyUserConsumediamond" id="MoneyUserConsumediamondResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="anchorId"    column="anchor_id"    />
+        <result property="cumulativeConsumption"    column="cumulative_consumption"    />
+        <result property="realMoney"    column="real_money"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="deleteTime"    column="delete_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="operPerson"    column="oper_person"    />
+    </resultMap>
+
+    <sql id="selectMoneyUserConsumediamondVo">
+        select id, user_id, anchor_id, cumulative_consumption, real_money, add_time, delete_time, update_time, oper_id, oper_person from money_user_consumeDiamond
+    </sql>
+
+    <select id="selectMoneyUserConsumediamondList" parameterType="MoneyUserConsumediamond" resultMap="MoneyUserConsumediamondResult">
+        <include refid="selectMoneyUserConsumediamondVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="anchorId != null "> and anchor_id = #{anchorId}</if>
+            <if test="cumulativeConsumption != null "> and cumulative_consumption = #{cumulativeConsumption}</if>
+            <if test="realMoney != null "> and real_money = #{realMoney}</if>
+            <if test="operId != null "> and oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''"> and oper_person = #{operPerson}</if>
+        </where>
+    </select>
+    
+    <select id="selectMoneyUserConsumediamondById" parameterType="Long" resultMap="MoneyUserConsumediamondResult">
+        <include refid="selectMoneyUserConsumediamondVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyUserConsumediamond" parameterType="MoneyUserConsumediamond" useGeneratedKeys="true" keyProperty="id">
+        insert into money_user_consumeDiamond
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="cumulativeConsumption != null">cumulative_consumption,</if>
+            <if test="realMoney != null">real_money,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="anchorId != null">#{anchorId},</if>
+            <if test="cumulativeConsumption != null">#{cumulativeConsumption},</if>
+            <if test="realMoney != null">#{realMoney},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyUserConsumediamond" parameterType="MoneyUserConsumediamond">
+        update money_user_consumeDiamond
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="cumulativeConsumption != null">cumulative_consumption = #{cumulativeConsumption},</if>
+            <if test="realMoney != null">real_money = #{realMoney},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyUserConsumediamondById" parameterType="Long">
+        delete from money_user_consumeDiamond where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyUserConsumediamondByIds" parameterType="String">
+        delete from money_user_consumeDiamond where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

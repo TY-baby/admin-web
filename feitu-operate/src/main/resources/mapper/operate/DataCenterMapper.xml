@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.feitu.operate.mapper.DataCenterMapper">
+
+
+    <select id="EffectiveDays" resultType="com.feitu.operate.domain.room.EffectiveDays">
+        SELECT g.room_id,
+               g.start_time,
+               g.end_time,
+               m.user_id
+        FROM broadcast_debut_log g
+                 JOIN broadcast_member m ON g.room_id = m.room_id
+        WHERE m.guild_id = #{guildId}
+          AND g.debut_status = 1
+          and g.start_time >= #{startTime}
+          and #{endTime} >= g.end_time
+        LIMIT 500;
+    </select>
+
+    <select id="ListEffectiveCenter" resultType="com.feitu.operate.domain.room.EffectiveCenter">
+        SELECT g.room_id,
+               g.start_time,
+               g.end_time,
+               g.debut_active_pop,
+               m.user_id
+        FROM broadcast_debut_log g
+                 right JOIN broadcast_member m ON g.room_id = m.room_id
+        WHERE m.guild_id = #{guildId}
+          AND g.debut_status = 1
+          and g.start_time >= #{startTime}
+          and #{endTime} >= g.end_time
+        LIMIT 500;
+    </select>
+
+    <select id="EffectiveCenterByUserId" resultType="com.feitu.operate.domain.room.EffectiveCenter">
+        SELECT g.room_id,
+               g.start_time,
+               g.end_time,
+               g.debut_active_pop,
+               m.user_id
+        FROM broadcast_debut_log g
+                 JOIN broadcast_member m ON g.room_id = m.room_id
+        WHERE m.guild_id = #{guildId}
+          AND g.debut_status = 1
+          and g.start_time >= #{startTime}
+          and #{endTime} >= g.end_time
+          and m.user_id = #{userId}
+        LIMIT 500;
+    </select>
+
+    <select id="FanBaseByAnchorId" resultType="java.lang.Long">
+        select count(1)
+        from broadcast_care
+        where anchor_id = #{userId}
+    </select>
+
+
+    <select id="newUserNumByDate" resultType="com.feitu.operate.domain.room.NumCenter">
+        SELECT date_format(create_time, '%Y%m%d') as timeId,
+               count(1)                           as num
+        FROM broadcast_member
+        WHERE guild_id = #{guildId}
+          and create_time >= #{startTime}
+          AND #{endTime} >= create_time
+        GROUP BY create_time
+    </select>
+
+    <select id="activeUserNumByDate" resultType="com.feitu.operate.domain.room.NumCenter">
+        SELECT COUNT(1) as num, date_format(g.start_time, '%Y%m%d') as timeId
+        FROM broadcast_debut_log g
+                 JOIN broadcast_member m ON g.room_id = m.room_id
+        where m.guild_id = #{guildId}
+          and g.start_time >= #{startTime}
+          and #{endTime} >= g.end_time
+        GROUP BY date_format(g.start_time, '%Y%m%d')
+    </select>
+
+    <select id="liveStreamingSessionsByDate" resultType="com.feitu.operate.domain.room.NumCenter">
+        SELECT COUNT(1)                                         as num,
+               date_format(g.end_time, '%Y%m%d')                  as timeId,
+               SUM(TIMESTAMPDIFF(SECOND, g.start_time, g.end_time)) as time,
+               SUM(g.debut_active_pop)                          as numberOfPeople
+        FROM broadcast_debut_log g
+                 JOIN broadcast_member m ON g.room_id = m.room_id
+        where m.guild_id = #{guildId}
+          and g.start_time >= #{startTime}
+          and #{endTime} >= g.end_time
+        GROUP BY date_format(g.end_time, '%Y%m%d')
+    </select>
+</mapper>

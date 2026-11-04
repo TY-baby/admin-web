@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.FamilySettlementMapper">
+    <select id="findFamilyTotalByTime" resultType="java.math.BigDecimal">
+        SELECT SUM(amount) AS total_earnings
+        FROM money_anchor_bean_record
+        WHERE family_id = #{familyId}
+          AND time BETWEEN #{startTime}
+          AND #{endTime}
+          AND money_anchor_bean_record.`mode` =1
+    </select>
+
+    <insert id="createLetter">
+        INSERT INTO `feitu`.`money_settlement_letter`(`family_id`, `family_name`, `family_company`,
+                                                      `period_start_date`, `period_end_date`, `total_amount`,
+                                                      `settlement_letter_path`, `status`, `hidden`, `is_month`)
+        VALUES (#{familyId}, #{familyName}, #{familyCompany},
+                #{periodStartDate}, #{periodEndDate}, #{totalAmount},
+                #{settlementLetterPath}, #{status}, #{hidden}, #{isMonth})
+    </insert>
+    <select id="findLetterByMonth" resultType="com.feitu.money.model.MoneySettlementLetter">
+        SELECT money_settlement_letter.family_id         as familyId,
+               money_settlement_letter.total_amount      as totalAmount,
+               money_settlement_letter.period_start_date as periodStartDate,
+               money_settlement_letter.period_end_date   as periodEndDate
+        FROM money_settlement_letter
+        WHERE money_settlement_letter.period_start_date BETWEEN #{startTime} AND #{endTime}
+          AND money_settlement_letter.is_month = 0;
+    </select>
+    <select id="findFamilyIdByTime" resultType="Long">
+        SELECT DISTINCT money_settlement_letter.family_id as familyId
+        FROM money_settlement_letter
+        WHERE money_settlement_letter.period_start_date BETWEEN #{startTime} AND #{endTime}
+          AND money_settlement_letter.is_month = 0;
+
+    </select>
+    <select id="familyListInAnchor" resultType="Long">
+        SELECT DISTINCT money_anchor_bean_record.family_id
+        FROM money_anchor_bean_record
+        WHERE time BETWEEN #{startTime}
+          AND #{endTime}
+          AND money_anchor_bean_record.family_id IS NOT NULL
+          AND money_anchor_bean_record.`mode` =1
+    </select>
+
+
+    <!--    -&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;-->
+
+    <select id="findAnchorReceivedByTime" resultType="com.feitu.money.model.AnchorReceived">
+        SELECT anchor_id as anchorId, SUM(amount) as total
+        FROM money_anchor_bean_record
+        WHERE family_id = #{familyId}
+          AND time BETWEEN #{startTime}
+          AND #{endTime}
+          AND money_anchor_bean_record.`mode` =1
+        GROUP BY anchor_id;
+    </select>
+    <select id="findTimeFromLetter" resultType="com.feitu.money.model.MoneySettlementLetter">
+        SELECT money_settlement_letter.period_start_date as periodStartDate,
+               money_settlement_letter.period_end_date   as periodEndDate
+        FROM money_settlement_letter
+        WHERE money_settlement_letter.family_id = #{familyId}
+          AND money_settlement_letter.is_month = #{isMonth}
+          AND money_settlement_letter.period_start_date BETWEEN #{startTime} AND #{endTime}
+          AND money_settlement_letter.period_end_date BETWEEN #{startTime} AND #{endTime}
+    </select>
+    <select id="findLetterPathByTime" resultType="java.lang.String">
+        SELECT money_settlement_letter.settlement_letter_path
+        FROM money_settlement_letter
+        WHERE money_settlement_letter.family_id = #{familyId}
+          AND money_settlement_letter.period_start_date
+            BETWEEN #{startTime} AND #{endTime}
+    </select>
+    <update id="anchorReceiveMinus">
+        UPDATE `feitu`.`money_anchor_bean`
+        SET `anchor_bean_lock` = `anchor_bean_lock` - #{amount}
+        WHERE `anchor_id` = #{anchorId}
+          AND `anchor_bean_lock` >= #{amount}
+    </update>
+</mapper>

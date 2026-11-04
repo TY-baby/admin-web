@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituUserAgreementMapper">
+    
+    <resultMap type="com.feitu.app.domain.FeituUserAgreement" id="FeituUserAgreementResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="agreementType"    column="agreement_type"    />
+        <result property="content"    column="content"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectFeituUserAgreementVo">
+        select id, name, agreement_type, content, create_time, status, del_flag from feitu_user_agreement
+    </sql>
+
+    <select id="selectFeituUserAgreementList" parameterType="com.feitu.app.domain.FeituUserAgreement" resultMap="FeituUserAgreementResult">
+        <include refid="selectFeituUserAgreementVo"/>
+        <where>
+            del_flag = 0
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="agreementType != null  and agreementType != ''"> and agreement_type = #{agreementType}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+        </where>
+    </select>
+    
+    <select id="selectFeituUserAgreementById" parameterType="Long" resultMap="FeituUserAgreementResult">
+        <include refid="selectFeituUserAgreementVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+        
+    <insert id="insertFeituUserAgreement" parameterType="com.feitu.app.domain.FeituUserAgreement">
+        insert into feitu_user_agreement
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="agreementType != null and agreementType != ''">agreement_type,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="agreementType != null and agreementType != ''">#{agreementType},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFeituUserAgreement" parameterType="com.feitu.app.domain.FeituUserAgreement">
+        update feitu_user_agreement
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="agreementType != null and agreementType != ''">agreement_type = #{agreementType},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where id = #{id} and del_flag = 0
+    </update>
+
+    <update id="deleteFeituUserAgreementById" parameterType="Long">
+        update feitu_user_agreement set del_flag = 1 where id = #{id}
+    </update>
+
+    <update id="deleteFeituUserAgreementByIds" parameterType="String">
+        update feitu_user_agreement set del_flag = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="getType" resultType="com.feitu.app.domain.FeituUserAgreement">
+        <include refid="selectFeituUserAgreementVo"/>
+        where agreement_type = #{type} and del_flag = 0 and status = 0
+    </select>
+
+    <update id="updateFeituUserAgreementStatus">
+        update feitu_user_agreement
+        set status = 1
+        where agreement_type = #{dictValue}
+    </update>
+</mapper>

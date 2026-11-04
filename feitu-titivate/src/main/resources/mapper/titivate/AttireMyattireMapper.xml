@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.titivate.mapper.AttireMyattireMapper">
+
+    <resultMap type="AttireMyattire" id="AttireMyattireResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="userName"/>
+        <result property="shopId" column="shop_id"/>
+        <result property="shopName" column="shopName"/>
+        <result property="shopImg" column="shopImg"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryUnique" column="category_unique"/>
+        <result property="attireType" column="attireType"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="isDelete" column="is_delete"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <sql id="selectAttireMyattireVo">
+        select id, user_id, shop_id, category_id, created_time, updated_time, expire_time,is_delete,status
+        from attire_myattire
+    </sql>
+    <sql id="selectMyattireList">
+        select am.id          id,
+               fu.user_id     user_id,
+               fu.user_name   userName,
+               ats.id         shop_id,
+               ats.shop_name  shopName,
+               ats.shop_img shopImg,
+               ac.id          category_id,
+               ac.attire_type attireType,
+               ac.category_unique,
+               am.created_time,
+               am.updated_time,
+               am.expire_time,
+               am.is_delete,
+               am.status
+        from attire_myattire am
+                 join sys_user_app fu on am.user_id = fu.user_id
+                 join attire_shop ats on am.shop_id = ats.id
+                 join attire_category ac on am.category_id = ac.id
+    </sql>
+
+    <select id="selectAttireMyattireList" parameterType="AttireMyattire" resultMap="AttireMyattireResult">
+        <include refid="selectMyattireList"/>
+        <where>
+            <if test="userId != null ">and am.user_id = #{userId}</if>
+            <if test="userName != null ">and fu.user_name = #{userName}</if>
+            <if test="shopId != null ">and am.shop_id = #{shopId}</if>
+            <if test="categoryId != null ">and am.category_id = #{categoryId}</if>
+            <if test="attireType != null ">and ac.attire_type = #{attireType}</if>
+            <if test="createdTime != null ">and am.created_time = #{createdTime}</if>
+            <if test="updatedTime != null ">and am.updated_time = #{updatedTime}</if>
+            <if test="expireTime != null ">and am.expire_time = #{expireTime}</if>
+        </where>
+    </select>
+
+    <select id="selectAttireMyattireById" parameterType="Long" resultMap="AttireMyattireResult">
+        select m.id, m.user_id, m.shop_id,s.shop_img shopImg, m.category_id,ac.category_unique, m.created_time, m.updated_time, m.expire_time,m.is_delete,m.status
+        from attire_myattire m left join attire_shop s on m.shop_id =s.id left join attire_category ac on ac.id = m.category_id
+        where m.id = #{id}
+    </select>
+    <select id="selectAttireMyattireFindById" resultMap="AttireMyattireResult">
+        <include refid="selectAttireMyattireVo"/>
+        <where>
+            <if test="userId !=null">and user_id =#{userId} </if>
+            <if test="shopId !=null">and shop_id = #{shopId}</if>
+        </where>
+    </select>
+    <select id="selectByFindUserId" resultMap="AttireMyattireResult">
+        <include refid="selectMyattireList">
+        </include>
+        <where>
+            <if test="userId != null">am.user_id = #{userId} and am.is_delete !=0</if>
+        </where>
+    </select>
+    <select id="selectNobleList" resultType="java.lang.String">
+        select noble_attire_shop_id from noble_noble
+    </select>
+
+    <insert id="insertAttireMyattire" parameterType="AttireMyattire">
+        insert into attire_myattire
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="shopId != null">shop_id,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="expireTime != null">expire_time,</if>
+            <if test="isDelete !=null">is_delete,</if>
+            <if test="status !=null">status,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="shopId != null">#{shopId},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="expireTime != null">#{expireTime},</if>
+            <if test="isDelete !=null">#{isDelete},</if>
+            <if test="status !=null">#{status}</if>
+        </trim>
+
+    </insert>
+
+    <update id="updateAttireMyattire" parameterType="AttireMyattire">
+        update attire_myattire
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="shopId != null">shop_id = #{shopId},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="expireTime != null">expire_time = #{expireTime},</if>
+            <if test="isDelete !=null">is_delete = #{isDelete},</if>
+            <if test="status !=null">status = #{status}</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="updateAttirePurchase">
+        update attire_myattire set is_delete = 0
+        <where>
+            user_id = #{userId}
+        </where>
+    </update>
+    <update id="updateAttireMyattireUserId">
+        update attire_myattire
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="shopId != null">shop_id = #{shopId},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="expireTime != null">expire_time = #{expireTime},</if>
+            <if test="isDelete !=null">is_delete = #{isDelete},</if>
+        </trim>
+        where user_id =#{userId} and shop_id =#{shopId}
+    </update>
+    <update id="updateMyattireStatus">
+        update attire_myattire set status=0 where user_id =  #{userId}
+    </update>
+    <update id="updateStatus">
+        update attire_myattire set status = 1 where id = #{myAttireId}
+    </update>
+    <update id="updateUserStatus">
+        update attire_myattire set status = 0 where user_id = #{userId} and category_id = #{categoryId}
+    </update>
+    <update id="updateBatchByUserIdAndShopId">
+        <foreach collection="list" item="item" index="index" separator=";">
+            update attire_myattire
+            <trim prefix="SET" suffixOverrides=",">
+                <if test="userId != null">user_id = #{userId},</if>
+                <if test="shopId != null">shop_id = #{shopId},</if>
+                <if test="categoryId != null">category_id = #{categoryId},</if>
+                <if test="createdTime != null">created_time = #{createdTime},</if>
+                <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+                <if test="expireTime != null">expire_time = #{expireTime},</if>
+                <if test="isDelete !=null">is_delete = #{isDelete},</if>
+            </trim>
+            where <if test="userId != null">user_id =#{item.userId}</if>
+            <if test="shopId !=null">and shop_id =#{item.shopId}</if>
+        </foreach>
+    </update>
+
+    <delete id="deleteAttireMyattireById" parameterType="Long">
+        update attire_myattire set is_delete = 0 where id =#{id}
+    </delete>
+
+    <delete id="deleteAttireMyattireByIds" parameterType="String">
+        update attire_myattire set is_delete = 0
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

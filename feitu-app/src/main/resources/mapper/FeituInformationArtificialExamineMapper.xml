@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituInformationArtificialExamineMapper">
+    
+    <resultMap type="FeituInformationArtificialExamine" id="FeituInformationArtificialExamineResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="avatar"    column="avatar"    />
+        <result property="signature"    column="signature"    />
+        <result property="albums"    column="albums"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectFeituInformationArtificialExamineVo">
+        select id, user_id, nick_name, avatar, signature, albums, status, del_flag from feitu_information_artificial_examine
+    </sql>
+
+    <select id="selectFeituInformationArtificialExamineList" parameterType="FeituInformationArtificialExamine" resultMap="FeituInformationArtificialExamineResult">
+        <include refid="selectFeituInformationArtificialExamineVo"/>
+        <where>
+            del_flag = 0
+            <if test="id != null "> and id = #{id}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="avatar != null  and avatar != ''"> and avatar = #{avatar}</if>
+            <if test="signature != null  and signature != ''"> and signature = #{signature}</if>
+            <if test="albums != null  and albums != ''"> and albums = #{albums}</if>
+        </where>
+    </select>
+    
+    <select id="selectFeituInformationArtificialExamineById" parameterType="Long" resultMap="FeituInformationArtificialExamineResult">
+        <include refid="selectFeituInformationArtificialExamineVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+        
+    <insert id="insertFeituInformationArtificialExamine" parameterType="FeituInformationArtificialExamine">
+        insert into feitu_information_artificial_examine
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="nickName != null">nick_name,</if>
+            <if test="avatar != null">avatar,</if>
+            <if test="signature != null">signature,</if>
+            <if test="albums != null">albums,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="nickName != null">#{nickName},</if>
+            <if test="avatar != null">#{avatar},</if>
+            <if test="signature != null">#{signature},</if>
+            <if test="albums != null">#{albums},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFeituInformationArtificialExamine" parameterType="FeituInformationArtificialExamine">
+        update feitu_information_artificial_examine
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="signature != null">signature = #{signature},</if>
+            <if test="albums != null">albums = #{albums},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where id = #{id} and del_flag = 0
+    </update>
+
+    <update id="updateStatus">
+        update feitu_information_artificial_examine
+        set status = 1
+        where id = #{id} and del_flag = 0
+    </update>
+
+    <delete id="deleteFeituInformationArtificialExamineById" parameterType="Long">
+        update feitu_information_artificial_examine
+        set del_flag = 1
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteFeituInformationArtificialExamineByIds" parameterType="String">
+        update feitu_information_artificial_examine set del_flag = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastRoleArrangeMapper">
+
+    <resultMap type="BroadcastRoleArrange" id="BroadcastRoleArrangeResult">
+        <result property="arrangeId" column="arrange_id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="selectBroadcastRoleArrangeVo">
+        select arrange_id, role_id, user_id, room_id, create_time from broadcast_role_arrange
+    </sql>
+
+    <select id="selectBroadcastRoleArrangeList" parameterType="BroadcastRoleArrange"
+            resultMap="BroadcastRoleArrangeResult">
+        <include refid="selectBroadcastRoleArrangeVo"/>
+        <where>
+            <if test="roleId != null ">and role_id = #{roleId}</if>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="roomId != null ">and room_id = #{roomId}</if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastRoleArrangeByArrangeId" parameterType="Long" resultMap="BroadcastRoleArrangeResult">
+        <include refid="selectBroadcastRoleArrangeVo"/>
+        where arrange_id = #{arrangeId}
+    </select>
+    <select id="findByRoleId" resultType="BroadcastRoleArrange">
+         select
+             bra.arrange_id,
+             bra.role_id,
+             bra.user_id,
+             bra.room_id,
+             bra.create_time,
+             sui.nick_name user_name,
+             sui.avatar
+        from broadcast_role_arrange bra
+
+        LEFT JOIN sys_user_information sui
+             on sui.id=bra.user_id
+        LEFT JOIN broadcast_room_role srr
+        on bra.role_id=srr.room_role_id
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0
+             <if test="roomRoleKey != null and roomRoleKey != ''"> and srr.room_role_key = #{roomRoleKey}</if>
+             <if test="roomId != null"> and  bra.room_id = #{roomId}</if>
+    </select>
+
+    <insert id="insertBroadcastRoleArrange" parameterType="BroadcastRoleArrange">
+        insert into broadcast_role_arrange
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="arrangeId != null">arrange_id,</if>
+            <if test="roleId != null">role_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="arrangeId != null">#{arrangeId},</if>
+            <if test="roleId != null">#{roleId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastRoleArrange" parameterType="BroadcastRoleArrange">
+        update broadcast_role_arrange
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where arrange_id = #{arrangeId}
+    </update>
+
+    <delete id="deleteBroadcastRoleArrangeByArrangeId" parameterType="Long">
+        delete from broadcast_role_arrange where arrange_id = #{arrangeId}
+    </delete>
+
+    <delete id="deleteBroadcastRoleArrangeByArrangeIds" parameterType="String">
+        delete from broadcast_role_arrange where arrange_id in
+        <foreach item="arrangeId" collection="array" open="(" separator="," close=")">
+            #{arrangeId}
+        </foreach>
+    </delete>
+    <insert id="addLog" parameterType="BroadcastRoleArrange">
+        INSERT INTO broadcast_role_arrange_log (`role_id`, `user_id`, `room_id`, `create_time`, `create_by`,`end_time`)
+            SELECT `role_id`, `user_id`, `room_id`, `create_time`, `create_by`, NOW() FROM broadcast_role_arrange
+            WHERE arrange_id= #{arrangeId}
+    </insert>
+    <select id="checkUserIdForRoom" parameterType="BroadcastRoleArrange" resultMap="BroadcastRoleArrangeResult">
+        SELECT *
+        from broadcast_role_arrange bra
+                 LEFT JOIN broadcast_room_role brr on bra.role_id = brr.room_role_id
+        where brr.room_role_key IN ("zcr", "gly")
+          and bra.room_id = #{roomId}
+          AND bra.user_id = #{userId}
+    </select>
+</mapper>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituSharedInventoryBMapper">
+
+    <resultMap id="BaseResultMap" type="com.feitu.app.domain.FeituSharedInventoryB">
+            <id property="id" column="id" jdbcType="INTEGER"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="serviceContent" column="service_content" jdbcType="VARCHAR"/>
+            <result property="serviceWay" column="service_way" jdbcType="VARCHAR"/>
+            <result property="sharedInfo" column="shared_info" jdbcType="VARCHAR"/>
+            <result property="securityDescriptor" column="security_descriptor" jdbcType="VARCHAR"/>
+            <result property="status" column="status" jdbcType="CHAR"/>
+            <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,service_content,
+        service_way,shared_info,security_descriptor,
+        status,del_flag
+    </sql>
+    <select id="getSharedInventory" resultType="com.feitu.app.domain.FeituSharedInventoryB">
+        select
+        <include refid="Base_Column_List"/>
+        from feitu_shared_inventory_b where status = 0 and del_flag = 0
+    </select>
+</mapper>

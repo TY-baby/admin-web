@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastGuildMapper">
+
+    <resultMap type="BroadcastGuild" id="BroadcastGuildResult">
+        <result property="guildId" column="guild_id"/>
+        <result property="guildHead" column="guild_head"/>
+        <result property="guildName" column="guild_name"/>
+        <result property="guildBlurb" column="guild_blurb"/>
+        <result property="guildNotice" column="guild_notice"/>
+        <result property="legalName" column="legal_name"/>
+        <result property="legalEmail" column="legal_email"/>
+        <result property="legalPhone" column="legal_phone"/>
+        <result property="legalWechat" column="legal_wechat"/>
+        <result property="legalCard" column="legal_card"/>
+        <result property="companyName" column="company_name"/>
+        <result property="companyAddress" column="company_address"/>
+        <result property="guildUscc" column="guild_uscc"/>
+        <result property="userId" column="user_id"/>
+        <result property="agentName" column="agent_name"/>
+        <result property="agentPhone" column="agent_phone"/>
+        <result property="agentEmail" column="agent_email"/>
+        <result property="agentWechat" column="agent_wechat"/>
+        <result property="agentCard" column="agent_card"/>
+        <result property="companyAccount" column="company_account"/>
+        <result property="companyBank" column="company_bank"/>
+        <result property="companyNumber" column="company_number"/>
+        <!--        <result property="taxPoint"    column="tax_point"    />-->
+        <result property="legalCardFront" column="legal_card_front"/>
+        <result property="legalCardBack" column="legal_card_back"/>
+        <result property="guildLicense" column="guild_license"/>
+        <result property="accountPermit" column="account_permit"/>
+        <result property="performancePermit" column="performance_permit"/>
+        <!--        <result property="legalHandCardFront"    column="legal_hand_card_front"    />-->
+        <!--        <result property="legalHandCardBack"    column="legal_hand_card_back"    />-->
+        <!--        <result property="guildCardFront"    column="guild_card_front"    />-->
+        <!--        <result property="guildCardBack"    column="guild_card_back"    />-->
+        <!--        <result property="guildHandCardFront"    column="guild_hand_card_front"    />-->
+        <!--        <result property="guildHandCardBack"    column="guild_hand_card_back"    />-->
+        <result property="guildNotes" column="guild_notes"/>
+        <result property="guildType" column="guild_type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="guildMode" column="guild_mode"/>
+    </resultMap>
+
+    <resultMap type="BroadcastGuildVo" id="BroadcastGuildVoResult">
+        <result property="guildId" column="guild_id"/>
+        <result property="guildHead" column="guild_head"/>
+        <result property="guildName" column="guild_name"/>
+        <result property="guildBlurb" column="guild_blurb"/>
+        <result property="guildNotice" column="guild_notice"/>
+        <result property="legalName" column="legal_name"/>
+        <result property="legalEmail" column="legal_email"/>
+        <result property="legalPhone" column="legal_phone"/>
+        <result property="legalWechat" column="legal_wechat"/>
+        <result property="legalCard" column="legal_card"/>
+        <result property="companyName" column="company_name"/>
+        <result property="companyAddress" column="company_address"/>
+        <result property="guildUscc" column="guild_uscc"/>
+        <result property="userId" column="user_id"/>
+        <result property="agentName" column="agent_name"/>
+        <result property="agentPhone" column="agent_phone"/>
+        <result property="agentEmail" column="agent_email"/>
+        <result property="agentWechat" column="agent_wechat"/>
+        <result property="agentCard" column="agent_card"/>
+        <result property="companyAccount" column="company_account"/>
+        <result property="companyBank" column="company_bank"/>
+        <result property="companyNumber" column="company_number"/>
+        <!--        <result property="taxPoint"    column="tax_point"    />-->
+        <result property="legalCardFront" column="legal_card_front"/>
+        <result property="legalCardBack" column="legal_card_back"/>
+        <result property="guildLicense" column="guild_license"/>
+        <result property="accountPermit" column="account_permit"/>
+        <result property="performancePermit" column="performance_permit"/>
+        <!--        <result property="legalHandCardFront"    column="legal_hand_card_front"    />-->
+        <!--        <result property="legalHandCardBack"    column="legal_hand_card_back"    />-->
+        <!--        <result property="guildCardFront"    column="guild_card_front"    />-->
+        <!--        <result property="guildCardBack"    column="guild_card_back"    />-->
+        <!--        <result property="guildHandCardFront"    column="guild_hand_card_front"    />-->
+        <!--        <result property="guildHandCardBack"    column="guild_hand_card_back"    />-->
+        <result property="guildNotes" column="guild_notes"/>
+        <result property="guildType" column="guild_type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="guildMode" column="guild_mode"/>
+    </resultMap>
+    <sql id="selectBroadcastGuildVo">
+        select guild_id,
+               guild_head,
+               guild_name,
+               guild_blurb,
+               guild_notice,
+               legal_name,
+               legal_email,
+               legal_phone,
+               legal_wechat,
+               legal_card,
+               company_name,
+               company_address,
+               guild_uscc,
+               user_id,
+               agent_name,
+               agent_phone,
+               agent_email,
+               agent_wechat,
+               agent_card,
+               company_account,
+               company_bank,
+               company_number,
+               legal_card_front,
+               legal_card_back,
+               guild_license,
+               account_permit,
+               performance_permit,
+               legal_hand_card_front,
+               legal_hand_card_back,
+               guild_card_front,
+               guild_card_back,
+               guild_hand_card_front,
+               guild_hand_card_back,
+               guild_notes,
+               guild_type,
+               create_time,
+               create_by,
+               update_time,
+               update_by,
+               del_flag,
+               guild_mode
+        from broadcast_guild
+    </sql>
+    <sql id="Base_Column_List"> guild_id
+    , guild_head, guild_name, guild_blurb, guild_notice, guild_license, legal_card_front, legal_card_back, legal_hand_card_front, legal_hand_card_back, guild_card_front, guild_card_back, guild_hand_card_front, guild_hand_card_back, guild_type, create_time, create_by, update_time,update_by, del_flag,guild_mode</sql>
+
+    <select id="selectBroadcastGuildList" parameterType="BroadcastGuild" resultMap="BroadcastGuildVoResult">
+        <include refid="selectBroadcastGuildVo"/>
+        <where>
+            <if test="guildName != null  and guildName != ''">and guild_name like concat('%', #{guildName}, '%')</if>
+            <if test="guildType != null  and guildType != ''">and guild_type = #{guildType}</if>
+            <if test="createTime != null ">and create_time = #{createTime}</if>
+            <if test="createBy != null  and createBy != ''">and create_by like concat('%', #{createBy}, '%')</if>
+            <if test="delFlag != null  and delFlag != ''">and del_flag = #{delFlag}</if>
+            <if test="guildMode != null  and guildMode != ''">and guild_mode = #{guildMode}</if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastGuildByGuildId" parameterType="Long" resultMap="BroadcastGuildResult">
+        <include refid="selectBroadcastGuildVo"/>
+        where guild_id = #{guildId}
+    </select>
+
+    <insert id="insertBroadcastGuild" parameterType="BroadcastGuild">
+        insert into broadcast_guild
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="guildId != null">guild_id,</if>
+            <if test="guildHead != null">guild_head,</if>
+            <if test="guildName != null">guild_name,</if>
+            <if test="guildBlurb != null">guild_blurb,</if>
+            <if test="guildNotice != null">guild_notice,</if>
+            <if test="guildLicense != null">guild_license,</if>
+            <if test="legalCardFront != null">legal_card_front,</if>
+            <if test="legalCardBack != null">legal_card_back,</if>
+            <if test="legalHandCardFront != null">legal_hand_card_front,</if>
+            <if test="legalHandCardBack != null">legal_hand_card_back,</if>
+            <if test="guildCardFront != null">guild_card_front,</if>
+            <if test="guildCardBack != null">guild_card_back,</if>
+            <if test="guildHandCardFront != null">guild_hand_card_front,</if>
+            <if test="guildHandCardBack != null">guild_hand_card_back,</if>
+            <if test="guildType != null and guildType != ''">guild_type,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="guildMode != null and guildMode != ''">guild_mode,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="guildId != null">#{guildId},</if>
+            <if test="guildHead != null">#{guildHead},</if>
+            <if test="guildName != null">#{guildName},</if>
+            <if test="guildBlurb != null">#{guildBlurb},</if>
+            <if test="guildNotice != null">#{guildNotice},</if>
+            <if test="guildLicense != null">#{guildLicense},</if>
+            <if test="legalCardFront != null">#{legalCardFront},</if>
+            <if test="legalCardBack != null">#{legalCardBack},</if>
+            <if test="legalHandCardFront != null">#{legalHandCardFront},</if>
+            <if test="legalHandCardBack != null">#{legalHandCardBack},</if>
+            <if test="guildCardFront != null">#{guildCardFront},</if>
+            <if test="guildCardBack != null">#{guildCardBack},</if>
+            <if test="guildHandCardFront != null">#{guildHandCardFront},</if>
+            <if test="guildHandCardBack != null">#{guildHandCardBack},</if>
+            <if test="guildType != null and guildType != ''">#{guildType},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="guildMode != null and guildMode != ''">#{guild_mode},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastGuild" parameterType="BroadcastGuild">
+        update broadcast_guild
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="guildHead != null">guild_head = #{guildHead},</if>
+            <if test="guildName != null">guild_name = #{guildName},</if>
+            <if test="guildBlurb != null">guild_blurb = #{guildBlurb},</if>
+            <if test="guildNotice != null">guild_notice = #{guildNotice},</if>
+            <if test="guildLicense != null">guild_license = #{guildLicense},</if>
+            <if test="legalCardFront != null">legal_card_front = #{legalCardFront},</if>
+            <if test="legalCardBack != null">legal_card_back = #{legalCardBack},</if>
+            <if test="legalHandCardFront != null">legal_hand_card_front = #{legalHandCardFront},</if>
+            <if test="legalHandCardBack != null">legal_hand_card_back = #{legalHandCardBack},</if>
+            <if test="guildCardFront != null">guild_card_front = #{guildCardFront},</if>
+            <if test="guildCardBack != null">guild_card_back = #{guildCardBack},</if>
+            <if test="guildHandCardFront != null">guild_hand_card_front = #{guildHandCardFront},</if>
+            <if test="guildHandCardBack != null">guild_hand_card_back = #{guildHandCardBack},</if>
+            <if test="guildType != null and guildType != ''">guild_type = #{guildType},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="guildMode != null and guildMode != ''">guild_mode = #{guildMode},</if>
+        </trim>
+        where guild_id = #{guildId}
+    </update>
+
+    <delete id="deleteBroadcastGuildByGuildId" parameterType="Long">
+        delete
+        from broadcast_guild
+        where guild_id = #{guildId}
+    </delete>
+
+    <delete id="deleteBroadcastGuildByGuildIds" parameterType="String">
+        delete from broadcast_guild where guild_id in
+        <foreach item="guildId" collection="array" open="(" separator="," close=")">
+            #{guildId}
+        </foreach>
+    </delete>
+
+    <update id="MqUpdateBroadcastGuild">
+        update broadcast_guild
+        <set>
+            <if test="guildType != null and guildType != '' ">
+                guild_type = #{guildType},
+            </if>
+            <if test="guildNotes != null and guildNotes != '' ">
+                guild_notes = #{guildNotes},
+            </if>
+            <if test="guildId != null and guildId != '' ">
+                guild_id = #{guildId},
+            </if>
+        </set>
+        where guild_id = #{guildId}
+    </update>
+    <select id="findList" parameterType="broadcastGuild" resultType="BroadcastGuildVo">
+        SELECT
+        tomp.*,
+        CASE
+        WHEN EXISTS(SELECT * from broadcast_member where user_id=#{userId} and guild_id=tomp.guild_id and del_flag = 0)
+        THEN 1
+        WHEN EXISTS(SELECT * from broadcast_invite where user_id=#{userId} and guild_id=tomp.guild_id and invite_status
+        in (0,3)) THEN 2
+        ELSE 0
+        END AS checkJoin
+        FROM
+        (
+        SELECT
+        ( SELECT
+        COUNT( * )
+        FROM broadcast_member where guild_id = bg.guild_id and del_flag = 0) members,
+        bg.guild_id,
+        bg.guild_head,
+        bg.guild_name,
+        bg.guild_blurb,
+        bg.guild_notice,
+        bg.guild_type
+        from broadcast_guild bg
+        where bg.del_flag = 0
+        <if test="search != null and search != ''">
+            and CONCAT(bg.guild_id,bg.guild_name) LIKE CONCAT('%',#{search},'%')
+        </if>
+        GROUP BY bg.guild_id,
+        bg.guild_head,
+        bg.guild_name,
+        bg.guild_blurb,
+        bg.guild_notice
+        ) tomp
+        where tomp.guild_type=1 ORDER BY tomp.members DESC
+    </select>
+
+    <select id="selectlegalCard" resultType="com.feitu.broadcast.domain.BroadcastGuild">
+        <include refid="selectBroadcastGuildVo"/>
+        where legal_card = #{legalCard}
+        and guild_type in (0,1)
+        and del_flag = 0
+    </select>
+    <select id="checkbyUserId" parameterType="Long" resultType="BroadcastGuild">
+        select bg.*
+        from broadcast_guild bg
+                 LEFT JOIN sys_back_connect_app sbca on sbca.user_id = bg.user_id
+        where sbca.user_app_id = #{userId}
+           or sbca.user_id = #{userId}
+    </select>
+    <select id="findGuildInfo" resultType="broadcastGuildVo">
+        SELECT bg.guild_id,
+               bg.guild_head,
+               bg.guild_name,
+               bg.guild_blurb,
+               bg.guild_notice,
+               bg.user_id,
+               (SELECT COUNT(user_id) from broadcast_member where guild_id = bg.guild_id and del_flag = 0) members
+        from broadcast_guild bg
+        where bg.guild_id = #{guildId}
+
+    </select>
+    <select id="selectExitList" resultType="com.feitu.broadcast.domain.vo.GuildHistoryVo">
+        SELECT e.user_id,
+               s.nick_name,
+               s.avatar,
+               e.user_reason,
+               e.STATUS,
+               e.create_time as 'time'
+        FROM broadcast_guild_exit e
+                 LEFT JOIN sys_user_information s ON e.user_id = s.id
+        where e.guild_id = #{guildId}
+          and e.STATUS != 0
+    </select>
+    <update id="guildJob">
+        UPDATE broadcast_guild
+        set guild_type=2,
+            guild_notes=#{notes},
+            del_flag=1
+        where guild_type = 0
+          AND create_time &lt; NOW() - INTERVAL 1 HOUR;
+    </update>
+</mapper>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.individuation.mapper.IndividuationBrowseLogMapper">
+
+    <resultMap type="IndividuationBrowseLog" id="IndividuationBrowseLogResult">
+        <result property="browseId" column="browse_id"/>
+        <result property="userPassive" column="user_passive"/>
+        <result property="userActive" column="user_active"/>
+        <result property="createTime" column="create_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="vipOff" column="vip_off"/>
+    </resultMap>
+
+    <sql id="selectIndividuationBrowseLogVo">
+        select browse_id, user_passive, user_active, create_time, del_flag,vip_off
+        from individuation_browse_log
+    </sql>
+
+    <select id="selectIndividuationBrowseLogList" parameterType="IndividuationBrowseLog"
+            resultMap="IndividuationBrowseLogResult">
+        select
+        a.create_time, a.passive_avatar, a.user_passive_name, a.passive_sex, a.user_passive,
+        b.active_avatar, b.user_active_name, b.active_sex, b.user_active
+        from
+        (SELECT
+        ibl.browse_id, ibl.user_active,
+        sui.avatar active_avatar,sui.nick_name user_active_name,sui.sex active_sex
+        FROM individuation_browse_log ibl
+        LEFT JOIN sys_user_information sui ON ibl.user_active = sui.id
+        LEFT JOIN sys_user_app sua ON sua.user_id = sui.id
+        WHERE sua.del_flag =0
+        ) b
+        LEFT JOIN
+        (SELECT
+        ibl.browse_id,ibl.create_time, ibl.user_passive,
+        sui.avatar passive_avatar,sui.nick_name user_passive_name,
+        sui.sex passive_sex
+        FROM individuation_browse_log ibl
+        LEFT JOIN sys_user_information sui ON ibl.user_passive = sui.id
+        LEFT JOIN sys_user_app sua ON sua.user_id = sui.id
+        WHERE sua.del_flag =0)a
+        on a.browse_id=b.browse_id
+        <where>
+
+            <if test="userActive != null ">and concat(user_passive,user_active) like concat('%',#{userActive},'%')</if>
+            <if test="userName != null and userName != ''">and concat(user_passive_name,user_active_name) like
+                concat('%',#{userName},'%')
+            </if>
+        </where>
+        and a.browse_id is not null
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectIndividuationBrowseLogByBrowseId" parameterType="Long" resultMap="IndividuationBrowseLogResult">
+        <include refid="selectIndividuationBrowseLogVo"/>
+        where browse_id = #{browseId}
+    </select>
+
+    <insert id="insertIndividuationBrowseLog" parameterType="IndividuationBrowseLog">
+        insert into individuation_browse_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="browseId != null">browse_id,</if>
+            <if test="userPassive != null">user_passive,</if>
+            <if test="userActive != null">user_active,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="vipOff != null">vip_off,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="browseId != null">#{browseId},</if>
+            <if test="userPassive != null">#{userPassive},</if>
+            <if test="userActive != null">#{userActive},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="vipOff != null">#{vipOff},</if>
+        </trim>
+    </insert>
+
+    <update id="updateIndividuationBrowseLog" parameterType="IndividuationBrowseLog">
+        update individuation_browse_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userPassive != null">user_passive = #{userPassive},</if>
+            <if test="userActive != null">user_active = #{userActive},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="vipOff != null">vip_off = #{vipOff},</if>
+        </trim>
+        where browse_id = #{browseId}
+    </update>
+
+    <delete id="deleteIndividuationBrowseLogByBrowseId" parameterType="Long">
+        delete
+        from individuation_browse_log
+        where browse_id = #{browseId}
+    </delete>
+
+    <delete id="deleteIndividuationBrowseLogByBrowseIds" parameterType="String">
+        delete from individuation_browse_log where browse_id in
+        <foreach item="browseId" collection="array" open="(" separator="," close=")">
+            #{browseId}
+        </foreach>
+    </delete>
+    <select id="getActive" resultMap="IndividuationBrowseLogResult">
+        SELECT sui.avatar    active_avatar,
+               sui.nick_name user_active_name,
+               sui.sex       active_sex,
+               ibl.user_passive,
+               sui.id
+        FROM individuation_browse_log ibl
+                 LEFT JOIN sys_user_information sui ON ibl.user_passive = sui.id
+                 LEFT JOIN sys_user_app sua ON sua.user_id = sui.id
+                 LEFT JOIN individuation_user_vip iuv ON iuv.user_id = ibl.user_passive
+        WHERE sua.del_flag = 0
+          AND ibl.vip_off = 1
+          AND ibl.user_active = #{userId}
+        ORDER BY ibl.create_time DESC
+
+    </select>
+    <select id="getPassive" resultMap="IndividuationBrowseLogResult">
+        SELECT ibl.create_time,
+               sui.avatar    passive_avatar,
+               sui.nick_name user_passive_name,
+               sui.sex       passive_sex,
+               ibl.user_active,
+               sui.id
+        FROM individuation_browse_log ibl
+                 LEFT JOIN sys_user_information sui ON ibl.user_active = sui.id
+                 LEFT JOIN sys_user_app sua ON sua.user_id = sui.id
+                 LEFT JOIN individuation_user_vip iuv ON iuv.user_id = ibl.user_active
+        WHERE sua.del_flag = 0
+          AND ibl.vip_off = 1
+          AND ibl.user_passive = #{userId}
+        ORDER BY ibl.create_time DESC
+    </select>
+</mapper>

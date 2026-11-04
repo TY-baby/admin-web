@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.GongmallTransMapper">
+    
+    <resultMap type="GongmallTrans" id="GongmallTransResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="outBizNo"    column="out_biz_no"    />
+        <result property="status"    column="status"    />
+        <result property="amount"    column="amount"    />
+        <result property="transAmount"    column="trans_amount"    />
+        <result property="six"    column="six"    />
+        <result property="name"    column="name"    />
+        <result property="mobile"    column="mobile"    />
+        <result property="identity"    column="identity"    />
+        <result property="bankAccount"    column="bank_account"    />
+        <result property="salaryType"    column="salary_type"    />
+        <result property="notify"    column="notify"    />
+        <result property="commitTime"    column="commit_time"    />
+        <result property="endTime"    column="end_time"    />
+    </resultMap>
+
+    <sql id="selectGongmallTransVo">
+        select id, user_id, out_biz_no, status, amount, trans_amount, six, name, mobile, identity, bank_account, salary_type, notify, commit_time, end_time from money_gongmall_trans
+    </sql>
+
+    <select id="selectGongmallTransList" parameterType="GongmallTrans" resultMap="GongmallTransResult">
+        <include refid="selectGongmallTransVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="outBizNo != null  and outBizNo != ''"> and out_biz_no = #{outBizNo}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+            <if test="transAmount != null "> and trans_amount = #{transAmount}</if>
+            <if test="six != null "> and six = #{six}</if>
+            <if test="name != null  and name != ''"> and name = #{name}</if>
+            <if test="mobile != null  and mobile != ''"> and mobile = #{mobile}</if>
+            <if test="identity != null  and identity != ''"> and identity = #{identity}</if>
+            <if test="bankAccount != null  and bankAccount != ''"> and bank_account = #{bankAccount}</if>
+            <if test="salaryType != null  and salaryType != ''"> and salary_type = #{salaryType}</if>
+            <if test="notify != null  and notify != ''"> and notify = #{notify}</if>
+            <if test="commitTime != null  and commitTime != ''"> and commit_time = #{commitTime}</if>
+            <if test="endTime != null  and endTime != ''"> and end_time = #{endTime}</if>
+        </where>
+        ORDER BY commit_time DESC
+    </select>
+    
+    <select id="selectGongmallTransById" parameterType="Long" resultMap="GongmallTransResult">
+        <include refid="selectGongmallTransVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertGongmallTrans" parameterType="GongmallTrans" useGeneratedKeys="true" keyProperty="id">
+        insert into money_gongmall_trans
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="outBizNo != null">out_biz_no,</if>
+            <if test="status != null">status,</if>
+            <if test="amount != null">amount,</if>
+            <if test="transAmount != null">trans_amount,</if>
+            <if test="six != null">six,</if>
+            <if test="name != null">name,</if>
+            <if test="mobile != null">mobile,</if>
+            <if test="identity != null">identity,</if>
+            <if test="bankAccount != null">bank_account,</if>
+            <if test="salaryType != null">salary_type,</if>
+            <if test="notify != null">notify,</if>
+            <if test="commitTime != null">commit_time,</if>
+            <if test="endTime != null">end_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="outBizNo != null">#{outBizNo},</if>
+            <if test="status != null">#{status},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="transAmount != null">#{transAmount},</if>
+            <if test="six != null">#{six},</if>
+            <if test="name != null">#{name},</if>
+            <if test="mobile != null">#{mobile},</if>
+            <if test="identity != null">#{identity},</if>
+            <if test="bankAccount != null">#{bankAccount},</if>
+            <if test="salaryType != null">#{salaryType},</if>
+            <if test="notify != null">#{notify},</if>
+            <if test="commitTime != null">#{commitTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGongmallTrans" parameterType="GongmallTrans">
+        update money_gongmall_trans
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="outBizNo != null">out_biz_no = #{outBizNo},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="transAmount != null">trans_amount = #{transAmount},</if>
+            <if test="six != null">six = #{six},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="mobile != null">mobile = #{mobile},</if>
+            <if test="identity != null">identity = #{identity},</if>
+            <if test="bankAccount != null">bank_account = #{bankAccount},</if>
+            <if test="salaryType != null">salary_type = #{salaryType},</if>
+            <if test="notify != null">notify = #{notify},</if>
+            <if test="commitTime != null">commit_time = #{commitTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGongmallTransById" parameterType="Long">
+        delete from money_gongmall_trans where id = #{id}
+    </delete>
+
+    <delete id="deleteGongmallTransByIds" parameterType="String">
+        delete from money_gongmall_trans where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastMemberMapper">
+
+    <resultMap type="BroadcastMember" id="BroadcastMemberResult">
+        <result property="memberId" column="member_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="guildId" column="guild_id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="contractType" column="contract_type"/>
+        <result property="brokerId" column="broker_id"/>
+        <result property="anchorType" column="anchor_type"/>
+        <result property="inviteExclusive" column="invite_exclusive"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <sql id="selectBroadcastMemberVo">
+        select member_id, user_id, guild_id, role_id, create_time ,contract_type ,broker_id ,anchor_type ,invite_exclusive,del_flag from broadcast_member
+    </sql>
+
+    <select id="getRoomInfo" parameterType="BroadcastMember" resultMap="BroadcastMemberResult">
+        select sui.avatar,sui.nick_name user_name,su.user_id,su.phonenumber, sui.sex,brr.room_role_name role_name
+        FROM broadcast_member bm
+        LEFT JOIN broadcast_room br
+        ON br.room_id = bm.room_id
+        LEFT JOIN sys_user_information sui
+        ON bm.user_id=sui.id
+        LEFT JOIN sys_user_app su
+        ON bm.user_id=su.user_id
+        LEFT JOIN broadcast_room_role brr
+        ON brr.room_role_id=bm.role_id
+        WHERE bm.room_id=#{roomId} and su.del_flag=0 and bm.del_flag = 0
+        <if test="userId != null">and su.user_id = #{userId}</if>
+        <if test="guildId != null">and bm.guild_id = #{guildId}</if>
+        <if test="userName != null and userName !='' ">and concat(su.user_name,su.phonenumber) like
+            concat('%',#{userName},'%')
+        </if>
+        <if test="roleId != null">and brr.room_role_Id = #{roleId}</if>
+    </select>
+
+    <select id="selectBroadcastMemberList" parameterType="BroadcastMember" resultMap="BroadcastMemberResult">
+        select
+        bm.user_id,
+        bm.role_id,
+        bm.room_id,
+        bm.member_id,
+        bm.anchor_type,
+        bm.create_time,
+        bg.guild_name,
+        bg.guild_id,
+        br.room_title,
+        brr.room_role_name role_name,
+        su.nick_name user_name,
+        su.avatar
+        from broadcast_member bm
+        LEFT JOIN sys_user_information su on bm.user_id=su.id
+        LEFT JOIN broadcast_guild bg on bm.guild_id=bg.guild_id
+        LEFT JOIN broadcast_room_role brr on brr.room_role_id=bm.role_id
+        LEFT JOIN broadcast_room br on br.room_id=bm.room_id
+        left  join sys_user_app sua on sua.user_id=su.id
+        where sua.del_flag=0 and bm.del_flag = 0
+            <if test="userName != null and userName !=''">and su.nick_name like concat('%',#{userName},'%')</if>
+            <if test="guildName != null and guildName !=''">and bg.guild_name like concat('%',#{guildName},'%')</if>
+            <if test="guildId != null and guildId !=''">and bg.guild_id like concat('%',#{guildId},'%')</if>
+            <if test="roleId != null">and brr.room_role_Id = #{roleId}</if>
+            <if test="roomTitle != null and roomTitle !='' ">and br.room_title like concat('%',#{roomTitle},'%')</if>
+            <if test="params.beginCreateTime != null and params.beginCharmValue != '' and params.endCreateTime != null and params.endCharmValue != ''">
+                and create_time between #{params.beginCreateTime} and #{params.endCreateTime}
+            </if>
+        ORDER BY bm.create_time DESC
+    </select>
+
+    <select id="selectBroadcastMemberByMemberId" parameterType="Long" resultMap="BroadcastMemberResult">
+        <include refid="selectBroadcastMemberVo"/>
+        where member_id = #{memberId}  and del_flag = 0
+        <if test="guildId != null">and guild_id = #{guildId},</if>
+    </select>
+
+    <insert id="insertBroadcastMember" parameterType="BroadcastMember">
+        insert into broadcast_member
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="memberId != null">member_id,</if>
+            <if test="userId != null || (phonenumber != null and phonenumber !='')">user_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="roleId != null">role_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="contractType != null">contract_type,</if>
+            <if test="brokerId != null">broker_id,</if>
+            <if test="anchorType != null">anchor_type,</if>
+            <if test="inviteExclusive != null">invite_exclusive,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="memberId != null">#{memberId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="phonenumber != null and phonenumber !='' and userId == null">
+            (select user_id from sys_user_app where  phonenumber=#{phonenumber})
+            </if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="roleId != null">#{roleId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="contractType != null">#{contractType},</if>
+            <if test="brokerId != null">#{brokerId},</if>
+            <if test="anchorType != null">#{anchorType},</if>
+            <if test="inviteExclusive != null">#{inviteExclusive},</if>
+        </trim>
+    </insert>
+
+
+    <update id="updateBroadcastMember" parameterType="BroadcastMember">
+        update broadcast_member
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="contract_type != null">#{contractType},</if>
+            <if test="broker_id != null">#{brokerId},</if>
+            <if test="anchor_type != null">#{anchorType},</if>
+            <if test="invite_exclusive != null">#{inviteExclusive},</if>
+        </trim>
+        where member_id = #{memberId}
+    </update>
+    <select id="findByUserId" parameterType="Long" resultMap="BroadcastMemberResult">
+      select bm.* from  broadcast_member bm
+    LEFT JOIN broadcast_guild bs on bs.guild_id=bm.guild_id
+    LEFT JOIN sys_user su on bs.create_by=su.user_id
+    where su.user_id=#{userId} and bm.del_flag = 0
+    </select>
+    <select id="checkByUserId" parameterType="Long" resultType="BroadcastMember">
+      select * from  broadcast_member
+    where del_flag = 0 and user_id=#{userId}
+    </select>
+
+    <select id="findByGuildId" parameterType="Long" resultMap="BroadcastMemberResult">
+          select bm.* from  broadcast_member bm
+    LEFT JOIN broadcast_guild bs on bs.guild_id=bm.guild_id
+    where bs.guild_id=#{guildId} and bm.del_flag = 0
+    </select>
+    <update id="cancel" parameterType="Long">
+        update broadcast_member set room_id=null where member_id = #{memberId} and del_flag = 0
+        <if test="guildId != null">and guild_id = #{guildId}</if>
+    </update>
+
+    <delete id="deleteBroadcastMemberByMemberId" parameterType="Long">
+        delete from broadcast_member where member_id = #{memberId}
+    </delete>
+
+    <delete id="deleteBroadcastMemberByMemberIds" parameterType="String">
+        delete from broadcast_member where member_id in
+        <foreach item="memberId" collection="array" open="(" separator="," close=")">
+            #{memberId}
+        </foreach>
+        <if test="guildId != null">and guild_id = #{guildId}</if>
+    </delete>
+    <select id="findByUserInfo" resultType="BroadcastAnchorEs">
+        SELECT
+        sui.id user_id,
+        sui.nick_name user_name,
+        sui.avatar,
+        br.room_id,
+        br.room_type,
+        sui.fans,
+        (CASE
+        WHEN (
+        SELECT COUNT(*)
+        FROM broadcast_debut_log
+        WHERE room_id = br.room_id AND end_time IS NULL AND debut_status = '0'
+        )>0 THEN
+        '0'
+        ELSE
+        '1'
+        END
+        ) AS debut_status
+        FROM
+        sys_user_information sui
+        LEFT JOIN broadcast_room br ON br.occupant_id = sui.id
+        LEFT JOIN
+        (
+        SELECT * from broadcast_room_special where use_status =1
+        ) as brs on br.room_id=brs.room_id
+        LEFT JOIN broadcast_special bs on bs.special_id=brs.special_id
+        LEFT JOIN sys_user_app sua on sua.user_id=sui.id
+        WHERE sua.del_flag=0
+        <if test="search != null and search != '' ">
+           and CONCAT(COALESCE(sui.id, ''),
+            COALESCE(sui.nick_name, '') ,
+            COALESCE(br.room_id, '') ,
+            COALESCE(br.room_title, '') ,
+            COALESCE(br.room_notice, ''),
+            COALESCE(bs.special_value, '')
+            ) LIKE CONCAT('%',#{search},'%')
+        </if>
+        <if test="userId != null ">
+            and sui.id = #{userId}
+        </if>
+    </select>
+    <select id="selectMembers" resultType="com.feitu.broadcast.domain.vo.BroadcastMemberVo">
+        select bm.user_id,
+        si.avatar,
+        si.birthday_time,
+        si.nick_name,
+        si.wealth_grade,
+        si.charm_grade,
+        si.sex,
+        bm.invite_exclusive
+        from broadcast_member bm
+        left join sys_user_information si on bm.user_id = si.id
+        where bm.guild_id = #{guildId} and bm.del_flag = 0
+        <if test="search != null and search != ''">
+            and
+            (bm.user_id like #{search}
+            or
+            si.nick_name like concat('%',#{search},'%'))
+        </if>
+        ORDER BY bm.invite_exclusive Desc
+    </select>
+    <select id="checkManage" resultType="java.lang.Boolean">
+        select (select COUNT(user_id)
+                from broadcast_member
+                where guild_id =
+                      (SELECT guild_id
+                       FROM broadcast_member
+                       WHERE user_id = #{userId}
+                         AND del_flag = 0)
+                  and invite_exclusive = 1
+                  and del_flag = 0) &lt; 3
+    </select>
+</mapper>

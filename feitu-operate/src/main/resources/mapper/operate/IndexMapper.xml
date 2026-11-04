@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.operate.mapper.IndexMapper">
+    <select id="findRegister" resultType="Integer">
+        SELECT COALESCE(count(user_id), 0)
+        FROM sys_user_app
+        WHERE create_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+    <select id="findConsumeTotal" resultType="java.math.BigDecimal">
+        SELECT COALESCE(sum(consume_diamond), 0)
+        FROM money_user_consume_record
+        WHERE time BETWEEN #{startTime}
+          AND #{endTime}
+    </select>
+    <select id="findRechargeTotal" resultType="java.math.BigDecimal">
+        SELECT COALESCE(sum(top_up_amount), 0)
+        FROM money_recharge_record
+        WHERE state = 1
+          AND end_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+    <select id="findUser" resultType="Integer">
+        SELECT COALESCE(COUNT(DISTINCT user_name), 0)
+        FROM sys_daily_ctivity
+        WHERE login_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+    <select id="findRole" resultType="Long">
+        SELECT role_id
+        FROM sys_user_role
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="todayExchange" resultType="java.math.BigDecimal">
+        select COALESCE(sum(money), 0)
+        from money_anchor_exchange_log
+        where create_time between #{startTime} and #{endTime}
+    </select>
+</mapper>

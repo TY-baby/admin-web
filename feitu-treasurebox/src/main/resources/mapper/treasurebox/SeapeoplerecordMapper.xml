@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.SeapeoplerecordMapper">
+
+    <resultMap type="Seapeoplerecord" id="SeapeoplerecordResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="anchorId"    column="anchor_id"    />
+        <result property="liveRoomId"    column="live_room_id"    />
+        <result property="consumption"    column="consumption"    />
+        <result property="positionSelected"    column="position_selected"    />
+        <result property="location"    column="location"    />
+        <result property="fixedMultiple"    column="fixed_multiple"    />
+        <result property="writeMoment"    column="write_moment"    />
+        <result property="prizeCurrency"    column="prize_currency"    />
+        <result property="winner"    column="winner"    />
+    </resultMap>
+
+    <sql id="selectSeapeoplerecordVo">
+        select id, user_id, anchor_id, live_room_id, consumption, position_selected, location, fixed_multiple, write_moment, prize_currency, winner from feitu_seapeoplerecord
+    </sql>
+
+    <select id="selectSeapeoplerecordList" parameterType="Seapeoplerecord" resultMap="SeapeoplerecordResult">
+        <include refid="selectSeapeoplerecordVo"/>
+        <where>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="anchorId != null "> and anchor_id = #{anchorId}</if>
+            <if test="liveRoomId != null "> and live_room_id = #{liveRoomId}</if>
+            <if test="consumption != null "> and consumption = #{consumption}</if>
+            <if test="positionSelected != null  and positionSelected != ''"> and position_selected = #{positionSelected}</if>
+            <if test="location != null "> and location = #{location}</if>
+            <if test="fixedMultiple != null "> and fixed_multiple = #{fixedMultiple}</if>
+            <if test="writeMoment != null "> and write_moment = #{writeMoment}</if>
+            <if test="prizeCurrency != null "> and prize_currency = #{prizeCurrency}</if>
+            <if test="winner != null "> and winner = #{winner}</if>
+        </where>
+    </select>
+
+    <select id="selectSeapeoplerecordById" parameterType="Long" resultMap="SeapeoplerecordResult">
+        <include refid="selectSeapeoplerecordVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="getSeapeoplerecord" resultType="com.feitu.treasurebox.domain.Seapeoplerecord">
+        select consumption, location,fixed_multiple, write_moment, prize_currency, winner from feitu_seapeoplerecord where user_id = #{userId} ORDER BY write_moment DESC
+    </select>
+
+    <insert id="insertSeapeoplerecord" parameterType="Seapeoplerecord" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_seapeoplerecord
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="liveRoomId != null">live_room_id,</if>
+            <if test="consumption != null">consumption,</if>
+            <if test="positionSelected != null">position_selected,</if>
+            <if test="location != null">location,</if>
+            <if test="fixedMultiple != null">fixed_multiple,</if>
+            <if test="writeMoment != null">write_moment,</if>
+            <if test="prizeCurrency != null">prize_currency,</if>
+            <if test="winner != null">winner,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="anchorId != null">#{anchorId},</if>
+            <if test="liveRoomId != null">#{liveRoomId},</if>
+            <if test="consumption != null">#{consumption},</if>
+            <if test="positionSelected != null">#{positionSelected},</if>
+            <if test="location != null">#{location},</if>
+            <if test="fixedMultiple != null">#{fixedMultiple},</if>
+            <if test="writeMoment != null">#{writeMoment},</if>
+            <if test="prizeCurrency != null">#{prizeCurrency},</if>
+            <if test="winner != null">#{winner},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSeapeoplerecord" parameterType="Seapeoplerecord">
+        update feitu_seapeoplerecord
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="liveRoomId != null">live_room_id = #{liveRoomId},</if>
+            <if test="consumption != null">consumption = #{consumption},</if>
+            <if test="positionSelected != null">position_selected = #{positionSelected},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="fixedMultiple != null">fixed_multiple = #{fixedMultiple},</if>
+            <if test="writeMoment != null">write_moment = #{writeMoment},</if>
+            <if test="prizeCurrency != null">prize_currency = #{prizeCurrency},</if>
+            <if test="winner != null">winner = #{winner},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSeapeoplerecordById" parameterType="Long">
+        delete from feitu_seapeoplerecord where id = #{id}
+    </delete>
+
+    <delete id="deleteSeapeoplerecordByIds" parameterType="String">
+        delete from feitu_seapeoplerecord where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

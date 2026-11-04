@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyTransMapper">
+
+    <resultMap type="MoneyTrans" id="MoneyTransResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="outBizNo" column="out_biz_no"/>
+        <result property="amount" column="amount"/>
+        <result property="transAmount" column="trans_amount"/>
+        <result property="six" column="six"/>
+        <result property="name" column="name"/>
+        <result property="mobile" column="mobile"/>
+        <result property="identity" column="identity"/>
+        <result property="account" column="account"/>
+        <result property="type" column="type"/>
+        <result property="commitTime" column="commit_time"/>
+        <result property="editTime" column="edit_time"/>
+        <result property="status" column="status"/>
+        <result property="reason" column="reason"/>
+        <result property="description" column="description"/>
+        <result property="operId" column="oper_id"/>
+        <result property="operName" column="oper_name"/>
+    </resultMap>
+
+    <sql id="selectMoneyTransVo">
+        select id,
+               user_id,
+               out_biz_no,
+               amount,
+               trans_amount,
+               six,
+               name,
+               mobile, identity, account, type, commit_time, edit_time, status, reason, description, oper_id, oper_name
+        from money_trans
+    </sql>
+
+    <select id="selectMoneyTransList" parameterType="MoneyTrans" resultMap="MoneyTransResult">
+        <include refid="selectMoneyTransVo"/>
+        <where>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="outBizNo != null  and outBizNo != ''">and out_biz_no = #{outBizNo}</if>
+            <if test="amount != null ">and amount = #{amount}</if>
+            <if test="transAmount != null ">and trans_amount = #{transAmount}</if>
+            <if test="six != null ">and six = #{six}</if>
+            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="mobile != null  and mobile != ''">and mobile = #{mobile}</if>
+            <if test="identity != null  and identity != ''">and identity = #{identity}</if>
+            <if test="account != null  and account != ''">and account = #{account}</if>
+            <if test="type != null  and type != ''">and type = #{type}</if>
+            <if test="commitTime != null ">and commit_time = #{commitTime}</if>
+            <if test="editTime != null ">and edit_time = #{editTime}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="reason != null  and reason != ''">and reason = #{reason}</if>
+            <if test="description != null  and description != ''">and description = #{description}</if>
+            <if test="operId != null ">and oper_id = #{operId}</if>
+            <if test="operName != null  and operName != ''">and oper_name like concat('%', #{operName}, '%')</if>
+        </where>
+        order by commit_time DESC
+    </select>
+
+    <select id="selectMoneyTransById" parameterType="Long" resultMap="MoneyTransResult">
+        <include refid="selectMoneyTransVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectSumDayAmount" resultType="com.feitu.money.domain.MoneyTrans">
+        <include refid="selectMoneyTransVo"/>
+        where user_id = #{anchorId} and status = "提现成功" and edit_time between #{startTime} and #{endTime}
+    </select>
+
+    <insert id="insertMoneyTrans" parameterType="MoneyTrans">
+        insert into money_trans
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="outBizNo != null">out_biz_no,</if>
+            <if test="amount != null">amount,</if>
+            <if test="transAmount != null">trans_amount,</if>
+            <if test="six != null">six,</if>
+            <if test="name != null">name,</if>
+            <if test="mobile != null">mobile,</if>
+            <if test="identity != null">identity,</if>
+            <if test="account != null">account,</if>
+            <if test="type != null">type,</if>
+            <if test="commitTime != null">commit_time,</if>
+            <if test="editTime != null">edit_time,</if>
+            <if test="status != null">status,</if>
+            <if test="reason != null">reason,</if>
+            <if test="description != null">description,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operName != null">oper_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="outBizNo != null">#{outBizNo},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="transAmount != null">#{transAmount},</if>
+            <if test="six != null">#{six},</if>
+            <if test="name != null">#{name},</if>
+            <if test="mobile != null">#{mobile},</if>
+            <if test="identity != null">#{identity},</if>
+            <if test="account != null">#{account},</if>
+            <if test="type != null">#{type},</if>
+            <if test="commitTime != null">#{commitTime},</if>
+            <if test="editTime != null">#{editTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="description != null">#{description},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operName != null">#{operName},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMoneyTrans" parameterType="MoneyTrans">
+        update money_trans
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="outBizNo != null">out_biz_no = #{outBizNo},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="transAmount != null">trans_amount = #{transAmount},</if>
+            <if test="six != null">six = #{six},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="mobile != null">mobile = #{mobile},</if>
+            <if test="identity != null">identity = #{identity},</if>
+            <if test="account != null">account = #{account},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="commitTime != null">commit_time = #{commitTime},</if>
+            <if test="editTime != null">edit_time = #{editTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operName != null">oper_name = #{operName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyTransById" parameterType="Long">
+        delete
+        from money_trans
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyTransByIds" parameterType="String">
+        delete from money_trans where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

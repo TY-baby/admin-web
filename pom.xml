@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.feitu</groupId>
+    <artifactId>feitu</artifactId>
+    <version>3.8.6</version>
+
+    <name>feitu</name>
+    <url>http://www.feitu.vip</url>
+    <description>飞兔</description>
+
+    <properties>
+<!--        <feituPackage.name>feitu-admin-8092</feituPackage.name>-->
+        <feitu.version>3.8.6</feitu.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <java.version>1.8</java.version>
+        <maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
+        <druid.version>1.2.16</druid.version>
+        <bitwalker.version>1.21</bitwalker.version>
+        <swagger.version>3.0.0</swagger.version>
+        <kaptcha.version>2.3.3</kaptcha.version>
+        <pagehelper.boot.version>1.4.6</pagehelper.boot.version>
+        <fastjson.version>2.0.39</fastjson.version>
+        <oshi.version>6.4.4</oshi.version>
+        <commons.io.version>2.13.0</commons.io.version>
+        <commons.collections.version>3.2.2</commons.collections.version>
+        <poi.version>4.1.2</poi.version>
+        <velocity.version>2.3</velocity.version>
+        <jwt.version>0.9.1</jwt.version>
+        <mp.version>3.4.2</mp.version>
+        <junit.version>4.13.2</junit.version>
+        <slf4j.version>1.7.25</slf4j.version>
+        <lombok.version>1.18.26</lombok.version>
+        <jackson-databind>2.14.2</jackson-databind>
+        <mybatis-plus.version>3.4.2</mybatis-plus.version>
+        <hutool.version>5.8.2</hutool.version>
+        <annotations.version>1.6.2</annotations.version>
+        <commons.httpclient.version>3.1</commons.httpclient.version>
+        <aliyun.java.sdk.core>4.5.16</aliyun.java.sdk.core>
+        <aliyun.java.sdk.dysmsapi>2.1.0</aliyun.java.sdk.dysmsapi>
+        <json.version>1.1.1</json.version>
+        <es.version>2.5.15</es.version>
+        <jackson-version>2.13.3</jackson-version>
+        <ref.version>0.9.11</ref.version>
+        <jsr.version>2.14.2</jsr.version>
+    </properties>
+
+    <!-- 依赖声明 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-amqp</artifactId>
+                <version>2.5.15</version>
+            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>com.fasterxml.jackson.dataformat</groupId>-->
+<!--                <artifactId>jackson-dataformat-xml</artifactId>-->
+<!--                <version>${jackson-version}</version>-->
+<!--            </dependency>-->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <!--mybatis-plus的版本-->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- SpringBoot的依赖配置-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>2.5.15</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- 阿里数据库连接池 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid-spring-boot-starter</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+
+            <!-- 解析客户端操作系统、浏览器等 -->
+            <dependency>
+                <groupId>eu.bitwalker</groupId>
+                <artifactId>UserAgentUtils</artifactId>
+                <version>${bitwalker.version}</version>
+            </dependency>
+
+            <!-- pagehelper 分页插件 -->
+            <dependency>
+                <groupId>com.github.pagehelper</groupId>
+                <artifactId>pagehelper-spring-boot-starter</artifactId>
+                <version>${pagehelper.boot.version}</version>
+            </dependency>
+
+            <!-- 获取系统信息 -->
+            <dependency>
+                <groupId>com.github.oshi</groupId>
+                <artifactId>oshi-core</artifactId>
+                <version>${oshi.version}</version>
+            </dependency>
+
+            <!-- Swagger3依赖 -->
+            <dependency>
+                <groupId>io.springfox</groupId>
+                <artifactId>springfox-boot-starter</artifactId>
+                <version>${swagger.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>io.swagger</groupId>
+                        <artifactId>swagger-models</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+
+            <!-- io常用工具类 -->
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>${commons.io.version}</version>
+            </dependency>
+
+            <!-- excel工具 -->
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+
+            <!-- velocity代码生成使用模板 -->
+            <dependency>
+                <groupId>org.apache.velocity</groupId>
+                <artifactId>velocity-engine-core</artifactId>
+                <version>${velocity.version}</version>
+            </dependency>
+
+            <!-- collections工具类 -->
+            <dependency>
+                <groupId>commons-collections</groupId>
+                <artifactId>commons-collections</artifactId>
+                <version>${commons.collections.version}</version>
+            </dependency>
+
+            <!-- 阿里JSON解析器 -->
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>${fastjson.version}</version>
+            </dependency>
+
+            <!-- Token生成与解析-->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt</artifactId>
+                <version>${jwt.version}</version>
+            </dependency>
+
+            <!-- 验证码 -->
+            <dependency>
+                <groupId>pro.fessional</groupId>
+                <artifactId>kaptcha</artifactId>
+                <version>${kaptcha.version}</version>
+            </dependency>
+
+            <!-- 定时任务-->
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-quartz</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+
+            <!-- 代码生成-->
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-generator</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+
+            <!-- 核心模块-->
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-framework</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+
+            <!-- 系统模块-->
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-system</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+
+            <!-- 通用工具-->
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-common</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <!--mybatis plus-->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <version>${mp.version}</version>
+            </dependency>
+            <!--junit-->
+            <dependency>
+                <groupId>junit</groupId>
+                <artifactId>junit</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <!--lombok-->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+                <optional>true</optional>
+            </dependency>
+            <!--slf4j-->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.swagger</groupId>
+                <artifactId>swagger-annotations</artifactId>
+                <version>${annotations.version}</version>
+                <scope>compile</scope>
+            </dependency>
+            <!-- 主要用于发送http请求-->
+            <dependency>
+                <groupId>commons-httpclient</groupId>
+                <artifactId>commons-httpclient</artifactId>
+                <version>${commons.httpclient.version}</version>
+            </dependency>
+            <!--阿里云短信服务-->
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>aliyun-java-sdk-core</artifactId>
+                <version>${aliyun.java.sdk.core}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>aliyun-java-sdk-dysmsapi</artifactId>
+                <version>${aliyun.java.sdk.dysmsapi}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-gift</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-titivate</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-room</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.googlecode.json-simple</groupId>
+                <artifactId>json-simple</artifactId>
+                <version>${json.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-trends</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-app</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-fangroup</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-treasurebox</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-noble</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-board</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-money</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-law</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-individuation</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.reflections</groupId>
+                <artifactId>reflections</artifactId>
+                <version>${ref.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.datatype</groupId>
+                <artifactId>jackson-datatype-jsr310</artifactId>
+                <version>${jsr.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-operate</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-transfer</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <!-- OSS依赖-->
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>3.10.2</version>
+            </dependency>
+            <dependency>
+                <groupId>org.quartz-scheduler</groupId>
+                <artifactId>quartz</artifactId>
+                <version>2.3.1</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-audio</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-hunt</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.feitu</groupId>
+                <artifactId>feitu-redpacket</artifactId>
+                <version>${feitu.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <modules>
+        <module>feitu-app</module>
+        <module>feitu-admin</module>
+        <module>feitu-framework</module>
+        <module>feitu-system</module>
+        <module>feitu-quartz</module>
+        <module>feitu-generator</module>
+        <module>feitu-common</module>
+        <module>feitu-titivate</module>
+        <module>feitu-board</module>
+        <module>feitu-room</module>
+        <module>feitu-money</module>
+        <module>feitu-trends</module>
+        <module>feitu-treasurebox</module>
+        <module>feitu-noble</module>
+        <module>feitu-gift</module>
+        <module>feitu-law</module>
+        <module>feitu-link</module>
+        <module>feitu-operate</module>
+        <module>feitu-transfer</module>
+        <module>feitu-fangroup</module>
+        <module>feitu-officer</module>
+        <module>feitu-individuation</module>
+        <module>feitu-audio</module>
+        <module>feitu-hunt</module>
+        <module>feitu-redpacket</module>
+    </modules>
+    <packaging>pom</packaging>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.1</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                </configuration>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <excludes>
+                    <exclude>fonts/</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <includes>
+                    <include>fonts/</include>
+                </includes>
+            </resource>
+<!--            以下干掉否则影响字体文件读取-->
+<!--            <resource>-->
+<!--                &lt;!&ndash; 指定文件路径 &ndash;&gt;-->
+<!--                <directory>src/main/resources</directory>-->
+<!--                <filtering>true</filtering>-->
+<!--                <includes>-->
+<!--                    &lt;!&ndash; **表示任意级目录，*表示任意文件 &ndash;&gt;-->
+<!--                    <include>**/*</include>-->
+<!--                </includes>-->
+<!--            </resource>-->
+        </resources>
+    </build>
+    <repositories>
+        <repository>
+            <id>public</id>
+            <name>aliyun nexus</name>
+            <url>https://maven.aliyun.com/repository/public</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+        </repository>
+    </repositories>
+
+    <pluginRepositories>
+        <pluginRepository>
+            <id>public</id>
+            <name>aliyun nexus</name>
+            <url>https://maven.aliyun.com/repository/public</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
+
+</project>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastLabelMapper">
+
+    <resultMap type="BroadcastLabel" id="BroadcastLabelResult">
+        <result property="labelId"    column="label_id"    />
+        <result property="labelName"    column="label_name"    />
+        <result property="labelStatus"    column="label_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="labelType"    column="label_type"    />
+    </resultMap>
+
+    <sql id="selectBroadcastLabelVo">
+        select label_id, label_name, label_status, create_time, create_by, update_time, update_by, del_flag ,label_type from broadcast_label
+    </sql>
+
+    <select id="selectBroadcastLabelList" parameterType="BroadcastLabel" resultMap="BroadcastLabelResult">
+        <include refid="selectBroadcastLabelVo"/>
+        <where>
+            <if test="labelName != null  and labelName != ''"> and label_name like concat('%', #{labelName}, '%')</if>
+            <if test="labelStatus != null  and labelStatus != ''"> and label_status = #{labelStatus}</if>
+            <if test="labelType != null  and labelType != ''"> and label_type = #{labelType}</if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastLabelByLabelId" parameterType="Long" resultMap="BroadcastLabelResult">
+        <include refid="selectBroadcastLabelVo"/>
+        where label_id = #{labelId}
+    </select>
+
+    <insert id="insertBroadcastLabel" parameterType="BroadcastLabel" useGeneratedKeys="true" keyProperty="labelId">
+        insert into broadcast_label
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="labelName != null">label_name,</if>
+            <if test="labelStatus != null">label_status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="labelType != null">label_type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="labelName != null">#{labelName},</if>
+            <if test="labelStatus != null">#{labelStatus},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="labelType != null">#{labelType},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastLabel" parameterType="BroadcastLabel">
+        update broadcast_label
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="labelName != null">label_name = #{labelName},</if>
+            <if test="labelStatus != null">label_status = #{labelStatus},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="labelType != null">label_type = #{labelType},</if>
+        </trim>
+        where label_id = #{labelId}
+    </update>
+    <resultMap type="BroadcastLabel" id="LabelByRoomResult">
+        <result property="labelId"    column="label_id"    />
+        <result property="labelName"    column="label_name"    />
+        <result property="labelStatus"    column="label_status"    />
+        <result property="labelType"    column="label_type"    />
+        <collection  property="rooms"  column="{labelId=label_id}" javaType="java.util.List" ofType="BroadcastRoomVo"
+                     select="com.feitu.broadcast.mapper.BroadcastRoomMapper.findByList">
+            <result property="roomId"    column="room_id"    />
+            <result property="roomTitle"    column="room_title"    />
+        </collection >
+
+
+    </resultMap>
+
+    <select id="findLabelByRoom" parameterType="Long" resultMap="LabelByRoomResult">
+        select * from broadcast_label
+        where label_id = #{labelId}
+    </select>
+
+
+
+    <delete id="deleteBroadcastLabelByLabelId" parameterType="Long">
+        delete from broadcast_label where label_id = #{labelId}
+    </delete>
+
+    <delete id="deleteBroadcastLabelByLabelIds" parameterType="String">
+        delete from broadcast_label where label_id in
+        <foreach item="labelId" collection="array" open="(" separator="," close=")">
+            #{labelId}
+        </foreach>
+    </delete>
+</mapper>

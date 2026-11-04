@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.redpacket.mapper.RedpacketRecordMapper">
+
+    <sql id="selectRedpacketRecordVo">
+        select id, deleted, c_time, u_time, redpacket_id, collect_user_id, collect_money
+        from feitu_redpacket_record
+    </sql>
+
+    <select id="selectRedpacketRecordList" parameterType="com.feitu.redpacket.pojo.entity.RedpacketRecord"
+            resultType="com.feitu.redpacket.pojo.vo.RedpacketRecordVO">
+        select frr.id, frr.deleted, frr.c_time, frr.u_time, frr.redpacket_id, frr.collect_user_id, frr.collect_money,
+               sui.nick_name,sui.avatar
+        from feitu_redpacket_record frr left join sys_user_information sui on frr.collect_user_id = sui.id
+        <where>
+            <if test="deleted != null ">and frr.deleted = #{deleted}</if>
+            <if test="cTime != null ">and frr.c_time = #{cTime}</if>
+            <if test="uTime != null ">and frr.u_time = #{uTime}</if>
+            <if test="redpacketId != null ">and frr.redpacket_id = #{redpacketId}</if>
+            <if test="collectUserId != null ">and frr.collect_user_id = #{collectUserId}</if>
+            <if test="collectMoney != null ">and frr.collect_money = #{collectMoney}</if>
+        </where>
+    </select>
+
+    <select id="selectRedpacketRecordById" parameterType="Long"
+            resultType="com.feitu.redpacket.pojo.entity.RedpacketRecord">
+        <include refid="selectRedpacketRecordVo"/>
+        where id = #{id}
+    </select>
+
+</mapper>

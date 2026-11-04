@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituUserFeedbackMapper">
+    
+    <resultMap type="FeituUserFeedback" id="FeituUserFeedbackResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="type"    column="type"    />
+        <result property="content"    column="content"    />
+        <result property="urls"    column="urls"    />
+        <result property="contact"    column="contact"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectFeituUserFeedbackVo">
+        select id, user_id, type, content, urls, contact, create_time, status, del_flag from feitu_user_feedback
+    </sql>
+
+    <select id="selectFeituUserFeedbackList" parameterType="FeituUserFeedback" resultMap="FeituUserFeedbackResult">
+        <include refid="selectFeituUserFeedbackVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="contact != null  and contact != ''"> and contact = #{contact}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectFeituUserFeedbackById" parameterType="Long" resultMap="FeituUserFeedbackResult">
+        <include refid="selectFeituUserFeedbackVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertFeituUserFeedback" parameterType="FeituUserFeedback" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_user_feedback
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="type != null">type,</if>
+            <if test="content != null">content,</if>
+            <if test="urls != null">urls,</if>
+            <if test="contact != null">contact,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="content != null">#{content},</if>
+            <if test="urls != null">#{urls},</if>
+            <if test="contact != null">#{contact},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFeituUserFeedback" parameterType="FeituUserFeedback">
+        update feitu_user_feedback
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="urls != null">urls = #{urls},</if>
+            <if test="contact != null">contact = #{contact},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFeituUserFeedbackById" parameterType="Long">
+        delete from feitu_user_feedback where id = #{id}
+    </delete>
+
+    <delete id="deleteFeituUserFeedbackByIds" parameterType="String">
+        delete from feitu_user_feedback where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

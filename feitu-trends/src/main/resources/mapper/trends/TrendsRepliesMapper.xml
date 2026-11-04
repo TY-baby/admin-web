@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.feitu.trends.mapper.TrendsRepliesMapper">
+
+    <resultMap id="baseMap" type="TrendsReplies">
+        <id property="replieId" column="replie_id"/>
+        <result property="replyText" column="reply_text"/>
+        <result property="relpyUserId" column="relpy_user_id"/>
+        <result property="avatar" column="avatar"/>
+        <result property="relpyNickName" column="relpy_nick_name"/>
+        <result property="userId" column="user_id"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="commentId" column="comment_id"/>
+        <result property="atId" column="at_id"/>
+        <result property="atNickName" column="at_nick_name"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="status" column="status"/>
+        <result property="replyLike" column="reply_like"/>
+    </resultMap>
+    <insert id="insertTrendsReplies" parameterType="TrendsReplies"  useGeneratedKeys="true" keyProperty="replieId">
+        insert into trends_replies
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="replieId !=null">replie_id,</if>
+            <if test="replyText != null">reply_text,</if>
+            <if test="relpyUserId != null">relpy_user_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="commentId != null">comment_id,</if>
+            <if test="atId !=null">at_id,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="status != null">status,</if>
+            <if test="replyLike != null">reply_like,</if>
+            <if test="isDelete != null">is_delete,</if>
+            <if test="mediaType != null">media_type,</if>
+        </trim>
+
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="replieId !=null">#{replieId},</if>
+            <if test="replyText != null">#{replyText},</if>
+            <if test="relpyUserId != null">#{relpyUserId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="commentId != null">#{commentId},</if>
+            <if test="atId !=null">#{atId},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="replyLike != null">#{replyLike},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+            <if test="mediaType != null">#{mediaType},</if>
+        </trim>
+
+    </insert>
+    <update id="updateTrendsLike">
+        update trends_replies set
+        <if test="like ==1"> reply_like = reply_like+1</if>
+        <if test="like ==0"> reply_like = reply_like-1</if>
+        where replie_id = #{replyId}
+    </update>
+    <update id="updateTrendsReplies">
+            update trends_replies
+            <trim prefix="SET" suffixOverrides=",">
+                <if test="replyText != null">reply_text = #{replyText},</if>
+                <if test="relpyUserId != null">relpy_user_id =  #{relpyUserId},</if>
+                <if test="userId != null">user_id = #{userId},</if>
+                <if test="commentId != null">comment_id= #{commentId},</if>
+                <if test="atId !=null">at_id = #{atId}</if>
+                <if test="createdTime != null">created_time = #{createdTime},</if>
+                <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+                <if test="status != null">status = #{status},</if>
+                <if test="replyLike != null">reply_like =  #{replyLike},</if>
+                <if test="mediaType != null">media_type = #{mediaType},</if>
+                <if test="isDelete != null">is_delete = #{isDelete},</if>
+            </trim>
+            where replie_id = #{replieId}
+    </update>
+    <update id="deleteTrendsRelpyId">
+            update trends_replies set is_delete = 0 where replie_id = #{replyId}
+    </update>
+
+    <select id="findAll" parameterType="TrendsReplies" resultMap="baseMap">
+        select replie_id
+                   relpy_user_id
+            user_id
+            comment_id
+            reply_text
+            created_time
+            updated_time
+        from trends_replies where  limit #{pageSize} offset #{pageNum}
+    </select>
+    <select id="findThreeReplies" resultMap="baseMap">
+        SELECT tr.replie_id,
+               tr.reply_text,
+               tr.relpy_user_id,
+               su.avatar,
+               su.nick_name relpy_nick_name,
+               tr.user_id,
+               u.nick_name,
+               tr.comment_id,
+               tr.at_id,
+               au.nick_name at_nick_name,
+               tr.created_time,
+               tr.updated_time,
+               tr.STATUS,
+               tr.reply_like
+        FROM trends_replies tr
+                 LEFT JOIN sys_user_information su ON tr.relpy_user_id = su.id
+                 LEFT JOIN sys_user_information u ON tr.user_id = u.id
+                 LEFT JOIN sys_user_information au ON tr.at_id = au.id
+        where tr.comment_id = #{commentId} and tr.is_delete = 1
+        order by tr.updated_time asc limit 0,3
+    </select>
+    <select id="findThreeRepliesAll" resultMap="baseMap">
+        SELECT tr.replie_id,
+               tr.reply_text,
+               tr.relpy_user_id,
+               su.nick_name relpy_nick_name,
+               su.avatar,
+               tr.user_id,
+               u.nick_name,
+               tr.comment_id,
+               tr.at_id,
+               au.nick_name at_nick_name,
+               tr.created_time,
+               tr.updated_time,
+               tr.STATUS,
+               tr.reply_like
+        FROM trends_replies tr
+                 LEFT JOIN sys_user_information su ON tr.relpy_user_id = su.id
+                 LEFT JOIN sys_user_information u ON tr.user_id = u.id
+                 LEFT JOIN sys_user_information au ON tr.at_id = au.id
+        where tr.comment_id = #{commentId} and tr.is_delete = 1 order by tr.updated_time asc limit #{pageNums},#{pageSizes}
+    </select>
+    <select id="selectTotal" resultType="java.lang.Integer">
+        select count(0) from trends_replies where comment_id =#{commentId} and is_delete = 1 and status =1
+    </select>
+
+</mapper>

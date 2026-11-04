@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.OrderMapper">
+    <insert id="addOrder">
+        INSERT INTO `feitu`.`money_user_consume_record`(`user_id`, `consume_diamond`, `type`, `order_id`, `description`,
+                                                        `time`, `status`,`before_balance`,`after_balance`)
+        VALUES (#{userid}, #{consumeDiamond}, #{type}, #{orderId}, #{description}, #{time}, #{status},#{beforeBalance},#{afterBalance})
+    </insert>
+
+    <update id="decreaseDiamond">
+         UPDATE money_user_diamond
+        SET diamond_num = diamond_num-#{giftDiamond},
+            cumulative_money = cumulative_money+#{giftDiamond}
+        WHERE user_id = #{userId} AND diamond_num >=#{giftDiamond}
+    </update>
+    <update id="addDiamond">
+        UPDATE money_user_diamond
+        SET diamond_num = diamond_num+#{amount}
+        WHERE user_id = #{userId}
+    </update>
+
+    <select id="userDiamondQuery" resultType="java.math.BigDecimal">
+        select diamond_num
+        from money_user_diamond
+        where user_id = #{userid}
+    </select>
+    <update id="anchorBeanPlus">
+        UPDATE `feitu`.`money_anchor_bean` SET `anchor_bean` = `anchor_bean`+#{amount},`cumulative_bean_num`=`cumulative_bean_num`+#{amount} WHERE `anchor_id` = #{anchorid}
+    </update>
+    <update id="anchorBeanLockPlus">
+        UPDATE `feitu`.`money_anchor_bean` SET `anchor_bean_lock` = `anchor_bean_lock`+#{amount},`cumulative_bean_num`=`cumulative_bean_num`+#{amount} WHERE `anchor_id` = #{anchorId}
+    </update>
+    <insert id="anchorBeanRecord">
+        INSERT INTO `feitu`.`money_anchor_bean_record`(`user_id`, `anchor_id`, `family_id`, `live_room_id`, `amount`,
+                                                       `time`, `order_id`, `type`,`mode`)
+        VALUES (#{userid}, #{anchorid}, #{familyid}, #{liveRoomId}, #{amount}, #{time}, #{orderid}, #{type},#{mode})
+    </insert>
+
+
+    <update id="decreaseCoin">
+        UPDATE money_user_coin
+        SET star_coin = star_coin-#{giftDiamond},
+            star_coin_consume_total = star_coin_consume_total+#{giftDiamond}
+        WHERE user_id = #{userId} AND star_coin >=#{giftDiamond}
+    </update>
+
+    <select id="userCoinQuery" resultType="java.math.BigDecimal">
+        select star_coin
+        from money_user_coin
+        where user_id = #{userid}
+    </select>
+
+    <insert id="addCoinOrder">
+        INSERT INTO `feitu`.`money_user_coin_record`(`user_id`, `amount`, `type`, `order_id`, `create_time`,`before_balance`,`after_balance`)
+        VALUES (#{userid}, #{amount}, #{type}, #{orderid}, #{time},#{beforeBalance},#{afterBalance})
+    </insert>
+
+
+    <update id="coinPlus">
+        UPDATE `feitu`.`money_user_coin`
+        SET `star_coin`       = `star_coin` + #{starCoin},
+            `star_coin_total` = `star_coin_total` + #{starCoin}
+        WHERE `user_id` = #{userid}
+    </update>
+    <select id="findCoin" resultType="java.math.BigDecimal">
+        SELECT `star_coin` FROM `feitu`.`money_user_coin` WHERE `user_id` = #{userid}
+    </select>
+    <select id="findGuildMode" resultType="String">
+        SELECT guild_mode FROM broadcast_guild WHERE guild_id=#{guildId}
+    </select>
+    <update id="companyAccept">
+        UPDATE `feitu`.`money_company_accept` SET `amount` = `amount` + #{amonut} WHERE `id` = 1
+    </update>
+    <update id="addCompanyCoin">
+        UPDATE `feitu`.`money_company_accept` SET `amount` = `amount` + #{amonut} WHERE `id` = 2
+    </update>
+</mapper>

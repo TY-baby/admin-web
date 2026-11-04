@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.TransMapper">
+    <insert id="addTrans" parameterType="com.feitu.money.domain.MoneyTrans">
+        INSERT INTO `feitu`.`money_trans`(`user_id`, `out_biz_no`, `amount`, `trans_amount`, `six`, `name`, `mobile`,
+                                          `identity`, `account`, `type`, `commit_time`, `status`)
+        VALUES (#{userId}, #{outBizNo}, #{amount}, #{transAmount}, #{six}, #{name}, #{mobile}, #{identity}, #{account}, #{type},
+                #{commitTime}, #{status})
+    </insert>
+    <select id="findMobile" resultType="String">
+        select phonenumber from sys_user_app where user_id = #{userId}
+    </select>
+    <select id="findName" resultType="String">
+        SELECT name
+        FROM feitu_real_authentication f
+                 JOIN sys_user_information s on f.id=s.real_authentication_id
+        WHERE
+            s.id=#{userId}
+    </select>
+    <select id="findTransList" resultType="com.feitu.money.domain.MoneyTrans">
+        SELECT
+            `user_id` AS `userId`,
+            `out_biz_no` AS `outBizNo`,
+            `amount` AS `amount`,
+            `trans_amount` AS `transAmount`,
+            `six` AS `six`,
+            `name` AS `name`,
+            `account` AS `account`,
+            `type` AS `type`,
+            `commit_time` AS `commitTime`,
+            `edit_time` AS `editTime`,
+            `status` AS `status`,
+            `description` AS `description`,
+            `reason` AS `reason`
+        FROM
+            `money_trans`
+where user_id=#{userId}
+order by commit_time DESC
+            LIMIT #{offset}, #{rows}
+    </select>
+    <select id="findTransListCount" resultType="int">
+        SELECT
+            count(*)
+        FROM
+            `money_trans`
+        where user_id=#{userId}
+    </select>
+
+    <select id="withdrawalToDay" resultType="com.feitu.money.domain.MoneyTrans">
+        SELECT `user_id`      AS `userId`,
+               `out_biz_no`   AS `outBizNo`,
+               `amount`       AS `amount`,
+               `trans_amount` AS `transAmount`,
+               `six`          AS `six`,
+               `name`         AS `name`,
+               `account`      AS `account`,
+               `type`         AS `type`,
+               `commit_time`  AS `commitTime`,
+               `edit_time`    AS `editTime`,
+               `status`       AS `status`,
+               `description`  AS `description`,
+               `reason`       AS `reason`
+        FROM money_trans
+        where user_id = #{userId}
+          and to_days(commit_time) = to_days(now());
+    </select>
+
+</mapper>

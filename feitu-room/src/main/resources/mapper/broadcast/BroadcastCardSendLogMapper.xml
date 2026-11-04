@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastCardSendLogMapper">
+    
+    <resultMap type="BroadcastCardSendLog" id="BroadcastCardSendLogResult">
+        <result property="cardSendId"    column="card_send_id"    />
+        <result property="cardId"    column="card_id"    />
+        <result property="guildId"    column="guild_id"    />
+        <result property="sendNumber"    column="send_number"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="cardAccess"    column="card_access"    />
+    </resultMap>
+
+    <sql id="selectBroadcastCardSendLogVo">
+        select card_send_id, card_id, guild_id, send_number, create_time, create_by, card_access from broadcast_card_send_log
+    </sql>
+
+    <select id="selectBroadcastCardSendLogList" parameterType="BroadcastCardSendLog" resultMap="BroadcastCardSendLogResult">
+        select su.user_name, bcsl.send_number, bcsl.create_time, bcsl.card_access,bg.guild_name
+        from broadcast_card_send_log bcsl
+        LEFT JOIN sys_user su on bcsl.create_by=su.user_id
+        LEFT JOIN broadcast_guild bg on bcsl.guild_id=bg.guild_id
+        where su.del_flag=0
+            <if test="guildName != null and guildName != '' "> and bg.guild_name like concat('%',#{guildName},'%')</if>
+            <if test="userName != null and userName != '' "> and su.user_name like concat('%',#{userName},'%')</if>
+            <if test="params != null and params != '' " >
+                <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != '' ">
+                    and bcsl.create_time between #{params.beginTime} and #{params.endTime}</if>
+            </if>
+        ORDER BY bcsl.create_time DESC
+    </select>
+    
+    <select id="selectBroadcastCardSendLogByCardSendId" parameterType="Long" resultMap="BroadcastCardSendLogResult">
+        <include refid="selectBroadcastCardSendLogVo"/>
+        where card_send_id = #{cardSendId}
+    </select>
+        
+    <insert id="insertBroadcastCardSendLog" parameterType="BroadcastCardSendLog">
+        insert into broadcast_card_send_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="cardSendId != null">card_send_id,</if>
+            <if test="cardId != null">card_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="sendNumber != null">send_number,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="cardAccess != null">card_access,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="cardSendId != null">#{cardSendId},</if>
+            <if test="cardId != null">#{cardId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="sendNumber != null">#{sendNumber},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="cardAccess != null">#{cardAccess},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastCardSendLog" parameterType="BroadcastCardSendLog">
+        update broadcast_card_send_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="cardId != null">card_id = #{cardId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="sendNumber != null">send_number = #{sendNumber},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="cardAccess != null">card_access = #{cardAccess},</if>
+        </trim>
+        where card_send_id = #{cardSendId}
+    </update>
+
+    <delete id="deleteBroadcastCardSendLogByCardSendId" parameterType="Long">
+        delete from broadcast_card_send_log where card_send_id = #{cardSendId}
+    </delete>
+
+    <delete id="deleteBroadcastCardSendLogByCardSendIds" parameterType="String">
+        delete from broadcast_card_send_log where card_send_id in 
+        <foreach item="cardSendId" collection="array" open="(" separator="," close=")">
+            #{cardSendId}
+        </foreach>
+    </delete>
+</mapper>

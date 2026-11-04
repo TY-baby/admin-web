@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.MagicprizeMapper">
+
+    <resultMap type="Magicprize" id="MagicprizeResult">
+        <result property="id"    column="id"    />
+        <result property="prizeCurrency"    column="prize_currency"    />
+        <result property="bubble"    column="bubble"    />
+        <result property="pic"    column="pic"    />
+        <result property="insertTime"    column="insert_time"    />
+    </resultMap>
+
+    <sql id="selectMagicprizeVo">
+        select id, prize_currency, bubble, pic, insert_time from feitu_magicprize
+    </sql>
+
+    <!--查询魔法学院奖品列表-->
+    <select id="selectMagicprizeList" parameterType="Magicprize" resultMap="MagicprizeResult">
+        <include refid="selectMagicprizeVo"/>
+        <where>
+            <if test="prizeCurrency != null "> and prize_currency = #{prizeCurrency}</if>
+            <if test="bubble != null  and bubble != ''"> and bubble = #{bubble}</if>
+            <if test="pic != null  and pic != ''"> and pic = #{pic}</if>
+            <if test="insertTime != null "> and insert_time = #{insertTime}</if>
+        </where>
+    </select>
+
+    <!--查询魔法学院奖品-->
+    <select id="selectMagicprizeById" parameterType="Long" resultMap="MagicprizeResult">
+        <include refid="selectMagicprizeVo"/>
+        where id = #{id}
+    </select>
+
+    <!--新增魔法学院奖品-->
+    <insert id="insertMagicprize" parameterType="Magicprize" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_magicprize
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="prizeCurrency != null">prize_currency,</if>
+            <if test="bubble != null">bubble,</if>
+            <if test="pic != null">pic,</if>
+            <if test="insertTime != null">insert_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="prizeCurrency != null">#{prizeCurrency},</if>
+            <if test="bubble != null">#{bubble},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="insertTime != null">#{insertTime},</if>
+         </trim>
+    </insert>
+
+    <!--修改魔法学院奖品-->
+    <update id="updateMagicprize" parameterType="Magicprize">
+        update feitu_magicprize
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="prizeCurrency != null">prize_currency = #{prizeCurrency},</if>
+            <if test="bubble != null">bubble = #{bubble},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="insertTime != null">insert_time = #{insertTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--删除魔法学院奖品-->
+    <delete id="deleteMagicprizeById" parameterType="Long">
+        delete from feitu_magicprize where id = #{id}
+    </delete>
+
+    <!--批量删除魔法学院奖品-->
+    <delete id="deleteMagicprizeByIds" parameterType="String">
+        delete from feitu_magicprize where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

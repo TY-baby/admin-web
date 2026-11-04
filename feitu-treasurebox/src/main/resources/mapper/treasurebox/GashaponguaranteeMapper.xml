@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.GashaponguaranteeMapper">
+
+    <resultMap type="Gashaponguarantee" id="GashaponguaranteeResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="minimumGuarantee"    column="minimum_guarantee"    />
+        <result property="moneyGuarantee"    column="money_guarantee"    />
+    </resultMap>
+
+    <sql id="selectGashaponguaranteeVo">
+        select id, user_id, minimum_guarantee,money_guarantee from feitu_gashaponguarantee
+    </sql>
+
+    <select id="selectGashaponguaranteeList" parameterType="Gashaponguarantee" resultMap="GashaponguaranteeResult">
+        <include refid="selectGashaponguaranteeVo"/>
+        <where>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="minimumGuarantee != null "> and minimum_guarantee = #{minimumGuarantee}</if>
+        </where>
+    </select>
+
+    <select id="selectGashaponguaranteeById" parameterType="Long" resultMap="GashaponguaranteeResult">
+        <include refid="selectGashaponguaranteeVo"/>
+        where id = #{id}
+    </select>
+
+    <!--查询当前用户的保底次数-->
+    <select id="selectByUserId" resultType="com.feitu.treasurebox.domain.Gashaponguarantee">
+        select id,user_id,minimum_guarantee,money_guarantee from feitu_gashaponguarantee where user_id = #{userId}
+    </select>
+
+    <insert id="insertGashaponguarantee" parameterType="com.feitu.treasurebox.domain.Gashaponguarantee" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_gashaponguarantee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="minimumGuarantee != null">minimum_guarantee,</if>
+            <if test="moneyGuarantee != null">money_guarantee,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="minimumGuarantee != null">#{minimumGuarantee},</if>
+            <if test="moneyGuarantee != null">#{moneyGuarantee},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGashaponguarantee" parameterType="Gashaponguarantee">
+        update feitu_gashaponguarantee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="minimumGuarantee != null">minimum_guarantee = #{minimumGuarantee},</if>
+            <if test="moneyGuarantee != null">money_guarantee = #{moneyGuarantee},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGashaponguaranteeById" parameterType="Long">
+        delete from feitu_gashaponguarantee where id = #{id}
+    </delete>
+
+    <delete id="deleteGashaponguaranteeByIds" parameterType="String">
+        delete from feitu_gashaponguarantee where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

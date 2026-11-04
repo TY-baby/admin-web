@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastSerialMapper">
+
+    <resultMap type="BroadcastSerial" id="BroadcastSerialResult">
+        <result property="serialId" column="serial_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="serialStatus" column="serial_status"/>
+        <result property="mikeStatus" column="mike_status"/>
+        <!--        <association property="charmSum"-->
+        <!--                     column="{debutLogId = debut_log_id,userId = user_id}"-->
+        <!--                     javaType="Long"-->
+        <!--                     select="getCharmSum" ></association>-->
+
+    </resultMap>
+    <select id="findByRoomId" resultMap="BroadcastSerialResult">
+        select bs.serial_id,
+               bs.serial_value,
+               bs.serial_status,
+               sui.avatar,
+               sui.dress_up,
+               sui.sex,
+               bs.user_id    as user_id,
+               bs.mike_status,
+               sui.nick_name    user_name,
+               #{debutLogId} as debut_log_id,
+               0             as charm_sum
+        from broadcast_serial bs
+                 LEFT JOIN sys_user_information sui
+                           on bs.user_id = sui.id
+        where room_id = #{roomId} ORDER BY serial_value asc
+    </select>
+
+    <select id="getCharmSum" resultType="Long">
+        SELECT COALESCE((select charm_sum
+                         FROM gift_room_charm
+                         WHERE debut_log_id = #{debutLogId}
+                           and anchor_id = #{userId}), 0) AS charm_sum
+    </select>
+
+    <insert id="addAll">
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        values ('1', '0', #{roomId}, '0'),
+               ('2', '0', #{roomId}, '0'),
+               ('3', '0', #{roomId}, '0'),
+               ('4', '0', #{roomId}, '0'),
+               ('5', '0', #{roomId}, '0'),
+               ('6', '0', #{roomId}, '0'),
+               ('7', '0', #{roomId}, '0'),
+               ('8', '0', #{roomId}, '0'),
+               ('9', '0', #{roomId}, '0');
+
+    </insert>
+
+    <insert id="addAll11">
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '1', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=1 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '2', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=2 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '3', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=3 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '4', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=4 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '5', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=5 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '6', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=6 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '7', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=7 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '8', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=8 AND room_id=#{roomId} );
+        INSERT INTO feitu.broadcast_serial (serial_value, serial_status, room_id, mike_status)
+        SELECT '9', '0', #{roomId}, '0' where NOT EXISTS(SELECT * FROM broadcast_serial WHERE serial_value=9 AND room_id=#{roomId} );
+
+
+    </insert>
+    <update id="updateBySerialId" parameterType="BroadcastSerial">
+        UPDATE broadcast_serial SET
+        <if test="serialStatus != null  and serialStatus != ''">serial_status = #{serialStatus},</if>
+        user_id=#{userId}
+        <if test="mikeStatus != null  and mikeStatus != ''">, mike_status=#{mikeStatus}</if>
+        WHERE serial_id=#{serialId};
+    </update>
+
+    <update id="lockAndUnlockBySerialId" parameterType="BroadcastSerial">
+        UPDATE broadcast_serial
+        SET serial_status = #{serialStatus},
+            user_id=null,
+            mike_status='0'
+        WHERE serial_id = #{serialId};
+    </update>
+
+    <update id="updateByRoomId" parameterType="BroadcastSerial">
+        UPDATE broadcast_serial SET
+        <if test="serialStatus != null  and serialStatus != ''">serial_status = #{serialStatus},</if>
+        user_id=null
+        <if test="mikeStatus != null  and mikeStatus != ''">, mike_status=#{mikeStatus}</if>
+        <where>
+            <if test="roomId != null  and roomId != ''">AND room_id=#{roomId}</if>
+        </where>
+    </update>
+
+    <update id="updateByUserIdAndRoomId" parameterType="BroadcastSerialRequest">
+        UPDATE broadcast_serial
+        SET serial_status = 0,
+            user_id= null,
+            mike_status   = 0
+        WHERE user_id = #{userId}
+          and room_id = #{roomId}
+    </update>
+    <select id="checkMaishang" resultType="BroadcastSerial">
+        SELECT room_id,
+               user_id,
+               serial_id,
+               mike_status,
+               serial_value,
+               (SELECT debut_log_id
+                from broadcast_debut_log
+                WHERE end_time is null
+                  and debut_status = 0
+                  and room_id = bs.room_id) as debut_log_id
+        from broadcast_serial bs
+        where user_id = #{userId}
+
+    </select>
+    <select id="getUsable" resultType="BroadcastSerial">
+        SELECT *
+        from broadcast_serial
+        where room_id = #{roomId}
+        ORDER BY serial_value LIMIT 1
+    </select>
+    <update id="updateByRoomIdAndUserId" parameterType="BroadcastSerial">
+        UPDATE broadcast_serial set user_id=#{userId},serial_status=#{serialStatus}
+        <if test="mikeStatus != null and mikeStatus != ''">, mike_status=#{mikeStatus}</if>
+        where room_id=#{roomId}
+        and serial_id = #{serialId}
+        ORDER BY serial_value
+        LIMIT 1
+    </update>
+    <select id="findOne" parameterType="BroadcastSerial" resultType="BroadcastSerial">
+        select *
+        from broadcast_serial
+        where room_id = #{roomId}
+        and user_id is null
+        and serial_status = 0
+        ORDER BY serial_value LIMIT 1;
+    </select>
+    <select id="findSerialStatus" resultType="BroadcastSerial">
+        select * from broadcast_serial
+        where room_id = #{roomId}
+        and serial_value =#{serialValue}
+    </select>
+
+    <update id="updateMikeStatus" parameterType="BroadcastSerial">
+        UPDATE broadcast_serial
+        set mike_status=#{mikeStatus}
+        where serial_id = #{serialId}
+    </update>
+    <update id="updateSerial">
+        UPDATE broadcast_serial set user_id=null,serial_status=#{serialStatus}
+        <if test="mikeStatus != null and mikeStatus != ''">, mike_status=#{mikeStatus}</if>
+        where room_id=#{roomId} and user_id =#{userId}
+    </update>
+
+</mapper>

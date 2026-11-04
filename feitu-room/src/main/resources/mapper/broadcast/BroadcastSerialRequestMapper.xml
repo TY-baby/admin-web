@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastSerialRequestMapper">
+
+    <resultMap type="BroadcastSerialRequest" id="BroadcastSerialRequestResult">
+        <result property="requestId" column="request_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="concurTime" column="concur_time"/>
+        <result property="userId" column="user_id"/>
+        <result property="serialId" column="serial_id"/>
+        <result property="debutLogId" column="debut_log_id"/>
+    </resultMap>
+
+    <sql id="selectBroadcastSerialRequestVo">
+        select request_id, room_id, create_time, concur_time, user_id, serial_id,debut_log_id from broadcast_serial_request
+    </sql>
+
+    <select id="selectBroadcastSerialRequestList" parameterType="BroadcastSerialRequest"
+            resultMap="BroadcastSerialRequestResult">
+        select bsr.request_id, bsr.room_id, bsr.create_time, bsr.concur_time, bsr.user_id,
+        bsr.serial_id ,br.room_title,sui.nick_name,sui.id user_id,sui.avatar,sui.sex,bsr.debut_log_id,bsr.down_time,bs.serial_value
+        from (
+        select request_id, room_id, create_time,concur_time,user_id,serial_id ,debut_log_id,null as down_time
+        from broadcast_serial_request
+        union
+        select request_log_id as request_id, room_id, create_time,concur_time,user_id,serial_id ,debut_log_id,down_time
+        from broadcast_serial_request_log
+        ) bsr
+        LEFT JOIN broadcast_room br on bsr.room_id=br.room_id
+        LEFT JOIN sys_user_information sui on bsr.user_id=sui.id
+        LEFT JOIN broadcast_serial bs on bs.serial_id=bsr.serial_id
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0
+        <if test="condition != null and condition != '' ">and concat(br.room_title,sui.nick_name) like
+                concat('%',#{condition},'%')
+            </if>
+            <if test="roomId != null ">and br.room_id like concat('%',#{roomId},'%')</if>
+            <if test="guildId != null ">and br.guild_Id = #{guildId}</if>
+            <if test="debutLogId != null ">and bsr.debut_log_id = #{debutLogId}</if>
+            <if test="params != null and params != '' ">
+                <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != '' ">
+                    and bsr.create_time between #{params.beginTime} and #{params.endTime}
+                </if>
+            </if>
+        ORDER BY bsr.create_time DESC
+    </select>
+
+    <select id="selectBroadcastSerialRequestByRequestId" parameterType="Long" resultMap="BroadcastSerialRequestResult">
+        select bsr.request_id, bsr.room_id,bsr.debut_log_id, bsr.create_time, bsr.concur_time, bsr.user_id,
+        bsr.serial_id from
+        broadcast_serial_request bsr
+        LEFT JOIN broadcast_room br on bsr.room_id=br.room_id
+        where bsr.request_id = #{requestId}
+        <if test="guildId != null ">and br.guild_Id = #{guildId}</if>
+    </select>
+
+    <insert id="insertBroadcastSerialRequest" parameterType="BroadcastSerialRequest" useGeneratedKeys="true"
+            keyProperty="requestId">
+        insert into broadcast_serial_request
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">room_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="concurTime != null">concur_time,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="serialId != null">serial_id,</if>
+            <if test="debutLogId != null">debut_log_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">#{roomId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="concurTime != null">#{concurTime},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="serialId != null">#{serialId},</if>
+            <if test="debutLogId != null">#{debut_log_id},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastSerialRequest" parameterType="BroadcastSerialRequest">
+        update broadcast_serial_request
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="concurTime != null">concur_time = #{concurTime},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="serialId != null">serial_id = #{serialId},</if>
+            <if test="debutLogId != null">debut_log_id = #{debutLogId},</if>
+        </trim>
+        where request_id = #{requestId}
+    </update>
+
+    <delete id="deleteBroadcastSerialRequestByRequestId" parameterType="Long">
+        delete from broadcast_serial_request where request_id = #{requestId}
+    </delete>
+
+    <delete id="deleteBroadcastSerialRequestByRequestIds" parameterType="String">
+        delete from broadcast_serial_request where request_id in
+        <foreach item="requestId" collection="array" open="(" separator="," close=")">
+            #{requestId}
+        </foreach>
+    </delete>
+    <select id="checkExist" parameterType="BroadcastSerialRequest" resultMap="BroadcastSerialRequestResult">
+        SELECT null serial_id,request_id, null room_id from broadcast_serial_request
+        <where>
+            <if test="roomId != null">and room_id = #{roomId}</if>
+            <if test="userId != null">and user_id = #{userId}</if>
+            <if test="debutLogId != null">and debut_log_id = #{debutLogId}</if>
+        </where>
+        UNION
+        SELECT serial_id,null request_id,room_id from broadcast_serial
+        <where>
+            <if test="userId != null">and user_id = #{userId}</if>
+        </where>
+    </select>
+
+    <select id="findByRoomId" resultMap="BroadcastSerialRequestResult">
+        SELECT bsr.*,sui.avatar,sui.nick_name user_name from broadcast_serial_request  bsr
+        LEFT JOIN sys_user_information sui on sui.id=bsr.user_id
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0 and room_id=#{roomId} and debut_log_id =#{debutLogId}
+
+    </select>
+</mapper>

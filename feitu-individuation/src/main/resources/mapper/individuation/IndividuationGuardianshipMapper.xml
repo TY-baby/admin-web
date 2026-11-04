@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.individuation.mapper.IndividuationGuardianshipMapper">
+    
+    <resultMap type="IndividuationGuardianship" id="IndividuationGuardianshipResult">
+        <result property="guardianshipId"    column="guardianship_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="password"    column="password"    />
+        <result property="loginTime"    column="login_time"    />
+        <result property="guardianshipStatus"    column="guardianship_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectIndividuationGuardianshipVo">
+        select guardianship_id, user_id, password, login_time,  guardianship_status, create_time, update_time from individuation_guardianship
+    </sql>
+
+    <select id="selectIndividuationGuardianshipList" parameterType="IndividuationGuardianship" resultMap="IndividuationGuardianshipResult">
+        select ig.*,sui.nick_name,sui.sex,sui.avatar from individuation_guardianship ig
+        left join sys_user_information sui on ig.user_id=sui.id
+        <where>
+            <if test="params !=null and params != ''">
+                <if test="params.beginLoginTime != null and params.beginLoginTime != '' and params.endLoginTime != null and params.endLoginTime != ''">
+                    and ig.login_time between #{params.beginLoginTime} and #{params.endLoginTime}
+                </if>
+            </if>
+            <if test="guardianshipStatus != null  and guardianshipStatus != ''">and ig.guardianship_status = #{guardianshipStatus}</if>
+        </where>
+    </select>
+    
+    <select id="selectIndividuationGuardianshipByGuardianshipId" parameterType="Long" resultMap="IndividuationGuardianshipResult">
+        <include refid="selectIndividuationGuardianshipVo"/>
+        where guardianship_id = #{guardianshipId}
+    </select>
+        
+    <insert id="insertIndividuationGuardianship" parameterType="IndividuationGuardianship">
+        insert into individuation_guardianship
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="guardianshipId != null">guardianship_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="password != null">password,</if>
+            <if test="loginTime != null">login_time,</if>
+            <if test="guardianshipStatus != null">guardianship_status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="guardianshipId != null">#{guardianshipId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="password != null">#{password},</if>
+            <if test="loginTime != null">#{loginTime},</if>
+            <if test="guardianshipStatus != null">#{guardianshipStatus},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateIndividuationGuardianship" parameterType="IndividuationGuardianship">
+        update individuation_guardianship
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="loginTime != null">login_time = #{loginTime},</if>
+            <if test="guardianshipStatus != null">guardianship_status = #{guardianshipStatus},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where guardianship_id = #{guardianshipId}
+    </update>
+
+    <delete id="deleteIndividuationGuardianshipByGuardianshipId" parameterType="Long">
+        delete from individuation_guardianship where guardianship_id = #{guardianshipId}
+    </delete>
+
+    <delete id="deleteIndividuationGuardianshipByGuardianshipIds" parameterType="String">
+        delete from individuation_guardianship where guardianship_id in 
+        <foreach item="guardianshipId" collection="array" open="(" separator="," close=")">
+            #{guardianshipId}
+        </foreach>
+    </delete>
+    <update id="close" >
+        update individuation_guardianship SET  update_time = NOW(),`guardianship_status`=0 where user_id=#{userId}
+    </update>
+    <update id="again" parameterType="IndividuationGuardianship">
+        update individuation_guardianship SET  update_time = NOW(),login_time = NOW(),`guardianship_status`=0 where user_id=#{userId} and password=#{password}
+    </update>
+    <update id="saveStatus">
+        update individuation_guardianship SET  update_time = NOW(),`guardianship_status`=#{guardianshipStatus} where guardianship_id=#{guardianshipId}
+    </update>
+    <select id="getStatus" resultType="String">
+        SELECT `guardianship_status` FROM individuation_guardianship WHERE user_id=#{userId}
+    </select>
+</mapper>

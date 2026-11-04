@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyUserCoinMapper">
+    
+    <resultMap type="MoneyUserCoin" id="MoneyUserCoinResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="starCoin"    column="star_coin"    />
+        <result property="starCoinTotal"    column="star_coin_total"    />
+        <result property="starCoinConsumeTotal"    column="star_coin_consume_total"    />
+        <result property="status"    column="status"    />
+    </resultMap>
+
+    <sql id="selectMoneyUserCoinVo">
+        select id, user_id, star_coin, star_coin_total, star_coin_consume_total, status from money_user_coin
+    </sql>
+
+    <select id="selectMoneyUserCoinList" parameterType="MoneyUserCoin" resultMap="MoneyUserCoinResult">
+        <include refid="selectMoneyUserCoinVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="starCoin != null "> and star_coin = #{starCoin}</if>
+            <if test="starCoinTotal != null "> and star_coin_total = #{starCoinTotal}</if>
+            <if test="starCoinConsumeTotal != null "> and star_coin_consume_total = #{starCoinConsumeTotal}</if>
+        </where>
+    </select>
+    
+    <select id="selectMoneyUserCoinById" parameterType="Long" resultMap="MoneyUserCoinResult">
+        <include refid="selectMoneyUserCoinVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyUserCoin" parameterType="MoneyUserCoin" useGeneratedKeys="true" keyProperty="id">
+        insert into money_user_coin
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="starCoin != null">star_coin,</if>
+            <if test="starCoinTotal != null">star_coin_total,</if>
+            <if test="starCoinConsumeTotal != null">star_coin_consume_total,</if>
+            <if test="status != null">status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="starCoin != null">#{starCoin},</if>
+            <if test="starCoinTotal != null">#{starCoinTotal},</if>
+            <if test="starCoinConsumeTotal != null">#{starCoinConsumeTotal},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyUserCoin" parameterType="MoneyUserCoin">
+        update money_user_coin
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="starCoin != null">star_coin = #{starCoin},</if>
+            <if test="starCoinTotal != null">star_coin_total = #{starCoinTotal},</if>
+            <if test="starCoinConsumeTotal != null">star_coin_consume_total = #{starCoinConsumeTotal},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyUserCoinById" parameterType="Long">
+        delete from money_user_coin where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyUserCoinByIds" parameterType="String">
+        delete from money_user_coin where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

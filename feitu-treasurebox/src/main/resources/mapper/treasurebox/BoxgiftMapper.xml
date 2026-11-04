@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.BoxgiftMapper">
+    <resultMap type="Boxgift" id="BoxgiftResult">
+        <result property="id" column="id"/>
+        <result property="boxId" column="box_id"/>
+        <result property="giftName" column="gift_name"/>
+        <result property="giftPic" column="gift_pic"/>
+        <result property="giftPicture" column="gift_picture"/>
+        <result property="giftPrice" column="gift_price"/>
+        <result property="probability" column="probability"/>
+        <result property="addTime" column="add_time"/>
+        <result property="proportion" column="proportion"/>
+    </resultMap>
+
+    <sql id="selectBoxgiftVo">
+        select id, gift_name, gift_pic,gift_picture, gift_price, probability, add_time, proportion
+        from feitu_boxgift
+    </sql>
+
+    <!--查询宝箱礼物列表-->
+    <select id="selectBoxgiftList" parameterType="Boxgift" resultMap="BoxfigtMap">
+        SELECT b.*,t.id tId,t.treasurebox_level tl FROM feitu_boxgift b LEFT JOIN feitu_treasurebox t on b.box_id = t.id
+        <!--        <include refid="selectBoxgiftVo"/>-->
+        <!--        <where>  -->
+        <!--            <if test="boxId != null "> and box_id = #{boxId}</if>-->
+        <!--            <if test="giftName != null  and giftName != ''"> and gift_name like concat('%', #{giftName}, '%')</if>-->
+        <!--            <if test="giftPic != null  and giftPic != ''"> and gift_pic = #{giftPic}</if>-->
+        <!--            <if test="giftPrice != null "> and gift_price = #{giftPrice}</if>-->
+        <!--            <if test="probability != null "> and probability = #{probability}</if>-->
+        <!--            <if test="addTime != null "> and add_time = #{addTime}</if>-->
+        <!--            <if test="proportion != null "> and proportion = #{proportion}</if>-->
+        <!--        </where>-->
+    </select>
+
+    <!--查询宝箱礼物-->
+    <select id="selectBoxgiftById" parameterType="Long" resultMap="BoxgiftResult">
+        <include refid="selectBoxgiftVo"/>
+        where id = #{id}
+    </select>
+
+    <!--根据宝箱id查询宝箱中的礼物-->
+    <select id="selectGiftsByBox" resultType="Boxgift">
+        <include refid="selectBoxgiftVo"/>
+        where box_id = #{boxId}
+    </select>
+
+    <!--根据礼物中的宝箱id查询宝箱-->
+    <select id="selectTreasureboxById" resultType="com.feitu.treasurebox.domain.Boxgift">
+        <include refid="selectBoxgiftVo"/>
+        where box_id = #{boxId}
+    </select>
+
+    <!--新增宝箱礼物-->
+    <insert id="insertBoxgift" parameterType="Boxgift" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_boxgift
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="giftName != null">gift_name,</if>
+            <if test="giftPic != null">gift_pic,</if>
+            <if test="giftPicture != null">gift_picture,</if>
+            <if test="giftPrice != null">gift_price,</if>
+            <if test="probability != null">probability,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="proportion != null">proportion,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="giftName != null">#{giftName},</if>
+            <if test="giftPic != null">#{giftPic},</if>
+            <if test="giftPicture != null">#{giftPicture},</if>
+            <if test="giftPrice != null">#{giftPrice},</if>
+            <if test="probability != null">#{probability},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="proportion != null">#{proportion},</if>
+        </trim>
+    </insert>
+
+    <!--新增宝箱礼物-->
+    <insert id="insertByMiddle">
+        INSERT INTO treasurebox_gift (treasurebox_id, gift_id, probability, proportion)
+        VALUES (#{treasureboxId}, #{giftId}, #{probability}, #{proportion})
+    </insert>
+
+    <!--修改宝箱礼物-->
+    <update id="updateBoxgift" parameterType="TreasureboxGiftdto">
+        <!--        update feitu_boxgift-->
+        <!--        <trim prefix="SET" suffixOverrides=",">-->
+        <!--            <if test="giftName != null">gift_name = #{giftName},</if>-->
+        <!--            <if test="giftPic != null">gift_pic = #{giftPic},</if>-->
+        <!--            <if test="giftPrice != null">gift_price = #{giftPrice},</if>-->
+        <!--            <if test="probability != null">probability = #{probability},</if>-->
+        <!--            <if test="addTime != null">add_time = #{addTime},</if>-->
+        <!--            <if test="proportion != null">proportion = #{proportion},</if>-->
+        <!--        </trim>-->
+        <!--        where id = #{id}-->
+        update treasurebox_gift
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="treasureboxId != null">treasurebox_id = #{treasureboxId},</if>
+            <if test="giftId != null">gift_id = #{giftId},</if>
+            <if test="probability != null">probability = #{probability},</if>
+            <if test="proportion != null">proportion = #{proportion},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--删除宝箱礼物-->
+    <delete id="deleteBoxgiftById" parameterType="Long">
+        delete
+        from feitu_boxgift
+        where id = #{id}
+    </delete>
+
+    <!--批量删除宝箱礼物-->
+    <delete id="deleteBoxgiftByIds" parameterType="String">
+        delete from feitu_boxgift where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--删除宝箱礼物-->
+    <delete id="eleteByMiddle">
+        delete from treasurebox_gift where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--查询宝箱礼物列表-->
+    <select id="findBymiddle" parameterType="com.feitu.treasurebox.domain.Boxgift" resultMap="middleForm">
+        SELECT ft.id                  ftId,
+               ft.treasurebox_level   fttl,
+               tg.id                  tgId,
+               tg.probability         tgy,
+               tg.proportion          tgp,
+               gg.id                  gId,
+               gg.gift_name           gname,
+               gg.gift_diamond        gdiamond,
+               gg.gift_little_picture gpicture,
+               gg.add_time            gtime
+        FROM feitu_treasurebox ft
+                 JOIN treasurebox_gift tg ON ft.id = tg.treasurebox_id
+                 JOIN gift_gift gg ON tg.gift_id = gg.id
+        <where>
+            <if test="giftName != null">
+                and gg.gift_name = #{giftName}
+            </if>
+            <if test="giftPrice != null">
+                and gg.gift_diamond = #{giftPrice}
+            </if>
+        </where>
+    </select>
+
+    <!--查询礼物-->
+    <select id="selectByMiddle" resultType="com.feitu.treasurebox.domain.Boxgift" resultMap="middleMap">
+        SELECT ft.id                  ftId,
+               ft.treasurebox_level   fttl,
+               tg.id                  tgId,
+               tg.probability         tgy,
+               tg.proportion          tgp,
+               gg.id                  gId,
+               gg.gift_name           gname,
+               gg.gift_diamond        gdiamond,
+               gg.gift_little_picture gpicture,
+               gg.gift_picture        gggp,
+               gg.add_time            gtime,
+               gg.gift_level giftLevel
+        FROM feitu_treasurebox ft
+                 JOIN treasurebox_gift tg ON ft.id = tg.treasurebox_id
+                 JOIN gift_gift gg ON tg.gift_id = gg.id
+        WHERE ft.id = #{id}
+    </select>
+
+    <!--根据宝箱id和礼物id查询宝箱礼物-->
+    <select id="selectByGiftId" parameterType="TreasureboxGiftdto" resultMap="middleForm">
+        SELECT ft.id                  ftId,
+               ft.treasurebox_level   fttl,
+               tg.id                  tgId,
+               tg.treasurebox_id      tgtId,
+               tg.gift_id             tggId,
+               tg.probability         tgy,
+               tg.proportion          tgp,
+               gg.id                  gId,
+               gg.gift_name           gname,
+               gg.gift_diamond        gdiamond,
+               gg.gift_little_picture gpicture,
+               gg.add_time            gtime
+        FROM feitu_treasurebox ft
+                 JOIN treasurebox_gift tg ON ft.id = tg.treasurebox_id
+                 JOIN gift_gift gg ON tg.gift_id = gg.id
+        WHERE tg.id = #{id}
+    </select>
+
+    <!--获取当前宝箱中的所有礼物-->
+    <select id="getBoxgiftDatil" resultMap="boxMap">
+        SELECT gg.id                  gId,
+               gg.gift_name           gname,
+               gg.gift_little_picture ggp,
+               gg.gift_diamond        ggd,
+               tg.probability         tgp,
+               tg.proportion          tgpp,
+               gg.add_time            gga
+        FROM feitu_treasurebox ft
+                 JOIN treasurebox_gift tg ON ft.id = tg.treasurebox_id
+                 JOIN gift_gift gg ON tg.gift_id = gg.id
+        WHERE ft.id = #{id}
+    </select>
+
+    <!--获取礼物详情（宝箱列表中）-->
+    <select id="getGiftDatils" resultMap="boxMap">
+        SELECT gg.id                  gId,
+               gg.gift_name           gname,
+               gg.gift_little_picture ggp,
+               gg.gift_diamond        ggd,
+               tg.probability         tgp,
+               tg.proportion          tgpp,
+               gg.add_time            gga,
+               ft.treasurebox_level   fttl,
+               ft.id                  ftId
+        FROM feitu_treasurebox ft
+                 JOIN treasurebox_gift tg ON ft.id = tg.treasurebox_id
+                 JOIN gift_gift gg ON tg.gift_id = gg.id
+        WHERE gg.id = #{id}
+            LIMIT 1
+    </select>
+
+    <!--查询宝箱等级和id-->
+    <select id="getgiftListByMiddle" resultType="treasurebox">
+        SELECT treasurebox_level,
+               id
+        FROM feitu_treasurebox ft
+    </select>
+
+    <!--从礼物表中查询宝箱礼物-->
+    <select id="getGiftsList" resultType="com.feitu.gift.domain.GiftGift">
+        SELECT id, gift_name
+        FROM gift_gift
+        WHERE gift_kind_id = 98
+    </select>
+
+    <!--自定义映射-->
+    <!--暂无用-->
+    <resultMap id="listeForm" type="TreasureboxGiftdto">
+        <id column="tgId" property="id"></id>
+        <association property="treasurebox" javaType="treasurebox">
+            <id column="ftId" property="id"></id>
+            <result column="fttl" property="treasureboxLevel"></result>
+        </association>
+    </resultMap>
+
+    <!--获取当前宝箱中的所有礼物、获取礼物详情（宝箱列表中）-->
+    <resultMap id="boxMap" type="TreasureboxGiftdto">
+        <id column="id" property="id"></id>
+        <result column="gId" property="giftId"></result>
+        <result column="gname" property="giftName"></result>
+        <result column="tgp" property="probability"></result>
+        <result column="tgpp" property="proportion"></result>
+        <result column="ggd" property="giftDiamond"></result>
+        <association property="giftGift" javaType="giftGift">
+            <id column="gId" property="id"></id>
+            <result column="gname" property="giftName"></result>
+            <result column="ggp" property="giftLittlePicture"></result>
+            <result column="ggd" property="giftDiamond"></result>
+            <result column="gga" property="addTime"></result>
+        </association>
+        <association property="treasurebox" javaType="treasurebox">
+            <id column="ftid" property="id"></id>
+            <result column="fttl" property="treasureboxLevel"></result>
+        </association>
+    </resultMap>
+
+    <!--暂无用-->
+    <resultMap id="tempMap" type="TreasureboxGiftdto">
+        <id column="id" property="id"></id>
+        <result column="gId" property="giftId"></result>
+        <result column="ftt" property="treasureboxId"></result>
+        <result column="tgpy" property="probability"></result>
+        <result column="tgp" property="proportion"></result>
+        <result column="tgboxId" property="treasureboxId"></result>
+        <result column="gname" property="giftName"></result>
+        <association property="treasurebox" javaType="treasurebox">
+            <result column="boxId" property="id"></result>
+            <result column="fttl" property="treasureboxLevel"></result>
+        </association>
+        <association property="giftGift" javaType="giftGift">
+            <id column="gId" property="id"></id>
+            <result column="gname" property="giftName"></result>
+        </association>
+    </resultMap>
+
+    <!--查询宝箱礼物列表-->
+    <resultMap id="BoxfigtMap" type="boxgift">
+        <id column="id" property="id"></id>
+        <result column="box_id" property="boxId"></result>
+        <result column="gift_name" property="giftName"></result>
+        <result column="gift_pic" property="giftPic"></result>
+        <result column="gift_picture" property="giftPicture"></result>
+        <result column="gift_price" property="giftPrice"></result>
+        <result column="probability" property="probability"></result>
+        <result column="add_time" property="addTime"></result>
+        <result column="proportion" property="proportion"></result>
+        <association property="treasurebox" javaType="treasurebox">
+            <id column="tId" property="id"></id>
+            <result column="tl" property="treasureboxLevel"></result>
+        </association>
+    </resultMap>
+
+    <!--根据宝箱id和礼物id查询宝箱礼物、查询宝箱礼物列表-->
+    <resultMap id="middleForm" type="TreasureboxGiftdto">
+        <id column="tgId" property="id"></id>
+        <result column="tgy" property="probability"></result>
+        <result column="tgp" property="proportion"></result>
+        <result column="tggId" property="giftId"></result>
+        <result column="tgtId" property="treasureboxId"></result>
+        <association property="treasurebox" javaType="treasurebox">
+            <id column="ftId" property="id"></id>
+            <result column="fttl" property="treasureboxLevel"></result>
+        </association>
+        <association property="giftGift" javaType="giftGift">
+            <id column="gId" property="id"></id>
+            <result column="gname" property="giftName"></result>
+            <result column="gdiamond" property="giftDiamond"></result>
+            <result column="gpicture" property="giftLittlePicture"></result>
+            <result column="gtime" property="addTime"></result>
+        </association>
+    </resultMap>
+
+    <!--查询礼物-->
+    <resultMap id="middleMap" type="boxgift">
+        <id column="id" property="id"></id>
+        <result column="ftId" property="boxId"></result>
+        <result column="tgy" property="probability"></result>
+        <result column="tgp" property="proportion"></result>
+        <result column="gname" property="giftName"></result>
+        <result column="gId" property="id"></result>
+        <result column="gpicture" property="giftPic"></result>
+        <result column="gggp" property="giftPicture"></result>
+        <result column="gdiamond" property="giftPrice"></result>
+        <result column="gtime" property="addTime"></result>
+        <result column="giftLevel" property="giftLevel"></result>
+        <association property="treasurebox" javaType="treasurebox">
+            <id column="fid" property="id"></id>
+            <result column="fttl" property="treasureboxLevel"></result>
+        </association>
+    </resultMap>
+</mapper>

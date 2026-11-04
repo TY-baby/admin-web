@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.SysUserInformationLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.feitu.app.domain.SysUserInformationLog">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="userId" column="user_id" jdbcType="BIGINT"/>
+        <result property="password" column="password" jdbcType="BIGINT"/>
+        <result property="nickName" column="nick_name" jdbcType="VARCHAR"/>
+        <result property="phoneNumber" column="phone_number" jdbcType="VARCHAR"/>
+        <result property="avatar" column="avatar" jdbcType="VARCHAR"/>
+        <result property="sex" column="sex" jdbcType="CHAR"/>
+        <result property="area" column="area" jdbcType="VARCHAR"/>
+        <result property="birthdayTime" column="birthday_time" jdbcType="DATE"/>
+        <result property="signature" column="signature" jdbcType="VARCHAR"/>
+        <result property="album" column="album" jdbcType="VARCHAR"/>
+        <result property="dressUp" column="dress_up" jdbcType="VARCHAR"/>
+        <result property="hopeTags" column="hope_tags" jdbcType="VARCHAR"/>
+        <result property="personalTags" column="personal_tags" jdbcType="VARCHAR"/>
+        <result property="nobleId" column="noble_id" jdbcType="VARCHAR"/>
+        <result property="realAuthenticationId" column="real_authentication_id" jdbcType="BIGINT"/>
+        <result property="updateIp" column="update_ip" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="reason" column="reason" jdbcType="VARCHAR"/>
+        <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,password,nick_name,
+        phone_number,avatar,sex,
+        area,birthday_time,signature,
+        album,dress_up,hope_tags,
+        personal_tags,noble_id,real_authentication_id,
+        update_ip,create_time,reason,
+        del_flag
+    </sql>
+
+    <insert id="saveLog">
+        replace into sys_user_information_log (user_id,password, nick_name,
+                                               phone_number, avatar, sex,
+                                               area, birthday_time, signature,
+                                               album, dress_up, hope_tags,
+                                               personal_tags, noble_id, real_authentication_id,
+                                               update_ip, reason,
+                                               del_flag)
+        values (#{userId},#{password}, #{nickName}, #{phoneNumber}, #{avatar}, #{sex}, #{area}, #{birthdayTime}, #{signature},
+                #{album}, #{dressUp}, #{hopeTags}, #{personalTags}, #{nobleId}, #{realAuthenticationId}, #{updateIp},
+                #{reason}, #{delFlag});
+    </insert>
+</mapper>

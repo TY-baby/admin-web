@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.gift.mapper.GiftGiftMapper">
+
+    <resultMap type="GiftGift" id="GiftGiftResult">
+        <result property="id" column="id"/>
+        <result property="giftName" column="gift_name"/>
+        <result property="giftDiamond" column="gift_diamond"/>
+        <result property="giftLevel" column="gift_level"/>
+        <result property="giftKindId" column="gift_kind_id"/>
+        <result property="giftKindName" column="kind_name"/>
+        <result property="giftGrayPicture" column="gift_gray_picture"/>
+        <result property="giftLittlePicture" column="gift_little_picture"/>
+        <result property="giftPicture" column="gift_picture"/>
+        <result property="charmValue" column="charm_value"/>
+        <result property="experienceValue" column="experience_value"/>
+        <result property="wealthValue" column="wealth_value"/>
+        <result property="sort" column="sort"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="addTime" column="add_time"/>
+        <result property="deleteTime" column="delete_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="operId" column="oper_id"/>
+        <result property="operPerson" column="oper_person"/>
+        <result property="giftParentId" column="gift_parent_id"/>
+    </resultMap>
+
+    <sql id="selectGiftGiftVo">
+        select id,
+               gift_name,
+               gift_diamond,
+               gift_level,
+               gift_kind_id,
+               gift_gray_picture,
+               gift_little_picture,
+               gift_picture,
+               gift_audio,
+               charm_value,
+               experience_value,
+               wealth_value,
+               sort,
+               del_flag,
+               add_time,
+               delete_time,
+               update_time,
+               oper_id,
+               oper_person,
+               gift_parent_id
+        from gift_gift
+    </sql>
+
+    <sql id="selectGiftList">
+        select g.id,
+               g.gift_name,
+               g.gift_diamond,
+               g.gift_level,
+               g.gift_kind_id,
+               k.kind_name,
+               g.gift_gray_picture,
+               g.gift_little_picture,
+               g.gift_picture,
+               g.gift_audio,
+               g.sort,
+               g.del_flag,
+               g.add_time,
+               g.delete_time,
+               g.update_time,
+               g.oper_id,
+               g.oper_person,
+               g.gift_parent_id
+        from gift_gift g
+                 left join gift_gift_kind k on g.gift_kind_id = k.id
+    </sql>
+
+    <select id="selectGiftGiftList" parameterType="GiftGift" resultMap="GiftGiftResult">
+        <include refid="selectGiftList"/>
+        <where>
+            <if test="giftName != null  and giftName != ''">and g.gift_name like concat('%', #{giftName}, '%')</if>
+            <if test="giftDiamond != null ">and g.gift_diamond = #{giftDiamond}</if>
+            <if test="giftLevel != null ">and g.gift_level = #{giftLevel}</if>
+            <if test="giftKindId != null ">and g.gift_kind_id = #{giftKindId}</if>
+            <if test="giftGrayPicture != null  and giftGrayPicture != ''">and g.gift_gray_picture = #{giftGrayPicture}
+            </if>
+            <if test="giftLittlePicture != null  and giftLittlePicture != ''">and g.gift_little_picture =
+                #{giftLittlePicture}
+            </if>
+            <if test="giftPicture != null  and giftPicture != ''">and g.gift_picture = #{giftPicture}</if>
+            <if test="giftAudio !=null and giftAudio !=''">and g.gift_audio = #{giftAudio}</if>
+            <if test="sort != null ">and g.sort = #{sort}</if>
+            <if test="addTime != null ">and g.add_time = #{addTime}</if>
+            <if test="deleteTime != null ">and delete_time = #{deleteTime}</if>
+            <if test="operId != null ">and g.oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''">and g.oper_person = #{operPerson}</if>
+            <if test="giftParentId !=null">and g.gift_parent_id = #{giftParentId}</if>
+            <if test="delFlag !=null">and g.del_flag = #{delFlag}</if>
+        </where>
+    </select>
+
+    <select id="selectGiftGiftById" parameterType="Long" resultMap="GiftGiftResult">
+        <include refid="selectGiftGiftVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectChram" resultMap="baseMap">
+        select id, debut_log_id, anchor_id, charm_sum
+        from gift_room_charm
+        where debut_log_id = #{debutLogId}
+          and anchor_id = #{anchorId}
+    </select>
+    <select id="selectContribute" resultMap="baseMap">
+        select id, debut_log_id, user_id, contribute_sum
+        from gift_room_contribute
+        where debut_log_id = #{debutLogId}
+          and user_id = #{userId}
+    </select>
+    <select id="selectUserMoney" resultType="java.math.BigDecimal">
+        select diamond_num
+        from money_user_diamond
+        where user_id = #{userId}
+    </select>
+    <select id="selectAnchorMoney" resultType="java.math.BigDecimal">
+        select anchor_bean
+        from money_anchor_bean
+        where anchor_id = #{anchorId}
+    </select>
+
+    <select id="selectIcome" resultMap="giveMap">
+        select ugl.id,
+               ugl.user_id,
+               ugl.gift_id,
+               ugl.anchor_id,
+               ugl.room_id,
+               ugl.family_id,
+               ugl.accept_time give_time,
+               ugl.gift_num,
+               ugl.gift_price,
+               gg.gift_name
+        from gift_anchor_accept_log ugl
+                 left join gift_gift gg on ugl.gift_id = gg.id
+        where ugl.anchor_id = #{userId}
+        order by ugl.accept_time desc
+    </select>
+    <select id="findAnchorName" resultType="java.lang.String">
+        select nick_name
+        from sys_user_information
+        where id = #{anchorId}
+    </select>
+    <select id="selectExpenditure" resultMap="giveMap">
+        select ugl.id,
+               ugl.user_id,
+               ugl.gift_id,
+               ugl.anchor_id,
+               ugl.room_id,
+               ugl.family_id,
+               ugl.give_time,
+               ugl.gift_num,
+               ugl.gift_price,
+               gg.gift_name,
+               ugl.gift_kind_id
+        from gift_user_give_log ugl
+                 left join gift_gift gg on ugl.gift_id = gg.id
+        where ugl.user_id = #{userId}
+        order by ugl.give_time desc
+    </select>
+    <select id="getContributionList" resultMap="contributMap">
+        select c.id, c.user_id, i.nick_name user_nick_name, i.avatar user_avatar, c.contribute_sum
+        from gift_room_contribute c
+                 left join sys_user_information i on c.user_id = i.id
+        where c.debut_log_id = #{deButLogId}
+        order by c.contribute_sum desc
+    </select>
+
+    <resultMap id="contributMap" type="ContributeForm">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userNickName" column="user_nick_name"/>
+        <result property="userAvatar" column="user_avatar"/>
+        <result property="contributeSum" column="contribute_sum"/>
+    </resultMap>
+
+    <resultMap id="giveMap" type="GiftForm">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="giftId" column="gift_id"/>
+        <result property="giftName" column="gift_name"/>
+        <result property="anchorId" column="anchor_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="familyId" column="family_id"/>
+        <result property="giveTime" column="give_time"/>
+        <result property="giftNum" column="gift_num"/>
+        <result property="giftPrice" column="gift_price"/>
+        <result property="giftKindId" column="gift_kind_id"/>
+    </resultMap>
+
+
+    <select id="selectStatistics" resultMap="baseOverLive">
+        select user_id, contribute_sum
+        from gift_room_contribute
+        where debut_log_id = #{deButLogId}
+    </select>
+    <select id="selectUserName" resultMap="baseOverLive">
+        select nick_name, avatar
+        from sys_user_information
+        where id = #{userId}
+    </select>
+    <select id="selectAcceptAll" resultMap="baseGiftWall">
+        select gift_id id, gift_num, gift_kind_id
+        from gift_anchor_accept_log
+        where anchor_id = #{userId}
+    </select>
+    <select id="selectAnchor" resultType="java.lang.Integer">
+        select count(id)
+        from broadcast_member
+        where user_id = #{userId}
+    </select>
+    <select id="selectRoom" resultType="java.lang.Long">
+        select
+        <if test="type ==1">user_id</if>
+        <if test="type ==0">create_by</if>
+        from
+        <if test="type == 1">broadcast_serial where room_id = #{roomId}</if>
+        <if test="type ==0">broadcast_room where room_id = #{roomId}</if>
+    </select>
+    <select id="selectHallGuild" resultMap="hallGuild">
+        select r.occupant_id hall_id, r.guild_id hall_guild, a.user_app_id guild_head_id, g.guild_id guild_head_guild_id
+        from broadcast_room r
+                 left join broadcast_guild g on r.guild_id = g.guild_id
+                 left join sys_back_connect_app a on g.user_id = a.user_id
+        where r.room_id = #{value}
+          and r.del_flag = 0
+    </select>
+    <select id="getBroadcastMember" resultType="java.lang.Long">
+        select guild_id from broadcast_member where
+        <if test="list !=null and list.size() >0">user_id in(
+            <foreach collection="list" item="item" separator=",">
+                #{item}
+            </foreach>
+            )
+        </if>
+        <if test="list !=null and list.size ==0">user_id = -1</if>
+
+    </select>
+    <select id="getBroadcastMemberGuild" resultType="java.lang.Long">
+        select guild_id
+        from broadcast_member
+        where user_id = #{id}
+          and del_flag = 0
+    </select>
+
+    <select id="getCharmList" resultMap="contributMap">
+        select c.id, c.anchor_id user_id, i.nick_name user_nick_name, i.avatar user_avatar, c.charm_sum contribute_sum
+        from gift_room_charm c
+                 left join sys_user_information i on c.anchor_id = i.id
+        where c.debut_log_id = #{deButLogId}
+        order by c.charm_sum desc
+    </select>
+    <select id="selectRoomInfo" resultType="java.lang.String">
+        select room_title
+        from broadcast_room
+        where room_id = #{value}
+    </select>
+    <select id="selectGiftList" resultType="com.feitu.gift.domain.GiftGift">
+        select g.id,
+               g.gift_name,
+               g.gift_diamond,
+               g.gift_level,
+               g.gift_kind_id,
+               k.kind_name,
+               g.gift_gray_picture,
+               g.gift_little_picture,
+               g.gift_picture,
+               g.gift_audio,
+               g.sort,
+               g.del_flag,
+               g.add_time,
+               g.delete_time,
+               g.update_time,
+               g.oper_id,
+               g.oper_person,
+               g.gift_parent_id
+        from gift_gift g
+                 left join gift_gift_kind k on g.gift_kind_id = k.id
+        where g.gift_parent_id = 0
+          and g.del_flag = 0
+    </select>
+    <select id="selectAcceptThree" resultMap="baseGiftWall">
+        select id, gift_name, gift_gray_picture, gift_little_picture, gift_diamond
+        from gift_gift
+        order by gift_diamond desc limit 3
+    </select>
+    <select id="selectUserGift" resultMap="baseGiftWall">
+        select DISTINCT gal.gift_id, gift.gift_picture, gift.gift_name
+        from gift_anchor_accept_log gal
+                 right join (select id, gift_name, gift_picture, gift_diamond
+                             from gift_gift
+                             order by gift_diamond desc limit 3) as gift on gal.gift_id = gift.id
+        where anchor_id = #{userId};
+    </select>
+    <select id="getGiftGiftNumber" resultType="java.lang.Integer">
+        select count(0)
+        from (select DISTINCT gift_name from gift_gift) as gift
+    </select>
+    <select id="getAnchorGift" resultType="java.lang.Integer">
+        select count(DISTINCT gift_id)
+        from gift_anchor_accept_log
+        where anchor_id = #{anchorId}
+    </select>
+    <select id="selectWhite" resultType="java.lang.Long">
+        select white_id
+        from a_white
+    </select>
+
+
+    <resultMap id="hallGuild" type="HallGuildForm">
+        <result property="hallId" column="hall_id"/>
+        <result property="hallGuildId" column="hall_guild"/>
+        <result property="guildHeadId" column="guild_head_id"/>
+        <result property="guildHeadGuildId" column="guild_head_guild_id"/>
+    </resultMap>
+    <resultMap id="baseGiftWall" type="GiftGiftForm">
+        <id property="id" column="id"/>
+        <result property="giftName" column="gift_name"/>
+        <result property="giftNumber" column="gift_num"/>
+        <result property="giftKindId" column="gift_kind_id"/>
+        <result property="giftGrayPicture" column="gift_gray_picture"/>
+        <result property="giftPicture" column="gift_little_picture"/>
+    </resultMap>
+    <resultMap id="baseOverLive" type="OverLiveDTO">
+        <id property="userId" column="user_id"/>
+        <result property="userName" column="nick_name"/>
+        <result property="userAvatar" column="avatar"/>
+        <result property="tuCoin" column="contribute_sum"/>
+    </resultMap>
+    <resultMap id="baseMap" type="TemporaryList">
+        <id property="id" column="id"/>
+        <result property="debutLogId" column="debut_log_id"/>
+        <result property="anchorId" column="anchor_id"/>
+        <result property="charmSum" column="charm_sum"/>
+        <result property="userId" column="user_id"/>
+        <result property="contributeSum" column="contribute_sum"/>
+    </resultMap>
+
+    <insert id="insertGiftGift" parameterType="GiftGift" useGeneratedKeys="true" keyProperty="id">
+        insert into gift_gift
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="giftName != null and giftName != ''">gift_name,</if>
+            <if test="giftDiamond != null">gift_diamond,</if>
+            <if test="giftLevel != null">gift_level,</if>
+            <if test="giftKindId != null">gift_kind_id,</if>
+            <if test="giftGrayPicture != null">gift_gray_picture,</if>
+            <if test="giftLittlePicture != null">gift_little_picture,</if>
+            <if test="giftPicture != null and giftPicture != ''">gift_picture,</if>
+            <if test="charmValue != null">charm_value,</if>
+            <if test="experienceValue != null">experience_value,</if>
+            <if test="wealthValue != null">wealth_value,</if>
+            <if test="sort != null">sort,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+            <if test="giftParentId != null">gift_parent_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="giftName != null and giftName != ''">#{giftName},</if>
+            <if test="giftDiamond != null">#{giftDiamond},</if>
+            <if test="giftLevel != null">#{giftLevel},</if>
+            <if test="giftKindId != null">#{giftKindId},</if>
+            <if test="giftGrayPicture != null">#{giftGrayPicture},</if>
+            <if test="giftLittlePicture != null">#{giftLittlePicture},</if>
+            <if test="giftPicture != null and giftPicture != ''">#{giftPicture},</if>
+            <if test="charmValue != null">#{charmValue},</if>
+            <if test="experienceValue != null">#{experienceValue},</if>
+            <if test="wealthValue != null">#{wealthValue},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+            <if test="giftParentId != null">#{giftParentId},</if>
+        </trim>
+    </insert>
+    <insert id="insertChram" parameterType="TemporaryList">
+        insert into gift_room_charm(debut_log_id, anchor_id, charm_sum)
+        VALUES (#{debutLogId}, #{id}, #{giftDiamond})
+    </insert>
+    <insert id="insertContribute" parameterType="ContributeForm" useGeneratedKeys="true" keyProperty="id">
+        insert into gift_room_contribute(debut_log_id, user_id, contribute_sum)
+        values (#{debutLogId}, #{userId}, #{contributeSum})
+    </insert>
+
+    <update id="updateGiftGift" parameterType="GiftGift">
+        update gift_gift
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="giftName != null and giftName != ''">gift_name = #{giftName},</if>
+            <if test="giftDiamond != null">gift_diamond = #{giftDiamond},</if>
+            <if test="giftLevel != null">gift_level = #{giftLevel},</if>
+            <if test="giftKindId != null">gift_kind_id = #{giftKindId},</if>
+            <if test="giftGrayPicture != null">gift_gray_picture = #{giftGrayPicture},</if>
+            <if test="giftLittlePicture != null">gift_little_picture = #{giftLittlePicture},</if>
+            <if test="giftPicture != null and giftPicture != ''">gift_picture = #{giftPicture},</if>
+            <if test="charmValue != null">charm_value = #{charmValue},</if>
+            <if test="experienceValue != null">experience_value = #{experienceValue},</if>
+            <if test="wealthValue != null">wealth_value = #{wealthValue},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="updateChram">
+        update gift_room_charm
+        set charm_sum = charm_sum + #{messageDTO.giftMultiply}
+        where id = #{temporaryList.id}
+    </update>
+    <update id="updateContribute">
+        update gift_room_contribute
+        set contribute_sum = contribute_sum + #{messageDTO.giftMultiply}
+        where id = #{temporaryList.id}
+    </update>
+
+    <update id="deleteGiftGiftById" parameterType="Long">
+        update gift_gift
+        set del_flag = #{delFlag}
+        where id = #{id}
+    </update>
+
+    <update id="deleteGiftGiftByIds" parameterType="String">
+        update gift_gift set del_flag = #{delFlag} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

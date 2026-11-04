@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.individuation.mapper.IndividuationVipMapper">
+    
+    <resultMap type="IndividuationVip" id="IndividuationVipResult">
+        <result property="vipId"    column="vip_id"    />
+        <result property="vipSustain"    column="vip_sustain"    />
+        <result property="vipType"    column="vip_type"    />
+        <result property="vipPrice"    column="vip_price"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectIndividuationVipVo">
+        select vip_id, vip_sustain, vip_type, vip_price, create_time, create_by, update_time, update_by, del_flag from individuation_vip
+    </sql>
+
+    <select id="selectIndividuationVipList" parameterType="IndividuationVip" resultMap="IndividuationVipResult">
+        <include refid="selectIndividuationVipVo"/>
+       where del_flag =0
+            <if test="vipSustain != null "> and vip_sustain = #{vipSustain}</if>
+            <if test="vipType != null  and vipType != ''"> and vip_type = #{vipType}</if>
+            <if test="vipPrice != null "> and vip_price = #{vipPrice}</if>
+
+    </select>
+    
+    <select id="selectIndividuationVipByVipId" parameterType="Long" resultMap="IndividuationVipResult">
+        <include refid="selectIndividuationVipVo"/>
+        where vip_id = #{vipId} and del_flag =0
+    </select>
+        
+    <insert id="insertIndividuationVip" parameterType="IndividuationVip">
+        insert into individuation_vip
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            vip_id,
+            <if test="vipSustain != null">vip_sustain,</if>
+            <if test="vipType != null">vip_type,</if>
+            <if test="vipPrice != null">vip_price,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+
+        SELECT (SELECT IFNULL(vip_id, NULL) FROM individuation_vip where vip_type=
+        <if test="vipType != null">#{vipType}),</if>
+        <trim suffixOverrides=",">
+            <if test="vipSustain != null">#{vipSustain},</if>
+            <if test="vipType != null">#{vipType},</if>
+            <if test="vipPrice != null">#{vipPrice},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE
+        <if test="vipSustain != null">vip_sustain=VALUES(vip_sustain),</if>
+        <if test="vipType != null">vip_type=VALUES(vip_type),</if>
+        <if test="vipPrice != null">vip_price=VALUES(vip_price),</if>
+        <if test="createTime != null">create_time=VALUES(create_time),</if>
+        <if test="createBy != null">create_by=VALUES(create_by),</if>
+        <if test="updateTime != null">update_time=VALUES(update_time),</if>
+        <if test="updateBy != null">update_by=VALUES(update_by),</if>
+        del_flag= '0'
+    </insert>
+
+    <update id="updateIndividuationVip" parameterType="IndividuationVip">
+        update individuation_vip
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="vipSustain != null">vip_sustain = #{vipSustain},</if>
+            <if test="vipType != null">vip_type = #{vipType},</if>
+            <if test="vipPrice != null">vip_price = #{vipPrice},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where vip_id = #{vipId} and del_flag =0
+    </update>
+
+    <update id="deleteIndividuationVipByVipId" parameterType="Long">
+        update  individuation_vip set del_flag = 1  where vip_id = #{vipId}
+    </update>
+
+    <update id="deleteIndividuationVipByVipIds" parameterType="String">
+        update  individuation_vip set del_flag = 1 where vip_id in
+        <foreach item="vipId" collection="array" open="(" separator="," close=")">
+            #{vipId}
+        </foreach>
+    </update>
+    <select id="findOne" resultType="IndividuationVip">
+        <include refid="selectIndividuationVipVo"></include>
+        <if test="vipId != null "> and vip_id = #{vipId}</if>
+         limit 1
+    </select>
+</mapper>

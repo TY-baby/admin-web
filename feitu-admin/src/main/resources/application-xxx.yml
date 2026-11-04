@@ -1,0 +1,5 @@
+# Spring配置
+spring:
+  # druid dev
+  profiles:
+    active: druid

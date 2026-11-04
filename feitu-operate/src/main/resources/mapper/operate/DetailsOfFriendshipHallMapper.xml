@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.operate.mapper.DetailsOfFriendshipHallMapper">
+
+    <resultMap type="DetailsOfFriendshipHall" id="DetailsOfFriendshipHallResult">
+        <result property="id" column="id"/>
+    </resultMap>
+
+    <sql id="selectDetailsOfFriendshipHallVo">
+        SELECT l.label_name      AS labelName,
+               r.room_title      AS roomTitle,
+               mabr.live_room_id AS liveRoomId,
+               m2.user_id        AS userId,
+               b.start_time      AS startTime,
+               coalesce(b.end_time,'未关播')         AS endTime,
+               mabr.anchor_id    AS anchorId,
+               m.anchor_type     AS anchorType,
+               s.nick_name       AS nickName,
+               SUM(mabr.amount)  AS total,
+               mabr.family_id    AS familyId,
+               g.guild_name      AS guildName
+        FROM money_anchor_bean_record mabr
+                 JOIN gift_anchor_accept_log gaal ON mabr.order_id = gaal.order_id
+                 JOIN broadcast_debut_log b ON mabr.live_room_id = b.room_id
+                 JOIN sys_user_information s ON mabr.anchor_id = s.id
+                 JOIN broadcast_guild g ON mabr.family_id = g.guild_id
+                 JOIN broadcast_member m ON mabr.anchor_id = m.user_id
+                 JOIN broadcast_member m2 ON mabr.live_room_id = m2.room_id
+                 JOIN broadcast_room r ON mabr.live_room_id = r.room_id
+                 JOIN broadcast_label l ON r.label_id = l.label_id
+    </sql>
+
+    <select id="selectDetailsOfFriendshipHallList" parameterType="DetailsOfFriendshipHall"
+            resultMap="DetailsOfFriendshipHallResult">
+        <include refid="selectDetailsOfFriendshipHallVo"/>
+        <where>
+            <if test="familyId != null">AND mabr.family_id = #{familyId}</if>
+            <if test="userId != null">AND m2.user_id= #{userId}</if>
+            <if test="anchorId != null">AND mabr.anchor_id= #{anchorId}</if>
+            <if test="liveRoomId != null">AND mabr.live_room_id = #{liveRoomId}</if>
+            AND mabr.time BETWEEN b.start_time AND COALESCE(b.end_time, NOW())
+            AND mabr.time  BETWEEN CONCAT(#{startTime}, ' 00:00:00') AND CONCAT(#{endTime}, ' 23:59:59')
+            AND gaal.gift_microphone_type = 1
+        </where>
+        GROUP BY
+        mabr.live_room_id, mabr.anchor_id, b.start_time, b.end_time, mabr.family_id,m.anchor_type,m2.user_id
+        ORDER BY b.start_time DESC
+    </select>
+
+    <select id="selectDetailsOfFriendshipHallById" parameterType="Long" resultMap="DetailsOfFriendshipHallResult">
+        <include refid="selectDetailsOfFriendshipHallVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDetailsOfFriendshipHall" parameterType="DetailsOfFriendshipHall">
+        insert into operate_operate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDetailsOfFriendshipHall" parameterType="DetailsOfFriendshipHall">
+        update operate_operate
+        <trim prefix="SET" suffixOverrides=",">
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDetailsOfFriendshipHallById" parameterType="Long">
+        delete
+        from operate_operate
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteDetailsOfFriendshipHallByIds" parameterType="String">
+        delete from operate_operate where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

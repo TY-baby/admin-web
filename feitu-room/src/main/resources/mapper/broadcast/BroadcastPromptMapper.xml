@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastPromptMapper">
+    
+    <resultMap type="BroadcastPrompt" id="BroadcastPromptResult">
+        <result property="promeptId"    column="promept_id"    />
+        <result property="promeptContent"    column="promept_content"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="promeptStatus"    column="promept_status"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectBroadcastPromptVo">
+        select promept_id, promept_content, create_by, create_time, update_by, update_time, del_flag from broadcast_prompt
+    </sql>
+
+    <select id="selectBroadcastPromptList" parameterType="BroadcastPrompt" resultMap="BroadcastPromptResult">
+        <include refid="selectBroadcastPromptVo"/>
+        <where>  
+            <if test="promeptContent != null  and promeptContent != ''"> and promept_content = #{promeptContent}</if>
+        </where>
+    </select>
+    
+    <select id="selectBroadcastPromptByPromeptId" parameterType="Long" resultMap="BroadcastPromptResult">
+        <include refid="selectBroadcastPromptVo"/>
+        where promept_id = #{promeptId}
+    </select>
+        
+    <insert id="insertBroadcastPrompt" parameterType="BroadcastPrompt">
+        insert into broadcast_prompt
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="promeptId != null">promept_id,</if>
+            <if test="promeptContent != null">promept_content,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="promeptStatus != null">promept_status,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="promeptId != null">#{promeptId},</if>
+            <if test="promeptContent != null">#{promeptContent},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastPrompt" parameterType="BroadcastPrompt">
+        update broadcast_prompt
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="promeptContent != null">promept_content = #{promeptContent},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="promeptStatus != null">promept_status = #{promeptStatus},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where promept_id = #{promeptId}
+    </update>
+
+    <delete id="deleteBroadcastPromptByPromeptId" parameterType="Long">
+        delete from broadcast_prompt where promept_id = #{promeptId}
+    </delete>
+
+    <delete id="deleteBroadcastPromptByPromeptIds" parameterType="String">
+        delete from broadcast_prompt where promept_id in 
+        <foreach item="promeptId" collection="array" open="(" separator="," close=")">
+            #{promeptId}
+        </foreach>
+    </delete>
+</mapper>

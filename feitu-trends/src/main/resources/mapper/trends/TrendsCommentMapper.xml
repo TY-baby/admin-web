@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.trends.mapper.TrendsCommentMapper">
+    <resultMap id="baseMap" type="TrendsComment">
+        <id property="commentId" column="comment_id"/>
+        <result property="trendsId" column="trends_id"/>
+        <result property="content" column="content"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="superId" column="super_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="count" column="replies_sum"/>
+        <result property="commentLike" column="comment_like"/>
+        <collection property="medias" ofType="TrendsMedia">
+            <id property="mediaId" column="media_id"/>
+            <result property="mediaPath" column="media_path"/>
+        </collection>
+
+    </resultMap>
+    <insert id="insertTrendsComment" parameterType="trendsComment"  useGeneratedKeys="true" keyProperty="commentId">
+            insert into trends_comment
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="commentId !=null">comment_id,</if>
+                <if test="trendsId != null">trends_id,</if>
+                <if test="userId != null">user_id,</if>
+                <if test="content != null">content,</if>
+                <if test="createdTime != null">created_time,</if>
+                <if test="updatedTime != null">updated_time,</if>
+                <if test="superId != null">super_id,</if>
+                <if test="status != null">status,</if>
+                <if test="commentLike != null">comment_like,</if>
+                <if test="count != null">replies_sum,</if>
+                <if test="isDelete != null">is_delete,</if>
+                <if test="mediaType != null">media_type,</if>
+            </trim>
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="commentId !=null">#{commentId},</if>
+                <if test="trendsId != null">#{trendsId},</if>
+                <if test="userId != null">#{userId},</if>
+                <if test="content != null">#{content},</if>
+                <if test="createdTime != null">#{createdTime},</if>
+                <if test="updatedTime != null">#{updatedTime},</if>
+                <if test="superId != null">#{superId},</if>
+                <if test="status != null">#{status},</if>
+                <if test="commentLike != null">#{commentLike},</if>
+                <if test="count != null">#{count},</if>
+                <if test="isDelete != null">#{isDelete},</if>
+                <if test="mediaType != null">#{mediaType},</if>
+            </trim>
+
+
+    </insert>
+    <update id="updateTrendsLike">
+        update trends_comment set
+        <if test="like ==1"> comment_like = comment_like+1</if>
+        <if test="like ==0"> comment_like = comment_like-1</if>
+        where comment_id = #{commentId}
+    </update>
+    <update id="updateTrendsComment">
+        update trends_comment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="trendsId != null">trends_id = #{trendsId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="mediaType != null">media_type = #{mediaType},</if>
+            <if test="commentLike != null">comment_like = #{commentLike},</if>
+            <if test="count != null">replies_sum = #{count},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+        </trim>
+        where comment_id = #{commentId}
+    </update>
+    <update id="deleteTrendsCommentId">
+        update trends_comment set is_delete = 0 where comment_id = #{commentId}
+    </update>
+    <update id="updateTrendsCommentRepliesSum">
+        update trends_comment set
+        <if test="status == 1">replies_sum = replies_sum+1</if>
+        <if test="status == 0">replies_sum = replies_sum-1</if>
+        where comment_id = #{commentId}
+    </update>
+    <select id="selectComment" resultMap="baseMap">
+        SELECT
+            tc.comment_id,
+            tc.trends_id,
+            tc.user_id,
+            tc.content,
+            tc.created_time,
+            tc.updated_time,
+            tc.super_id,
+            u.nick_name,
+            u.avatar,
+            tc.replies_sum replies_sum,
+            tc.comment_like,
+            tm.media_id,
+            tm.media_path
+        FROM
+            trends_comment tc
+                left join trends_comment cc on tc.comment_id = cc.super_id
+                LEFT JOIN sys_user_information u ON tc.user_id = u.id
+                left join trends_media_mid tmm on tc.comment_id = tmm.comment_id
+                left join trends_media tm on tmm.media_id = tm.media_id
+        WHERE
+            tc.trends_id = #{trendsId} and tc.is_delete = 1 order by tc.updated_time desc limit #{pageNums},#{pageSizes}
+    </select>
+    <select id="findById" resultMap="baseMap">
+        select tc.comment_id,
+               tc.trends_id,
+               tc.user_id,
+               tc.content,
+               tc.created_time,
+               tc.updated_time,
+               tc.super_id,
+               u.nick_name,
+               u.avatar,
+               tc.replies_sum,
+               tc.comment_like,
+               tm.media_id,
+               tm.media_path
+        from trends_comment tc
+                 left join trends_comment cc on tc.comment_id = cc.super_id
+                 LEFT JOIN sys_user_information u ON tc.user_id = u.id
+                 left join trends_media_mid tmm on tc.comment_id = tmm.comment_id
+                 left join trends_media tm on tmm.media_id = tm.media_id
+        where tc.comment_id = #{commentId} and tc.is_delete = 1
+    </select>
+    <select id="selectTotal" resultType="java.lang.Integer">
+        select count(0) from trends_comment where status =1 and is_delete = 1 and trends_id = #{trendsId}
+    </select>
+</mapper>

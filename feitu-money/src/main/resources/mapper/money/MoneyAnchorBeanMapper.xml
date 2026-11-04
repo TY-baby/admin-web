@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyAnchorBeanMapper">
+
+    <resultMap type="MoneyAnchorBean" id="MoneyAnchorBeanResult">
+        <result property="id"    column="id"    />
+        <result property="anchorId"    column="anchor_id"    />
+        <result property="anchorBean"    column="anchor_bean"    />
+        <result property="anchorBeanLock"    column="anchor_bean_lock"    />
+        <result property="cumulativeBeanNum"    column="cumulative_bean_num"    />
+        <result property="cumulativeMoney"    column="cumulative_money"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="status"    column="status"    />
+    </resultMap>
+
+    <sql id="selectMoneyAnchorBeanVo">
+        select id, anchor_id, anchor_bean, anchor_bean_lock, cumulative_bean_num, cumulative_money, add_time, status from money_anchor_bean
+    </sql>
+
+    <select id="selectMoneyAnchorBeanList" parameterType="MoneyAnchorBean" resultType="com.feitu.money.domain.MoneyAnchorBean">
+        SELECT
+        m.id,
+        m.anchor_id,
+        m.anchor_bean,
+        m.anchor_bean_lock,
+        m.cumulative_bean_num,
+        m.add_time,
+        m.STATUS,
+        COALESCE(SUM(mt.amount), 0) AS accumulate,
+        COALESCE(SUM(mt.trans_amount), 0) AS reality,
+        COALESCE(t.one, 0) rabbitCoinGift,
+        COALESCE(t.two, 0) rabbitCoinBox,
+        COALESCE(t.three, 0) kuCoinGift,
+        COALESCE(t.four, 0) kuCoinBox,
+        COALESCE(t.five, 0) knapsack
+        FROM
+        money_anchor_bean m
+        LEFT JOIN (
+        SELECT
+        agal.anchor_id,
+        SUM(CASE WHEN agal.gift_receive_type = 1 AND agal.gift_kind_id = 1 THEN agal.gift_deserved ELSE 0 END) AS one,
+        SUM(CASE WHEN agal.gift_receive_type = 1 AND agal.gift_kind_id = 98 THEN agal.gift_deserved ELSE 0 END) AS two,
+        SUM(CASE WHEN agal.gift_receive_type = 2 AND agal.gift_kind_id = 1 THEN agal.gift_deserved ELSE 0 END) AS three,
+        SUM(CASE WHEN agal.gift_receive_type = 2 AND agal.gift_kind_id = 98 THEN agal.gift_deserved ELSE 0 END) AS four,
+        SUM(CASE WHEN agal.gift_receive_type = 3 AND agal.gift_kind_id = 99 THEN agal.gift_deserved ELSE 0 END) AS five
+        FROM
+        gift_anchor_accept_log agal
+        GROUP BY
+        agal.anchor_id
+        ) t ON m.anchor_id = t.anchor_id
+        LEFT JOIN (
+        SELECT
+        user_id,
+        SUM(amount) AS amount,
+        SUM(trans_amount) AS trans_amount
+        FROM
+        money_trans
+        GROUP BY
+        user_id
+        ) mt ON m.anchor_id = mt.user_id
+        <where>
+            <if test="anchorId != null ">and m.anchor_id = #{anchorId}</if>
+            <if test="anchorBean != null ">and m.anchor_bean = #{anchorBean}</if>
+            <if test="anchorBeanLock != null ">and m.anchor_bean_lock = #{anchorBeanLock}</if>
+            <if test="status != null ">and m.status = #{status}</if>
+            <if test="createDate1 !=null and createDate2 !=null">and m.add_time between #{createDate1} and #{createDate2} </if>
+        </where>
+        GROUP BY
+        m.id,
+        m.anchor_id,
+        m.anchor_bean,
+        m.anchor_bean_lock,
+        m.add_time,
+        m.STATUS,
+        t.one,
+        t.two,
+        t.three,
+        t.four,
+        t.five
+        ORDER BY
+        m.anchor_bean DESC
+    </select>
+
+    <select id="selectMoneyAnchorBeanById" parameterType="Long" resultMap="MoneyAnchorBeanResult">
+        <include refid="selectMoneyAnchorBeanVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectMoneyAnchorBeanRecordList" resultType="com.feitu.money.domain.MoneyAnchorBeanRecord">
+        select live_room_id,amount,time,order_id,type,mode from money_anchor_bean_record where anchor_id = #{anchorId}
+    </select>
+    <select id="selectByUserId" resultType="java.math.BigDecimal">
+        select anchor_bean
+        from money_anchor_bean
+        where anchor_id = #{userId}
+          and status = 0
+    </select>
+
+    <insert id="insertMoneyAnchorBean" parameterType="MoneyAnchorBean" useGeneratedKeys="true" keyProperty="id">
+        insert into money_anchor_bean
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="anchorBean != null">anchor_bean,</if>
+            <if test="anchorBeanLock != null">anchor_bean_lock,</if>
+            <if test="cumulativeBeanNum != null">cumulative_bean_num,</if>
+            <if test="cumulativeMoney != null">cumulative_money,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="status != null">status,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="anchorId != null">#{anchorId},</if>
+            <if test="anchorBean != null">#{anchorBean},</if>
+            <if test="anchorBeanLock != null">#{anchorBeanLock},</if>
+            <if test="cumulativeBeanNum != null">#{cumulativeBeanNum},</if>
+            <if test="cumulativeMoney != null">#{cumulativeMoney},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyAnchorBean" parameterType="MoneyAnchorBean">
+        update money_anchor_bean
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="anchorBean != null">anchor_bean = #{anchorBean},</if>
+            <if test="anchorBeanLock != null">anchor_bean_lock = #{anchorBeanLock},</if>
+            <if test="cumulativeBeanNum != null">cumulative_bean_num = #{cumulativeBeanNum},</if>
+            <if test="cumulativeMoney != null">cumulative_money = #{cumulativeMoney},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="reduceAnchorBean">
+        update money_anchor_bean
+        set anchor_bean = anchor_bean - #{money}
+        where anchor_id = #{userId}
+    </update>
+
+    <delete id="deleteMoneyAnchorBeanById" parameterType="Long">
+        delete from money_anchor_bean where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyAnchorBeanByIds" parameterType="String">
+        delete from money_anchor_bean where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastCollectMapper">
+
+    <resultMap type="BroadcastCollect" id="BroadcastCollectResult">
+        <result property="collectId" column="collect_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="collectType" column="collect_type"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <resultMap type="BroadcastCollectVo" id="BroadcastCollectVoResult">
+        <result property="collectId" column="collect_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="collectType" column="collect_type"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="userName" column="user_name"/>
+    </resultMap>
+
+    <sql id="selectBroadcastCollectVo">
+        select collect_id, user_id, room_id, create_time, collect_type, update_time from broadcast_collect
+    </sql>
+
+    <select id="selectBroadcastCollectList" parameterType="BroadcastCollectDto" resultMap="BroadcastCollectVoResult">
+        SELECT
+        bc.collect_id,su.id user_id,su.nick_name user_name,su.avatar,su.sex, bm.room_id,bm.room_title,bc.create_time,bc.update_time,bc.collect_type
+        from broadcast_collect bc
+        LEFT JOIN sys_user_information su ON bc.user_id=su.id
+        LEFT JOIN broadcast_room bm on bm.room_id = bc.room_id
+        left  join sys_user_app sua on sua.user_id=su.id
+        where sua.del_flag=0
+            <if test="userName != null and userName != '' ">and su.nick_name like concat('%',#{userName},'%')</if>
+            <if test="roomTitle != null and roomTitle != '' ">and bm.room_title like concat('%',#{roomTitle},'%')</if>
+            <if test="userId != null  ">and su.id  like concat('%',#{userId},'%')</if>
+            <if test="roomId != null  ">and bm.room_id like concat('%',#{roomId},'%')</if>
+            <if test="guildId != null  ">and bm.guild_id = #{guildId}</if>
+            <if test="collectType != null and collectType != '' ">and bc.collect_type = #{collectType}</if>
+            <if test="params != null and params != '' ">
+                <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != '' ">
+                    and bc.create_time between #{params.beginTime} and #{params.endTime}
+                </if>
+            </if>
+        ORDER BY bc.create_time DESC
+    </select>
+
+    <select id="selectBroadcastUserIdCollectId" parameterType="Long" resultMap="BroadcastCollectResult">
+        select bc.collect_id, bc.user_id, bc.room_id, bc.create_time, bc.collect_type, bc.update_time from
+        broadcast_collect bc
+        LEFT JOIN broadcast_room bm on bm.room_id = bc.room_id
+        where bc.collect_id = #{collectId}
+        <if test="guildId != null  ">and bm.guild_id = #{guildId}</if>
+        <if test="collectType  != null  ">and bc.collectType = #{collectType}</if>
+    </select>
+
+    <insert id="insertBroadcastCollect" parameterType="BroadcastCollect">
+        insert into broadcast_collect
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="collectId != null">collect_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="collectType != null">collect_type,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="collectId != null">#{collectId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="collectType != null">#{collectType},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastCollect" parameterType="BroadcastCollect">
+        update broadcast_collect
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="collectType != null">collect_type = #{collectType},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where collect_id = #{collectId}
+    </update>
+    <select id="findByCollect" resultMap="BroadcastCollectResult">
+        select bc.*,br.room_title,br.room_cover,
+        (CASE
+        WHEN EXISTS(SELECT * FROM broadcast_debut_log WHERE room_id=br.room_id and end_time is NULL AND debut_status=0)
+        THEN
+        '0'
+        ELSE
+        '1'
+        END ) AS debut_status,
+        (SELECT debut_log_id FROM broadcast_debut_log WHERE room_id=br.room_id and end_time is NULL AND debut_status=0) as debut_log_id
+        from broadcast_collect bc
+        left join broadcast_room br on bc.room_id = br.room_id
+        <where>
+            <if test="userId != null">and bc.user_id = #{userId}</if>
+            <if test="collectType != null and collectType != '' ">and bc.collect_type = #{collectType}</if>
+            <if test="roomId != null">and bc.room_id = #{roomId}</if>
+        </where>
+    </select>
+
+    <delete id="deleteBroadcastuserIdCollectId" parameterType="Long">
+        delete from broadcast_collect where collect_id = #{collectId}
+    </delete>
+
+    <delete id="deleteBroadcastuserIdCollectIds" parameterType="String">
+        delete from broadcast_collect where collect_id in
+        <foreach item="collectId" collection="array" open="(" separator="," close=")">
+            #{collectId}
+        </foreach>
+    </delete>
+</mapper>

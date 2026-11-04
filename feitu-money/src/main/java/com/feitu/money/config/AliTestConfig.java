@@ -1,0 +1,16 @@
+package com.feitu.money.config;
+
+/**
+ * 沙箱测试配置
+ */
+public class AliTestConfig {
+    public static String app_id="2088721016927841";
+    public static String private_key="MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCLxpX/tvHMY5jUoe2GYrIgZ/WsgnuB4a3At7UUIVH4OMSlSa+mzs/GsRzV3U9PAIYty9HF5QCrCGihVvNjOqSt7aPkGzWNh1nzN4YEE2bBuH0EH4WMAYZckzm3hnTZfcqXJGadOKzj7LLkhxyPZiiKYDrQNsXqk2Hdl3NQFxUDaZWaTs4MNps+7JoNGRGGYji/vgETX6zEXkfLzKkfFuKHh4Rk+cmw0JqxqzY02MJjLeNOWh8uGTi9Pb7DYUWWdJ5F6r4vEXM9XeQ9oy579gQyeepUUz1dwe8AtFtu/iv1U/ROoG46jklnPisg79bA8Lk7o3z0LJSRTTTtmHc2NL7nAgMBAAECggEALi5VnuA98Y6yjwZVKQJw4d4XQID394it1K+dp2H+6CkxZ376Bv3rjjU0VsDBFFQTAQyHaX/pAZlMoInO7mkQwdpzPMl0nycqI/6jS7NxTu36eCNGB2T1lJ6cAjPtZXJ3Pgqr0KRKEyBAVtsBJ6vUFywGIocGSyOYwRLp6XtG2RJHPS1aZZJeHHyAxb3oHJBzZOAGTLUUliDqGRX6vj7SZy52q+zl6G0OoBbAkqx2Sn9Q4rYppzHRUvFK7AW9BtB4f/xpPmQDTogRfeZztkY1279iFjQ8qIoVgTUk71NhE4sr8oOfF7RB9epFJ5iMgDzvQCtNhDs6aAyHo3+7SeSn6QKBgQD1Nt5MdMaJaovRrM2BAjZ1XpDVgLGsZWfsL0tl0oTqhf/UN75yiFNHk+RAWESMEQh7o5/4ZrgSR1NuGTm76JJQiEIOZWs/RuF2qOWxBpKF3vIY+OBRVZsmUqe+7UneL5XWc3BI00xf1R2brvDhD/wB+pogTVcUxOfZl4tGRk21VQKBgQCR7HiWFNhvAdRiJyi/e53LhYzlzz5d4BXi/qU64Oqh5nIK1GNi6wXjxF5PADZsCFQ1AXV97r52OGfT9yYYR6JZpyMxNvXPS/X0a8BF5Pk6apgTf8PNvo6uuazeSIyJ8JXv0l+Seh9hv3oVAnBpG7wUIhDlk9l52SdNaJLTxw4jSwKBgCTw5CJegT5YZ8Hpp3fk7nFWErmnTpzrFfHV2iT3xwBRuY2t7Cny8aDZ3cv3wDPdqQp/Ru00BEz0o9P1RuZRDiHFtTXX/4Uj13l5zkiR9ebnBE/QxnJaVCo8z3qK4tLvFkKdV3ARLPNO9svqWe196/gcWbW+EP1XAJqeIuQuWSyVAoGAa32ZxlRMqljargLSjVrt/cG+7HohIt2ywad650hPDjvGvht9qpwdlo5MOj2Z2TK5dOJCPiXjvwoF0ao5MaFzAj+QOOyXXcBCyW2mENZ+kH180MBI6AH68NJteMBQZjwG9sYtCKVVAJgfweIuE/8OKHZ/o92pUYyY2vixT7dNvskCgYAEBcLyEvAZK/Mn0S4jc5n6f/ywkhQH5kpEtxLiiuklKZ6D69MhS1wMZDkuft1pcSa6TwSbT4BwMwFBmSqZwcr1Dh4oUiGN9eMQer5V6wcuoSjo1VpyjKm68pGRgs6ugE/qY92iW/g4O5IxoHIwcoh9WqYQY7nA0CaCFx5okDy8zQ==";
+    public static String charset = "utf-8";
+    public static String sign_type = "RSA2";
+    public static String gatewayUrl = "https://openapi-sandbox.dl.alipaydev.com/gateway.do";
+    public static String notify_url ="http://47.109.140.231:8080/api/AliPayApp/notify_url";
+    public static String app_cert_path="test/appPublicCert.crt";
+    public static String alipay_cert_path="test/alipayPublicCert.crt";
+    public static String alipay_root_cert_path="test/alipayRootCert.crt";
+}

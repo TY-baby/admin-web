@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.hunt.mapper.LuckyHuntMapper">
+
+    <resultMap id="BaseResultMap" type="com.feitu.hunt.pojo.entity.LuckyHunt">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="deleted" column="deleted" jdbcType="INTEGER"/>
+            <result property="uTime" column="u_time" jdbcType="DATE"/>
+            <result property="cTime" column="c_time" jdbcType="DATE"/>
+            <result property="startTime" column="start_time" jdbcType="DATE"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,deleted,update_time,
+        create_time,user_id,room_id,
+        start_time
+    </sql>
+</mapper>

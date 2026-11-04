@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituRotationChartMapper">
+
+    <resultMap type="com.feitu.app.domain.FeituRotationChart" id="FeituRotationChartResult">
+        <result property="id" column="id"/>
+        <result property="url" column="url"/>
+        <result property="imgurl" column="imgurl"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <sql id="selectFeituRotationChartVo">
+        select id, url, imgurl, status, del_flag
+        from feitu_rotation_chart
+    </sql>
+
+    <select id="selectList" resultMap="FeituRotationChartResult">
+        <include refid="selectFeituRotationChartVo"/>
+        where del_flag = 0 and status = 0
+    </select>
+
+    <select id="selectFeituRotationChartList" parameterType="com.feitu.app.domain.FeituRotationChart"
+            resultMap="FeituRotationChartResult">
+        <include refid="selectFeituRotationChartVo"/>
+        <where>
+            del_flag = 0
+            <if test="url != null  and url != ''">
+                and url = #{url}
+            </if>
+            <if test="imgurl != null  and imgurl != ''">
+                and imgurl = #{imgurl}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectFeituRotationChartById" parameterType="Long" resultMap="FeituRotationChartResult">
+        <include refid="selectFeituRotationChartVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <insert id = "insertFeituRotationChart" parameterType="com.feitu.app.domain.FeituRotationChart"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_rotation_chart
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="url != null and url != ''">
+                url,
+            </if>
+            <if test="imgurl != null and imgurl != ''">
+                imgurl,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
+            <if test="delFlag != null">
+                del_flag,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="url != null and url != ''">
+                #{url},
+            </if>
+            <if test="imgurl != null and imgurl != ''">
+                #{imgurl},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="delFlag != null">
+                #{delFlag},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateFeituRotationChart" parameterType="com.feitu.app.domain.FeituRotationChart">
+        update feitu_rotation_chart
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="url != null and url != ''">
+                url = #{url},
+            </if>
+            <if test="imgurl != null and imgurl != ''">
+                imgurl = #{imgurl},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="delFlag != null">
+                del_flag = #{delFlag},
+            </if>
+        </trim>
+        where id = #{id} and del_flag = 0
+    </update>
+
+    <update id="deleteFeituRotationChartById" parameterType="Long">
+        update feitu_rotation_chart
+        set del_flag = 1
+        where id = #{id}
+    </update>
+
+    <update id="deleteFeituRotationChartByIds" parameterType="String">
+        update feitu_rotation_chart set del_flag = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

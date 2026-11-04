@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastDebutLogMapper">
+
+    <resultMap type="BroadcastDebutLog" id="BroadcastDebutLogResult">
+        <result property="debutLogId" column="debut_log_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="debutActivePop" column="debut_actine_pop"/>
+        <result property="debutStatus" column="debut_status"/>
+        <result property="noticeStatus" column="notice_status"/>
+        <result property="debutBarrage" column="debut_barrage"/>
+        <result property="debutIncome" column="debut_income"/>
+        <result property="guildId" column="guild_id"/>
+    </resultMap>
+
+
+    <select id="selectChram" resultType="int">
+        select count(anchor_id) from gift_room_charm where debut_log_id =#{debutLogId} and anchor_id = #{anchorId}
+    </select>
+    <select id="selectContribute" resultType="int">
+        select count(user_id) from gift_room_contribute where debut_log_id = #{debutLogId} and user_id = #{userId}
+    </select>
+
+
+    <insert id="insertChram">
+        insert into gift_room_charm(debut_log_id,anchor_id,charm_sum) VALUES(#{debutLogId},#{aLong},#{bigDecimal})
+    </insert>
+    <insert id="insertContribute">
+        insert into gift_room_contribute(debut_log_id,user_id,contribute_sum) values(#{debutLogId},#{aLong},#{bigDecimal})
+    </insert>
+
+    <select id="findByRoomId" parameterType="Long" resultType="BroadcastDebutLog">
+        SELECT
+        bdl.*,br.room_type
+        FROM broadcast_debut_log bdl
+        left join broadcast_room br on br.room_id=bdl.room_id
+        where bdl.end_time is null
+        <if test="roomId != null">and bdl.room_id=#{roomId}</if>
+    </select>
+
+    <select id="findByUserId" parameterType="Long" resultType="BroadcastRoomVo">
+        SELECT
+        br.*,
+        bdl.debut_log_id
+        FROM broadcast_debut_log  bdl
+        LEFT JOIN  broadcast_room br on bdl.room_id =br.room_id
+        where end_time is null
+        <if test="userId != null"> and br.occupant_id=#{userId}</if>
+    </select>
+
+    <select id="findByUserIdDebutLog" parameterType="Long" resultType="BroadcastDebutLog">
+        SELECT
+        bdl.debut_log_id, bdl.room_id, bdl.start_time, bdl.end_time, bdl.debut_active_pop, bdl.debut_status,
+        bdl.notice_status, bdl.debut_barrage,
+        bdl.debut_income
+        FROM broadcast_debut_log bdl
+        LEFT JOIN  broadcast_room br on bdl.room_id =br.room_id
+        where bdl.end_time is null
+        <if test="userId != null">and br.occupant_id=#{userId}</if>
+    </select>
+
+    <select id="findByUserIdDebutLogLive" parameterType="Long" resultType="BroadcastDebutLog">
+        SELECT
+        bdl.debut_log_id, bdl.room_id, bdl.start_time, bdl.end_time, bdl.debut_active_pop, bdl.debut_status,
+        bdl.notice_status, bdl.debut_barrage,bm.guild_id,
+        bdl.debut_income
+        FROM broadcast_debut_log bdl
+        LEFT JOIN   broadcast_member bm
+        ON bdl.room_id =bm.room_id
+        where bdl.end_time is null
+        <if test="userId != null">and bm.user_id=#{userId}</if>
+    </select>
+
+    <select id="findNowInfo" parameterType="Long" resultType="BroadcastRoomVo">
+        SELECT br.*,0 AS debut_log_id  FROM broadcast_debut_log bdl
+        LEFT JOIN  broadcast_room br on bdl.room_id =br.room_id
+        <where>
+        <if test="userId != null"> and br.occupant_id=#{userId}</if>
+        </where>
+        ORDER BY end_time DESC LIMIT 1
+
+    </select>
+    <select id="findByDebutLogId" resultType="BroadcastDebutLog">
+            SELECT
+            bdl.*,br.room_type
+            FROM broadcast_debut_log bdl
+            left join broadcast_room br on br.room_id=bdl.room_id
+            where bdl.end_time is null
+            <if test="roomId != null">and bdl.debut_log_id=#{value}</if>
+    </select>
+    <select id="findRoomUserId" resultType="java.lang.Long">
+        select br.create_by
+        from broadcast_debut_log bdl
+                 left join broadcast_room br on br.room_id = bdl.room_id
+        where bdl.end_time is null and bdl.debut_log_id=#{value}
+    </select>
+    <select id="selectAllRoom" resultType="java.lang.Long">
+        select room_id from a_no_close_room
+    </select>
+
+</mapper>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyCompanyAcceptMapper">
+    
+    <resultMap type="MoneyCompanyAccept" id="MoneyCompanyAcceptResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="amount"    column="amount"    />
+    </resultMap>
+
+    <sql id="selectMoneyCompanyAcceptVo">
+        select id, name, amount from money_company_accept
+    </sql>
+
+    <select id="selectMoneyCompanyAcceptList" parameterType="MoneyCompanyAccept" resultMap="MoneyCompanyAcceptResult">
+        <include refid="selectMoneyCompanyAcceptVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+        </where>
+    </select>
+    
+    <select id="selectMoneyCompanyAcceptById" parameterType="Long" resultMap="MoneyCompanyAcceptResult">
+        <include refid="selectMoneyCompanyAcceptVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyCompanyAccept" parameterType="MoneyCompanyAccept">
+        insert into money_company_accept
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="name != null">name,</if>
+            <if test="amount != null">amount,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="name != null">#{name},</if>
+            <if test="amount != null">#{amount},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyCompanyAccept" parameterType="MoneyCompanyAccept">
+        update money_company_accept
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="amount != null">amount = #{amount},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyCompanyAcceptById" parameterType="Long">
+        delete from money_company_accept where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyCompanyAcceptByIds" parameterType="String">
+        delete from money_company_accept where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

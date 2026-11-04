@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.individuation.mapper.IndividuationUserVipLogMapper">
+    
+    <resultMap type="IndividuationUserVipLog" id="IndividuationUserVipLogResult">
+        <result property="userVipId"    column="user_vip_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="vipId"    column="vip_id"    />
+        <result property="delTime"    column="del_time"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="orderNo"    column="order_no"    />
+    </resultMap>
+
+    <sql id="selectIndividuationUserVipLogVo">
+        select user_vip_id, user_id, vip_id, del_time, start_time, end_time, del_flag, order_no from individuation_user_vip_log
+    </sql>
+
+    <select id="selectIndividuationUserVipLogList" parameterType="IndividuationUserVipLog" resultMap="IndividuationUserVipLogResult">
+        select iuvg.*,iv.vip_type,sui.avatar,sui.nick_name,sui.sex,iuvg.del_time from individuation_user_vip_log iuvg
+        LEFT JOIN individuation_vip iv on iuvg.vip_id=iv.vip_id
+        LEFT JOIN sys_user_information sui on iuvg.user_id=sui.id
+        LEFT JOIN sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag = 0  and iuvg.del_flag = 0
+        <if test="userId != null "> and iuvg.user_id like concat('%', #{userId}, '%')</if>
+        <if test="nickName != null and nickName != ''"> and sui.nick_name like concat('%',  #{nickName}, '%')</if>
+        <if test="orderNo != null  and orderNo != ''"> and iuvg.order_no like concat('%', #{orderNo}, '%')</if>
+        <if test="params !=null and params != ''">
+            <if test="params.beginDelTime != null and params.beginDelTime != '' and params.endDelTime != null and params.endDelTime != ''">
+                and iuvg.del_time between #{params.beginDelTime} and #{params.endDelTime}
+            </if>
+        </if>
+    </select>
+    
+    <select id="selectIndividuationUserVipLogByUserVipId" parameterType="Long" resultMap="IndividuationUserVipLogResult">
+        <include refid="selectIndividuationUserVipLogVo"/>
+        where user_vip_id = #{userVipId}
+    </select>
+        
+    <insert id="insertIndividuationUserVipLog" parameterType="IndividuationUserVipLog" useGeneratedKeys="true" keyProperty="userVipId">
+        insert into individuation_user_vip_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="vipId != null">vip_id,</if>
+            <if test="delTime != null">del_time,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="orderNo != null">order_no,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="vipId != null">#{vipId},</if>
+            <if test="delTime != null">#{delTime},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="orderNo != null">#{orderNo},</if>
+         </trim>
+    </insert>
+
+    <update id="updateIndividuationUserVipLog" parameterType="IndividuationUserVipLog">
+        update individuation_user_vip_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="vipId != null">vip_id = #{vipId},</if>
+            <if test="delTime != null">del_time = #{delTime},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+        </trim>
+        where user_vip_id = #{userVipId}
+    </update>
+
+    <delete id="deleteIndividuationUserVipLogByUserVipId" parameterType="Long">
+        delete from individuation_user_vip_log where user_vip_id = #{userVipId}
+    </delete>
+
+    <delete id="deleteIndividuationUserVipLogByUserVipIds" parameterType="String">
+        delete from individuation_user_vip_log where user_vip_id in 
+        <foreach item="userVipId" collection="array" open="(" separator="," close=")">
+            #{userVipId}
+        </foreach>
+    </delete>
+    <update id="addLog"  parameterType="Long">
+        INSERT INTO `feitu`.`individuation_user_vip_log` (`user_id`, `vip_id`, `start_time`, `end_time`, `order_no`, `del_time`)
+        SELECT `user_id`,
+               `vip_id`,
+               `start_time`,
+               `end_time`,
+               `order_no`,
+               NOW()
+        FROM individuation_user_vip
+        WHERE user_vip_id = #{serVipId}
+    </update>
+</mapper>

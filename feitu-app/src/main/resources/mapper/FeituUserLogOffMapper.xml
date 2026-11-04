@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituUserLogOffMapper">
+
+    <resultMap type="com.feitu.app.domain.FeituUserLogOff" id="FeituUserResult">
+        <result property="userId" column="user_id"/>
+        <result property="nickname" column="nick_name"/>
+        <result property="username" column="user_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="email" column="email"/>
+        <result property="sex" column="sex"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <sql id="selectFeituUserVo">
+        select i.nick_name,
+               i.avatar,
+               i.sex,
+
+               s.user_id,
+               s.user_name,
+               s.status
+        from sys_user_information i
+                 left join sys_user_app s on i.id = s.user_id
+    </sql>
+
+    <select id="selectFeituUserList" parameterType="FeituUserLogOff" resultMap="FeituUserResult">
+        <include refid="selectFeituUserVo"/>
+        <where>
+            s.del_flag = '0' and s.status = '2'
+            <if test="userId != null  and userId != ''">and user_id = #{userId}</if>
+            <if test="nickname != null  and nickname != ''">and nick_name like concat('%', #{nickname}, '%')</if>
+            <if test="username != null  and username != ''">and user_name like concat('%', #{username}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectFeituUserById" parameterType="Long" resultMap="FeituUserResult">
+        <include refid="selectFeituUserVo"/>
+        where s.user_id = #{userId} and s.del_flag = 0
+    </select>
+
+    <update id="updateFeituUser" parameterType="FeituUserLogOff">
+        update sys_user_app
+        <set>
+            <if test="status == 1">del_flag = 1</if>
+            <if test="status == 0">status = 0</if>
+        </set>
+        where user_id = #{userId}
+        and del_flag = 0
+    </update>
+
+</mapper>

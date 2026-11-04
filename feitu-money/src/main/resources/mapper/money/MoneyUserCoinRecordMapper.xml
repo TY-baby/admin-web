@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyUserCoinRecordMapper">
+    
+    <resultMap type="MoneyUserCoinRecord" id="MoneyUserCoinRecordResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="amount"    column="amount"    />
+        <result property="type"    column="type"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="addTime"    column="add_time"    />
+    </resultMap>
+
+    <sql id="selectMoneyUserCoinRecordVo">
+        select id, user_id, amount, type, order_id, create_time, add_time from money_user_coin_record
+    </sql>
+
+    <select id="selectMoneyUserCoinRecordList" parameterType="MoneyUserCoinRecord" resultMap="MoneyUserCoinRecordResult">
+        <include refid="selectMoneyUserCoinRecordVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="orderId != null  and orderId != ''"> and order_id = #{orderId}</if>
+            <if test="createTime != null "> and create_time = #{createTime}</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectMoneyUserCoinRecordById" parameterType="Long" resultMap="MoneyUserCoinRecordResult">
+        <include refid="selectMoneyUserCoinRecordVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyUserCoinRecord" parameterType="MoneyUserCoinRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into money_user_coin_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="amount != null">amount,</if>
+            <if test="type != null">type,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="addTime != null">add_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="type != null">#{type},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="addTime != null">#{addTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyUserCoinRecord" parameterType="MoneyUserCoinRecord">
+        update money_user_coin_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyUserCoinRecordById" parameterType="Long">
+        delete from money_user_coin_record where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyUserCoinRecordByIds" parameterType="String">
+        delete from money_user_coin_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

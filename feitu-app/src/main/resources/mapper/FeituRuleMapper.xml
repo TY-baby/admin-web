@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituRuleMapper">
+    <resultMap type="com.feitu.app.domain.FeituRule" id="FeituRuleResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="content" column="content"/>
+        <result property="createTime" column="create_time"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <sql id="selectFeituRuleVo">
+        select id, name, content, create_time, status, del_flag
+        from feitu_rule
+    </sql>
+
+    <select id="selectFeiTuRule" resultType="com.feitu.app.domain.FeituRule">
+        <include refid="selectFeituRuleVo"/>
+        where name in
+        <foreach collection="list" item="name" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+        and del_flag = 0 and status = 0
+    </select>
+
+    <select id="selectFeituRuleList" parameterType="com.feitu.app.domain.FeituRule" resultMap="FeituRuleResult">
+        <include refid="selectFeituRuleVo"/>
+        <where>
+            del_flag = 0
+            <if test="name != null  and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="content != null  and content != ''">
+                and content = #{content}
+            </if>
+            <if test="status != null  and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectFeituRuleById" parameterType="Long" resultMap="FeituRuleResult">
+        <include refid="selectFeituRuleVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <insert id="insertFeituRule" parameterType="com.feitu.app.domain.FeituRule" useGeneratedKeys="true"
+            keyProperty="id">
+        insert into feitu_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">
+                name,
+            </if>
+            <if test="content != null and content != ''">
+                content,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
+            <if test="delFlag != null">
+                del_flag,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">
+                #{name},
+            </if>
+            <if test="content != null and content != ''">
+                #{content},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="delFlag != null">
+                #{delFlag},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateFeituRule" parameterType="com.feitu.app.domain.FeituRule">
+        update feitu_rule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="content != null and content != ''">
+                content = #{content},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="delFlag != null">
+                del_flag = #{delFlag},
+            </if>
+        </trim>
+        where id = #{id} and del_flag = 0
+    </update>
+
+    <update id="deleteFeituRuleById" parameterType="Long">
+        update feitu_rule
+        set del_flag = 1
+        where id = #{id}
+    </update>
+
+    <update id="deleteFeituRuleByIds" parameterType="String">
+        update feitu_rule set del_flag = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

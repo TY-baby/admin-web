@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyCompanyIncomeLogMapper">
+    
+    <resultMap type="MoneyCompanyIncomeLog" id="MoneyCompanyIncomeLogResult">
+        <result property="id"    column="id"    />
+        <result property="accountType"    column="account_type"    />
+        <result property="resourceKind"    column="resource_kind"    />
+        <result property="account"    column="account"    />
+        <result property="amount"    column="amount"    />
+        <result property="tradeNo"    column="trade_no"    />
+        <result property="notifyId"    column="notify_id"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="deleteTime"    column="delete_time"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="operPerson"    column="oper_person"    />
+        <result property="notify"    column="notify"    />
+    </resultMap>
+
+    <sql id="selectMoneyCompanyIncomeLogVo">
+        select id, account_type, resource_kind, account, amount, trade_no, notify_id, add_time, update_time, delete_time, oper_id, oper_person, notify from money_company_income_log
+    </sql>
+
+    <select id="selectMoneyCompanyIncomeLogList" parameterType="MoneyCompanyIncomeLog" resultMap="MoneyCompanyIncomeLogResult">
+        <include refid="selectMoneyCompanyIncomeLogVo"/>
+        <where>  
+            <if test="accountType != null  and accountType != ''"> and account_type = #{accountType}</if>
+            <if test="resourceKind != null  and resourceKind != ''"> and resource_kind = #{resourceKind}</if>
+            <if test="account != null  and account != ''"> and account = #{account}</if>
+            <if test="amount != null  and amount != ''"> and amount = #{amount}</if>
+            <if test="tradeNo != null  and tradeNo != ''"> and trade_no = #{tradeNo}</if>
+            <if test="notifyId != null  and notifyId != ''"> and notify_id = #{notifyId}</if>
+            <if test="operId != null "> and oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''"> and oper_person = #{operPerson}</if>
+            <if test="notify != null  and notify != ''"> and notify = #{notify}</if>
+        </where>
+        order by add_time DESC
+    </select>
+    
+    <select id="selectMoneyCompanyIncomeLogById" parameterType="Long" resultMap="MoneyCompanyIncomeLogResult">
+        <include refid="selectMoneyCompanyIncomeLogVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyCompanyIncomeLog" parameterType="MoneyCompanyIncomeLog" useGeneratedKeys="true" keyProperty="id">
+        insert into money_company_income_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="accountType != null and accountType != ''">account_type,</if>
+            <if test="resourceKind != null and resourceKind != ''">resource_kind,</if>
+            <if test="account != null and account != ''">account,</if>
+            <if test="amount != null and amount != ''">amount,</if>
+            <if test="tradeNo != null">trade_no,</if>
+            <if test="notifyId != null">notify_id,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+            <if test="notify != null">notify,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="accountType != null and accountType != ''">#{accountType},</if>
+            <if test="resourceKind != null and resourceKind != ''">#{resourceKind},</if>
+            <if test="account != null and account != ''">#{account},</if>
+            <if test="amount != null and amount != ''">#{amount},</if>
+            <if test="tradeNo != null">#{tradeNo},</if>
+            <if test="notifyId != null">#{notifyId},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+            <if test="notify != null">#{notify},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyCompanyIncomeLog" parameterType="MoneyCompanyIncomeLog">
+        update money_company_income_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="accountType != null and accountType != ''">account_type = #{accountType},</if>
+            <if test="resourceKind != null and resourceKind != ''">resource_kind = #{resourceKind},</if>
+            <if test="account != null and account != ''">account = #{account},</if>
+            <if test="amount != null and amount != ''">amount = #{amount},</if>
+            <if test="tradeNo != null">trade_no = #{tradeNo},</if>
+            <if test="notifyId != null">notify_id = #{notifyId},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+            <if test="notify != null">notify = #{notify},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyCompanyIncomeLogById" parameterType="Long">
+        delete from money_company_income_log where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyCompanyIncomeLogByIds" parameterType="String">
+        delete from money_company_income_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

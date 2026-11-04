@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneySettlementLetterMapper">
+    
+    <resultMap type="MoneySettlementLetter" id="MoneySettlementLetterResult">
+        <result property="id"    column="id"    />
+        <result property="familyId"    column="family_id"    />
+        <result property="familyName"    column="family_name"    />
+        <result property="familyCompany"    column="family_company"    />
+        <result property="periodStartDate"    column="period_start_date"    />
+        <result property="periodEndDate"    column="period_end_date"    />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="settlementLetterPath"    column="settlement_letter_path"    />
+        <result property="status"    column="status"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="operName"    column="oper_name"    />
+        <result property="creationDate"    column="creation_date"    />
+        <result property="notes"    column="notes"    />
+    </resultMap>
+
+    <sql id="selectMoneySettlementLetterVo">
+        select id, family_id, family_name, family_company, period_start_date, period_end_date, total_amount, settlement_letter_path, status, oper_id, oper_name, creation_date, notes from money_settlement_letter
+    </sql>
+
+    <select id="selectMoneySettlementLetterList" parameterType="MoneySettlementLetter" resultMap="MoneySettlementLetterResult">
+        <include refid="selectMoneySettlementLetterVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="familyId != null "> and family_id = #{familyId}</if>
+            <if test="familyName != null  and familyName != ''"> and family_name = #{familyName}</if>
+            <if test="familyCompany != null  and familyCompany != ''"> and family_company = #{familyCompany}</if>
+            <if test="date != null "> and DATE_FORMAT(period_start_date, '%Y-%m') = #{date}</if>
+            <if test="totalAmount != null  and totalAmount != ''"> and total_amount = #{totalAmount}</if>
+            <if test="settlementLetterPath != null  and settlementLetterPath != ''"> and settlement_letter_path = #{settlementLetterPath}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="operId != null  and operId != ''"> and oper_id = #{operId}</if>
+            <if test="operName != null  and operName != ''"> and oper_name like concat('%', #{operName}, '%')</if>
+            <if test="creationDate != null "> and creation_date = #{creationDate}</if>
+            <if test="notes != null  and notes != ''"> and notes = #{notes}</if>
+        </where>
+        order by add_time DESC
+    </select>
+    
+    <select id="selectMoneySettlementLetterById" parameterType="Long" resultMap="MoneySettlementLetterResult">
+        <include refid="selectMoneySettlementLetterVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneySettlementLetter" parameterType="MoneySettlementLetter" useGeneratedKeys="true" keyProperty="id">
+        insert into money_settlement_letter
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="familyId != null">family_id,</if>
+            <if test="familyName != null and familyName != ''">family_name,</if>
+            <if test="familyCompany != null and familyCompany != ''">family_company,</if>
+            <if test="periodStartDate != null">period_start_date,</if>
+            <if test="periodEndDate != null">period_end_date,</if>
+            <if test="totalAmount != null and totalAmount != ''">total_amount,</if>
+            <if test="settlementLetterPath != null">settlement_letter_path,</if>
+            <if test="status != null">status,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operName != null">oper_name,</if>
+            <if test="creationDate != null">creation_date,</if>
+            <if test="notes != null">notes,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="familyId != null">#{familyId},</if>
+            <if test="familyName != null and familyName != ''">#{familyName},</if>
+            <if test="familyCompany != null and familyCompany != ''">#{familyCompany},</if>
+            <if test="periodStartDate != null">#{periodStartDate},</if>
+            <if test="periodEndDate != null">#{periodEndDate},</if>
+            <if test="totalAmount != null and totalAmount != ''">#{totalAmount},</if>
+            <if test="settlementLetterPath != null">#{settlementLetterPath},</if>
+            <if test="status != null">#{status},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operName != null">#{operName},</if>
+            <if test="creationDate != null">#{creationDate},</if>
+            <if test="notes != null">#{notes},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneySettlementLetter" parameterType="MoneySettlementLetter">
+        update money_settlement_letter
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="familyId != null">family_id = #{familyId},</if>
+            <if test="familyName != null and familyName != ''">family_name = #{familyName},</if>
+            <if test="familyCompany != null and familyCompany != ''">family_company = #{familyCompany},</if>
+            <if test="periodStartDate != null">period_start_date = #{periodStartDate},</if>
+            <if test="periodEndDate != null">period_end_date = #{periodEndDate},</if>
+            <if test="totalAmount != null and totalAmount != ''">total_amount = #{totalAmount},</if>
+            <if test="settlementLetterPath != null">settlement_letter_path = #{settlementLetterPath},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operName != null">oper_name = #{operName},</if>
+            <if test="creationDate != null">creation_date = #{creationDate},</if>
+            <if test="notes != null">notes = #{notes},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneySettlementLetterById" parameterType="Long">
+        UPDATE `feitu`.`money_settlement_letter` SET `status` = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneySettlementLetterByIds" parameterType="String">
+        UPDATE `feitu`.`money_settlement_letter` SET `status` = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--  &#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;  -->
+
+
+</mapper>

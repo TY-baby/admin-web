@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.noble.mapper.NoblePurchaseMapper">
+
+    <resultMap type="NoblePurchase" id="NoblePurchaseResult">
+        <result property="purchaseId"    column="purchase_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="nick_name"    />
+        <result property="nobleId"    column="noble_id"    />
+        <result property="nobleName"    column="noble_name"    />
+        <result property="purchaseTime"    column="purchase_time"    />
+        <result property="purchasePrice"    column="purchase_price"    />
+    </resultMap>
+
+    <sql id="selectNoblePurchaseVo">
+        select p.purchase_id, p.user_id,i.nick_name, p.noble_id,n.noble_name, p.purchase_time, p.purchase_price from noble_purchase p
+            left join noble_noble n on p.noble_id = n.noble_id
+            left join sys_user_information i on p.user_id = i.id
+    </sql>
+
+    <select id="selectNoblePurchaseList" parameterType="NoblePurchase" resultMap="NoblePurchaseResult">
+        <include refid="selectNoblePurchaseVo"/>
+        <where>
+            <if test="userId != null "> and p.user_id = #{userId}</if>
+            <if test="nobleId != null "> and p.noble_id = #{nobleId}</if>
+            <if test="purchaseTime != null "> and p.purchase_time = #{purchaseTime}</if>
+            <if test="purchasePrice != null "> and p.purchase_price = #{purchasePrice}</if>
+        </where>
+        order by p.purchase_time desc
+    </select>
+
+    <select id="selectNoblePurchaseByPurchaseId" parameterType="Long" resultMap="NoblePurchaseResult">
+        <include refid="selectNoblePurchaseVo"/>
+        where purchase_id = #{purchaseId}
+    </select>
+
+    <insert id="insertNoblePurchase" parameterType="NoblePurchase" useGeneratedKeys="true" keyProperty="purchaseId">
+        insert into noble_purchase
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="nobleId != null">noble_id,</if>
+            <if test="purchaseTime != null">purchase_time,</if>
+            <if test="purchasePrice != null">purchase_price,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="nobleId != null">#{nobleId},</if>
+            <if test="purchaseTime != null">#{purchaseTime},</if>
+            <if test="purchasePrice != null">#{purchasePrice},</if>
+         </trim>
+    </insert>
+
+    <update id="updateNoblePurchase" parameterType="NoblePurchase">
+        update noble_purchase
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="nobleId != null">noble_id = #{nobleId},</if>
+            <if test="purchaseTime != null">purchase_time = #{purchaseTime},</if>
+            <if test="purchasePrice != null">purchase_price = #{purchasePrice},</if>
+        </trim>
+        where purchase_id = #{purchaseId}
+    </update>
+
+    <delete id="deleteNoblePurchaseByPurchaseId" parameterType="Long">
+        delete from noble_purchase where purchase_id = #{purchaseId}
+    </delete>
+
+    <delete id="deleteNoblePurchaseByPurchaseIds" parameterType="String">
+        delete from noble_purchase where purchase_id in
+        <foreach item="purchaseId" collection="array" open="(" separator="," close=")">
+            #{purchaseId}
+        </foreach>
+    </delete>
+</mapper>

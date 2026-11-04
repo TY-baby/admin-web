@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.trends.mapper.TrendsReportMapper">
+
+    <resultMap type="TrendsReport" id="TrendsReportResult">
+        <result property="reportId" column="report_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userNickName" column="user_nick_name"/>
+        <result property="reportedUserId" column="reported_user_id"/>
+        <result property="reportedUserNickName" column="reported_user_nick_name"/>
+        <result property="trendsId" column="trends_id"/>
+        <result property="trendsContent" column="trends_content"/>
+        <result property="commentId" column="comment_id"/>
+        <result property="commentContent" column="comment_content"/>
+        <result property="replyId" column="reply_id"/>
+        <result property="replyText" column="reply_text"/>
+        <result property="reportImg" column="report_img"/>
+        <result property="reportedContext" column="reported_context"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="reviewer" column="reviewer"/>
+        <result property="reviewerTime" column="reviewer_time"/>
+    </resultMap>
+
+    <sql id="selectTrendsReportVo">
+        select report_id,
+               user_id,
+               reported_user_id,
+               trends_id,
+               comment_id,
+               reply_id,
+               report_img,
+               reported_context,
+               created_time,
+               updated_time,
+               reviewer,
+               reviewer_time
+        from trends_report
+    </sql>
+    <sql id="selectReportList">
+        SELECT
+            r.report_id,
+            r.user_id,
+            i.nick_name user_nick_name,
+            r.reported_user_id,
+            u.nick_name reported_user_nick_name,
+            r.trends_id,
+            t.content trends_content,
+            r.comment_id,
+            c.content comment_content,
+            r.reply_id,
+            tr.reply_text,
+            r.report_img,
+            r.reported_context,
+            r.created_time,
+            r.updated_time,
+            r.reviewer,
+            r.reviewer_time,
+            r.status
+        FROM
+            trends_report r
+                LEFT JOIN sys_user_information i ON r.user_id = i.id
+                LEFT JOIN sys_user_information u ON r.reported_user_id = u.id
+                LEFT JOIN trends_trends t ON r.trends_id = t.trends_id
+                LEFT JOIN trends_comment c ON r.comment_id = c.comment_id
+                LEFT JOIN trends_replies tr ON r.reply_id = tr.replie_id
+    </sql>
+
+    <select id="selectTrendsReportList" parameterType="TrendsReport" resultMap="TrendsReportResult">
+        <include refid="selectTrendsReportVo"/>
+        <where>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="reportedUserId != null ">and reported_user_id = #{reportedUserId}</if>
+            <if test="trendsId != null ">and trends_id = #{trendsId}</if>
+            <if test="commentId != null ">and comment_id = #{commentId}</if>
+            <if test="replyId != null ">and reply_id = #{replyId}</if>
+            <if test="reportImg != null  and reportImg != ''">and report_img = #{reportImg}</if>
+            <if test="reportedContext != null  and reportedContext != ''">and reported_context = #{reportedContext}</if>
+            <if test="createdTime != null ">and created_time = #{createdTime}</if>
+            <if test="updatedTime != null ">and updated_time = #{updatedTime}</if>
+            <if test="reviewer != null  and reviewer != ''">and reviewer = #{reviewer}</if>
+            <if test="reviewerTime != null ">and reviewer_time = #{reviewerTime}</if>
+        </where>
+    </select>
+
+    <select id="selectReportList" parameterType="TrendsReport" resultMap="TrendsReportResult">
+        <include refid="selectReportList"/>
+        <where>
+            <if test="userId != null ">and r.user_id = #{userId}</if>
+            <if test="reportedUserId != null ">and r.reported_user_id = #{reportedUserId}</if>
+            <if test="trendsId != null ">and r.trends_id = #{trendsId}</if>
+            <if test="commentId != null ">and r.comment_id = #{commentId}</if>
+            <if test="replyId != null ">and r.reply_id = #{replyId}</if>
+            <if test="reportImg != null  and reportImg != ''">and r.report_img = #{reportImg}</if>
+            <if test="reportedContext != null  and reportedContext != ''">and r.reported_context = #{reportedContext}</if>
+            <if test="createdTime != null ">and r.created_time = #{createdTime}</if>
+            <if test="updatedTime != null ">and r.updated_time = #{updatedTime}</if>
+            <if test="reviewer != null  and reviewer != ''">and r.reviewer = #{reviewer}</if>
+            <if test="reviewerTime != null ">and r.reviewer_time = #{reviewerTime}</if>
+        </where>
+    </select>
+
+
+
+    <select id="selectTrendsReportByReportId" parameterType="Long" resultMap="TrendsReportResult">
+        <include refid="selectTrendsReportVo"/>
+        where report_id = #{reportId}
+    </select>
+
+    <insert id="insertTrendsReport" parameterType="TrendsReport">
+        insert into trends_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="reportId != null">report_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="reportedUserId != null">reported_user_id,</if>
+            <if test="trendsId != null">trends_id,</if>
+            <if test="commentId != null">comment_id,</if>
+            <if test="replyId != null">reply_id,</if>
+            <if test="reportImg != null">report_img,</if>
+            <if test="reportedContext != null">reported_context,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="reviewer != null">reviewer,</if>
+            <if test="reviewerTime != null">reviewer_time,</if>
+            <if test="status !=null">status,</if>
+            <if test="violationType !=null">violation_type,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="reportId != null">#{reportId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="reportedUserId != null">#{reportedUserId},</if>
+            <if test="trendsId != null">#{trendsId},</if>
+            <if test="commentId != null">#{commentId},</if>
+            <if test="replyId != null">#{replyId},</if>
+            <if test="reportImg != null">#{reportImg},</if>
+            <if test="reportedContext != null">#{reportedContext},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="reviewer != null">#{reviewer},</if>
+            <if test="reviewerTime != null">#{reviewerTime},</if>
+            <if test="status !=null">#{status},</if>
+            <if test="violationType !=null">#{violationType},</if>
+        </trim>
+
+    </insert>
+
+    <update id="updateTrendsReport" parameterType="TrendsReport">
+        update trends_report
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="reportedUserId != null">reported_user_id = #{reportedUserId},</if>
+            <if test="trendsId != null">trends_id = #{trendsId},</if>
+            <if test="commentId != null">comment_id = #{commentId},</if>
+            <if test="replyId != null">reply_id = #{replyId},</if>
+            <if test="reportImg != null">report_img = #{reportImg},</if>
+            <if test="reportedContext != null">reported_context = #{reportedContext},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="reviewer != null">reviewer = #{reviewer},</if>
+            <if test="reviewerTime != null">reviewer_time = #{reviewerTime},</if>
+        </trim>
+        where report_id = #{reportId}
+    </update>
+    <update id="updateReport">
+        update trends_report set
+        status =#{status}
+        <where>
+            report_id=#{id}
+        </where>
+    </update>
+
+    <delete id="deleteTrendsReportByReportId" parameterType="Long">
+        delete
+        from trends_report
+        where report_id = #{reportId}
+    </delete>
+
+    <delete id="deleteTrendsReportByReportIds" parameterType="String">
+        delete from trends_report where report_id in
+        <foreach item="reportId" collection="array" open="(" separator="," close=")">
+            #{reportId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastAuthorityMapper">
+
+    <resultMap type="BroadcastAuthority" id="BroadcastAuthorityResult">
+        <result property="authorityId" column="authority_id"/>
+        <result property="authorityName" column="authority_name"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectBroadcastAuthorityVo">
+        select authority_id, authority_name, create_by, create_time, update_by, update_time from broadcast_authority
+    </sql>
+
+    <select id="selectBroadcastAuthorityList" parameterType="BroadcastAuthority" resultMap="BroadcastAuthorityResult">
+        <include refid="selectBroadcastAuthorityVo"/>
+        <where>
+            <if test="authorityName != null  and authorityName != ''">and authority_name like concat('%',
+                #{authorityName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastAuthorityByAuthorityId" parameterType="Long" resultMap="BroadcastAuthorityResult">
+        <include refid="selectBroadcastAuthorityVo"/>
+        where authority_id = #{authorityId}
+    </select>
+
+    <insert id="insertBroadcastAuthority" parameterType="BroadcastAuthority">
+        insert into broadcast_authority
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="authorityId != null">authority_id,</if>
+            <if test="authorityName != null">authority_name,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="authorityId != null">#{authorityId},</if>
+            <if test="authorityName != null">#{authorityName},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastAuthority" parameterType="BroadcastAuthority">
+        update broadcast_authority
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="authorityName != null">authority_name = #{authorityName},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where authority_id = #{authorityId}
+    </update>
+
+    <delete id="deleteBroadcastAuthorityByAuthorityId" parameterType="Long">
+        delete from broadcast_authority where authority_id = #{authorityId}
+    </delete>
+
+    <delete id="deleteBroadcastAuthorityByAuthorityIds" parameterType="String">
+        delete from broadcast_authority where authority_id in
+        <foreach item="authorityId" collection="array" open="(" separator="," close=")">
+            #{authorityId}
+        </foreach>
+    </delete>
+    <select id="findByRoleId" parameterType="Long" resultMap="BroadcastAuthorityResult">
+        SELECT ba.authority_id,ba.authority_name from broadcast_room_role_authority brra
+        LEFT JOIN broadcast_authority ba on brra.authority_id=ba.authority_id
+        where brra.role_id=#{roleId}
+
+    </select>
+</mapper>

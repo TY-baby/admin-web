@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.lottery.mapper.GashaponMapper">
+
+    <resultMap type="Gashapon" id="GashaponResult">
+        <result property="id" column="id"/>
+        <result property="gashaponName" column="gashapon_name"/>
+        <result property="color" column="color"/>
+        <result property="pic" column="pic"/>
+        <result property="userDefined" column="user_defined"/>
+        <result property="originalDefined" column="original_defined"/>
+        <result property="probability" column="probability"/>
+    </resultMap>
+
+    <sql id="selectGashaponVo">
+        select id, gashapon_name, color, pic, user_defined, original_defined, probability
+        from feitu_gashapon
+    </sql>
+    <!--查询扭蛋机实体类-->
+    <select id="selectGashaponById" parameterType="Long" resultMap="GashaponResult">
+        <include refid="selectGashaponVo"/>
+        where id = #{id}
+    </select>
+
+    <!--查询扭蛋机实体类列表-->
+    <select id="selectGashaponList" parameterType="Gashapon" resultMap="GashaponResult">
+        <include refid="selectGashaponVo"/>
+        <where>
+            <if test="gashaponName != null  and gashaponName != ''">and gashapon_name like concat('%', #{gashaponName},
+                '%')
+            </if>
+            <if test="color != null  and color != ''">and color = #{color}</if>
+            <if test="pic != null  and pic != ''">and pic = #{pic}</if>
+            <if test="userDefined != null ">and user_defined = #{userDefined}</if>
+            <if test="originalDefined != null ">and original_defined = #{originalDefined}</if>
+            <if test="probability != null ">and probability = #{probability}</if>
+        </where>
+    </select>
+
+</mapper>

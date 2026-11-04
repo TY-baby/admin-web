@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyUserExceptionLogMapper">
+    
+    <resultMap type="MoneyUserExceptionLog" id="MoneyUserExceptionLogResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="riskReason"    column="risk_reason"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="deleteTime"    column="delete_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="operPerson"    column="oper_person"    />
+    </resultMap>
+
+    <sql id="selectMoneyUserExceptionLogVo">
+        select id, user_id, risk_reason, add_time, delete_time, update_time, oper_id, oper_person from money_user_exception_log
+    </sql>
+
+    <select id="selectMoneyUserExceptionLogList" parameterType="MoneyUserExceptionLog" resultMap="MoneyUserExceptionLogResult">
+        <include refid="selectMoneyUserExceptionLogVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="riskReason != null  and riskReason != ''"> and risk_reason = #{riskReason}</if>
+            <if test="addTime != null "> and add_time = #{addTime}</if>
+            <if test="deleteTime != null "> and delete_time = #{deleteTime}</if>
+            <if test="operId != null "> and oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''"> and oper_person = #{operPerson}</if>
+        </where>
+    </select>
+    
+    <select id="selectMoneyUserExceptionLogById" parameterType="Long" resultMap="MoneyUserExceptionLogResult">
+        <include refid="selectMoneyUserExceptionLogVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyUserExceptionLog" parameterType="MoneyUserExceptionLog" useGeneratedKeys="true" keyProperty="id">
+        insert into money_user_exception_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="riskReason != null and riskReason != ''">risk_reason,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="riskReason != null and riskReason != ''">#{riskReason},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyUserExceptionLog" parameterType="MoneyUserExceptionLog">
+        update money_user_exception_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="riskReason != null and riskReason != ''">risk_reason = #{riskReason},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyUserExceptionLogById" parameterType="Long">
+        delete from money_user_exception_log where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyUserExceptionLogByIds" parameterType="String">
+        delete from money_user_exception_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

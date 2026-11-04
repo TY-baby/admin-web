@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastRoomMapper">
+
+    <resultMap type="BroadcastRoom" id="BroadcastRoomResult">
+        <result property="roomId" column="room_id"/>
+        <result property="roomTitle" column="room_title"/>
+        <result property="roomPassword" column="room_password"/>
+        <result property="roomCover" column="room_cover"/>
+        <result property="roomBackground" column="room_background"/>
+        <result property="roomSort" column="room_sort"/>
+        <result property="roomActive" column="room_active"/>
+        <result property="roomNotice" column="room_notice"/>
+        <result property="guildId" column="guild_id"/>
+        <result property="labelId" column="label_id"/>
+        <result property="occupantId" column="occupant_id"/>
+        <result property="roomStatus" column="room_status"/>
+        <result property="roomType" column="room_type"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    <resultMap type="BroadcastRoomVo" id="BroadcastRoomVoObject">
+        <result property="roomId" column="room_id"/>
+        <result property="roomTitle" column="room_title"/>
+        <result property="roomPassword" column="room_password"/>
+        <result property="roomCover" column="room_cover"/>
+        <result property="roomBackground" column="room_background"/>
+        <result property="roomSort" column="room_sort"/>
+        <result property="roomActive" column="room_active"/>
+        <result property="roomNotice" column="room_notice"/>
+        <result property="occupantId" column="occupant_id"/>
+        <result property="guildId" column="guild_id"/>
+        <result property="labelId" column="label_id"/>
+        <result property="roomStatus" column="room_status"/>
+        <result property="roomType" column="room_type"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="specialValue" column="special_value"/>
+        <result property="labelName" column="label_name"/>
+        <result property="roomNotes" column="room_notes"/>
+        <result property="guildName" column="guild_name"/>
+        <result property="guildId" column="guild_id"/>
+        <result property="debutStatus" column="debut_status"/>
+
+    </resultMap>
+    <resultMap type="BroadcastRoomVo" extends="BroadcastRoomVoObject" id="BroadcastRoomVoResult">
+        <association property="map"
+                     javaType="HashMap"
+                     column="{ roomId = room_id }"
+                     select="com.feitu.broadcast.mapper.BroadcastRoomMapper.findByTotalAndTime"/>
+        <collection property="list" column="{roomId=room_id,debutLogId=debut_log_id}" javaType="java.util.List"
+                    ofType="BroadcastSerial"
+                    select="com.feitu.broadcast.mapper.BroadcastSerialMapper.findByRoomId">
+            <result property="serialId" column="serial_id"/>
+            <result property="roomId" column="room_id"/>
+            <result property="userId" column="user_id"/>
+            <result property="avatar" column="avatar"/>
+            <result property="dressUp" column="dress_up"/>
+            <result property="sex" column="sex"/>
+            <result property="serialStatus" column="serial_status"/>
+        </collection>
+    </resultMap>
+
+    <resultMap type="BroadcastRoomVo"  id="BroadcastRoomVoInfo">
+        <collection property="list" column="{roomId=room_id,debutLogId=debut_log_id}" javaType="java.util.List"
+                    ofType="BroadcastSerial"
+                    select="com.feitu.broadcast.mapper.BroadcastSerialMapper.findByRoomId">
+            <result property="serialId" column="serial_id"/>
+            <result property="roomId" column="room_id"/>
+            <result property="userId" column="user_id"/>
+            <result property="serialStatus" column="serial_status"/>
+        </collection>
+    </resultMap>
+
+
+    <sql id="selectBroadcastRoomVo">
+        select room_id, room_title, room_password, room_cover, room_background,room_sort,
+        room_active,room_notice, guild_id, label_id,room_status,
+        room_type, create_by, create_time, update_by, update_time,room_notes, del_flag,occupant_id from broadcast_room
+    </sql>
+
+    <select id="selectBroadcastRoomList" parameterType="BroadcastRoomDto" resultMap="BroadcastRoomVoResult">
+        <if test="debutStatus != null and debutStatus != '' ">SELECT * FROM(</if>
+        select
+        br.room_title,
+        br.room_id,
+        su.id user_id,
+        su.nick_name user_name,
+        (
+            SELECT bs.special_value FROM broadcast_room_special brs
+            LEFT JOIN broadcast_special bs
+            ON bs.special_id=brs.special_id
+            where brs.room_id=br.room_id and brs.use_status=1
+        ) as special_value,
+        bl.label_name,
+        br.room_background,
+        br.room_cover,
+        br.room_sort,
+        br.room_type,
+        br.create_time,
+        br.room_status,
+        br.room_inspect,
+        br.room_active,
+        br.room_brake,
+        br.room_notice,
+        br.room_password,
+        br.room_notes,
+        br.occupant_id,
+        bg.guild_name,
+        bg.guild_id,
+        (SELECT COUNT(1) FROM broadcast_collect where room_id=br.room_id) as fans,
+        (
+            CASE
+            WHEN (
+            SELECT COUNT(*) from broadcast_debut_log
+            where room_id=br.room_id and debut_status = '0' and end_time is null
+            )>0 THEN '0'
+            ELSE '1' END
+        ) AS debut_status,
+        (
+            SELECT debut_log_id
+            FROM broadcast_debut_log
+            WHERE room_id=br.room_id and debut_status = '0' and end_time is null
+        ) AS debut_log_id
+        from broadcast_room br
+        LEFT JOIN sys_user_information su on br.occupant_id=su.id
+        LEFT JOIN broadcast_guild bg on bg.guild_id=br.guild_id
+        LEFT JOIN broadcast_label bl on bl.label_id = br.label_id
+        left  join sys_user_app sua on sua.user_id=su.id
+        where sua.del_flag=0 and br.del_flag=0
+        <if test="userId != null  ">and su.id = #{userId}</if>
+        <if test="userName != null and userName != '' ">and su.nick_name like concat('%',#{userName},'%')</if>
+        <if test="roomTitle != null and roomTitle != '' ">and br.room_title like concat('%',#{roomTitle},'%')</if>
+        <if test="roomType != null and roomType != '' ">and br.room_type = #{roomType}</if>
+        <if test="roomStatus != null and  roomStatus != '' ">and br.room_status = #{roomStatus}</if>
+        <if test="guildId != null ">and bg.guild_id = #{guildId}</if>
+        <if test="labelId != null ">and br.label_id = #{labelId}</if>
+        <if test="roomId != null ">and br.room_id like concat('%',#{roomId},'%')</if>
+        <if test="roomInspect != null and roomInspect == 1 and roomType == 1 ">and br.room_inspect =
+            #{roomInspect}
+        </if>
+        <if test="roomInspect != null and roomInspect == 1 and roomType == 0 ">and br.room_inspect IN
+            (0,#{roomInspect})
+        </if>
+        <if test="roomInspect != null and roomInspect != 1 and roomInspect != '' ">and br.room_inspect IN
+            (0,2,#{roomInspect})
+        </if>
+        <if test="params != null and params != '' ">
+            <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != '' ">
+                and br.create_time between #{params.beginTime} and #{params.endTime}
+            </if>
+        </if>
+        <if test="debutStatus != null and debutStatus != '' ">
+            ) a where debut_status=#{debutStatus}
+            <if test="search != null and search != ''  ">
+                and CONCAT(room_title,room_id,user_id,user_name,label_name,room_notice) LIKE CONCAT('%',#{search},'%')
+            </if>
+        </if>
+        ORDER BY create_time DESC
+
+    </select>
+
+    <select id="findRoomInfo" parameterType="BroadcastRoomDto" resultMap="BroadcastRoomVoInfo">
+        select sui.id user_id,sui.nick_name user_name,sui.sex,sui.dress_up,sui.avatar,br.room_background,br.room_notice,br.room_id as room_id,bdl.debut_log_id as debut_log_id,
+        br.room_type ,br.room_title,
+        (
+            SELECT bs.special_value FROM broadcast_room_special brs
+            LEFT JOIN broadcast_special bs
+            ON bs.special_id=brs.special_id
+            where brs.room_id=br.room_id  and brs.use_status=1
+        ) as special_value
+        from broadcast_room br
+        LEFT JOIN sys_user_information sui on br.occupant_id=sui.id
+        LEFT JOIN broadcast_debut_log bdl on bdl.room_id=br.room_id
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0 and  bdl.end_time IS NULL
+        and bdl.debut_log_id is not NULL
+        <if test="roomId != null and roomId != '' ">and br.room_id = #{roomId}</if>
+        <if test="guildId != null and guildId != '' ">and br.guild_id = #{guildId}</if>
+        <if test="labelId != null and labelId != '' "> and br.label_id =#{labelId} ORDER BY RAND() LIMIT 1</if>
+        <if test="sex != null and sex != '' ">
+            and  br.room_type=1
+            <if test="sex == 1"> and sui.sex = #{sex}</if>
+            <if test="sex == 3"> and sui.sex = 0</if>
+            ORDER BY RAND() LIMIT 1
+        </if>
+
+    </select>
+
+    <select id="findByList" parameterType="BroadcastRoomDto" resultMap="BroadcastRoomVoResult">
+        SELECT br.room_title,br.room_id,br.room_active,br.room_cover,br.room_notice,su.sex,bdl.debut_log_id,br.guild_id
+        FROM  broadcast_room br
+        LEFT JOIN  broadcast_label bl
+        ON br.label_id=bl.label_id
+        LEFT JOIN broadcast_debut_log bdl
+        ON bdl.room_id=br.room_id
+        LEFT JOIN sys_user_information su
+        on br.occupant_id=su.id
+        LEFT JOIN (
+            SELECT
+            brs.room_id,
+            bs.special_value
+            FROM
+            broadcast_room_special brs
+            LEFT JOIN broadcast_special bs ON bs.special_id = brs.special_id
+            WHERE
+            brs.use_status = '1'
+        ) tomp ON tomp.room_id =br.room_id
+        left  join sys_user_app sua on sua.user_id=su.id
+        where sua.del_flag=0 and
+        bdl.debut_status=0
+        and bdl.end_time is null and br.room_id !=449660
+        <if test="labelId != null ">and bl.label_id=#{labelId}</if>
+        <if test="roomTitle != null and  roomTitle != '' ">and br.room_title = #{roomTitle}</if>
+        <if test="roomId != null and  roomId != '' ">and br.room_id = #{roomId}</if>
+        <if test="specialValue != null and  specialValue != '' ">and tomp.special_value like concat('%',#{specialValue},'%')</if>
+        <if test="roomType != null and  roomType != '' ">and br.room_type = #{roomType}</if>
+        <if test="guildId != null and  guildId != '' ">and br.guild_id = #{guildId}</if>
+        <if test="roomActive != null and  roomActive != '' "> ORDER BY br.room_active DESC,bdl.start_time DESC</if>
+    </select>
+    <select id="findByTotalAndTime" resultType="HashMap">
+        SELECT * FROM
+        (SELECT   start_time,room_id FROM  broadcast_debut_log WHERE end_time is null and debut_status=0 and room_id=#{roomId}) t
+        INNER JOIN
+        (select SUM(debut_income) as total,room_id from broadcast_debut_log WHERE  room_id = #{roomId} GROUP BY room_id ) e
+    </select>
+
+    <select id="selectBroadcastRoomByRozomId" parameterType="Long" resultMap="BroadcastRoomResult">
+        <include refid="selectBroadcastRoomVo"/>
+        where room_id = #{roomId}
+    </select>
+
+
+    <select id="checkBind" parameterType="BroadcastRoom" resultMap="BroadcastRoomResult">
+      select bs.special_value,brs.room_id from broadcast_room_special brs
+        LEFT JOIN broadcast_special bs
+        on brs.special_id=bs.special_id
+        where
+        brs.room_id=#{roomId}
+    </select>
+
+
+    <insert id="insertBroadcastRoom" parameterType="BroadcastRoomDto">
+        insert into broadcast_room
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">room_id,</if>
+            <if test="roomTitle != null">room_title,</if>
+            <if test="roomPassword != null">room_password,</if>
+            <if test="roomCover != null">room_cover,</if>
+            <if test="roomBackground != null">room_background,</if>
+            <if test="roomNotice != null">room_notice,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="roomType != null">room_type,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="occupantId != null">occupant_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">#{roomId},</if>
+            <if test="roomTitle != null">#{roomTitle},</if>
+            <if test="roomPassword != null">#{roomPassword},</if>
+            <if test="roomCover != null">#{roomCover},</if>
+            <if test="roomBackground != null">#{roomBackground},</if>
+            <if test="roomNotice != null">#{roomNotice},</if>
+            <if test="roomModelsId != null">#{roomModelsId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="roomType != null">#{roomType},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="occupantId != null">#{occupantId},</if>
+        </trim>
+    </insert>
+    <update id="updateBroadcastRoom" parameterType="BroadcastRoom">
+        update broadcast_room
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomTitle != null">room_title = #{roomTitle},</if>
+            <if test="roomPassword != null">room_password = #{roomPassword},</if>
+            <if test="roomCover != null">room_cover = #{roomCover},</if>
+            <if test="roomBackground != null">room_background = #{roomBackground},</if>
+            <if test="roomNotice != null">room_notice = #{roomNotice},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="roomType != null">room_type = #{roomType},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="occupantId != null">occupant_id = #{occupantId},</if>
+        </trim>
+        where room_id = #{roomId}
+    </update>
+
+    <delete id="deleteBroadcastRoomByRoomId" parameterType="Long">
+        delete from broadcast_room where room_id = #{roomId}
+    </delete>
+
+    <delete id="deleteBroadcastRoomByRoomIds" parameterType="String">
+        delete from broadcast_room where room_id in
+        <foreach item="roomId" collection="array" open="(" separator="," close=")">
+            #{roomId}
+        </foreach>
+        <if test="guildId != null and guildId = ''">guild_id = #{guildId},</if>
+    </delete>
+
+
+    <update id="changeState">
+        update broadcast_room set  room_active = #{roomActive}
+        where room_id=  #{roomId}
+    </update>
+    <update id="updateByIdDTO">
+        update broadcast_room
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomTitle != null and roomTitle !=''">room_title = #{roomTitle},</if>
+            <if test="occupantId != null">occupant_id = #{occupantId},</if>
+            <if test="roomPassword != null">room_password = #{roomPassword},</if>
+            <if test="roomCover != null and roomCover !=''">room_cover = #{roomCover},</if>
+            <if test="roomBackground != null and roomBackground != ''">room_background = #{roomBackground},</if>
+            <if test="roomSort != null">room_sort = #{roomSort},</if>
+            <if test="roomActive != null and roomActive != ''">room_active = #{roomActive},</if>
+            <if test="roomNotice != null and roomNotice != ''">room_notice = #{roomNotice},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="labelId != null">label_id = #{labelId},</if>
+            <if test="roomInspect != null and roomInspect != ''">room_inspect = #{roomInspect},</if>
+            <if test="roomStatus != null and roomStatus != ''">room_status = #{roomStatus},</if>
+            <if test="roomType != null and roomType != ''">room_type = #{roomType},</if>
+            <if test="roomBrake != null and roomBrake != ''">room_brake = #{roomBrake},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where room_id = #{roomId}
+    </update>
+
+    <select id="checkRole" resultType="long">
+        select occupant_id from broadcast_room  WHERE  occupant_id =  #{userId}  and room_id = #{roomId}
+        UNION
+        SELECT bra.user_id from broadcast_role_arrange bra
+        LEFT JOIN broadcast_room_role brr on brr.room_role_id=bra.role_id
+        where bra.user_id= #{userId}   and  bra.room_id=#{roomId}   and brr.room_role_key=#{roomRoleKey}
+
+    </select>
+    <select id="getLiveStatus" resultMap="BroadcastRoomVoObject">
+        SELECT br.room_title,br.room_id,br.occupant_id user_id FROM broadcast_debut_log bdl
+                                      LEFT JOIN broadcast_room br
+                                                on bdl.room_id=br.room_id
+        where bdl.end_time is null and bdl.debut_status='0' and br.occupant_id in
+        <foreach item="userId" collection="userIds" open="(" separator="," close=")"> #{userId}</foreach>
+        UNION
+        SELECT br.room_title,br.room_id, bs.user_id FROM broadcast_serial bs
+                                      LEFT JOIN broadcast_room br
+                                                on bs.room_id=br.room_id
+        where bs.user_id in
+        <foreach item="userId" collection="userIds" open="(" separator="," close=")"> #{userId}</foreach>
+    </select>
+    <select id="getUserInfo" parameterType="list" resultMap="BroadcastRoomVoObject">
+        select   sui.avatar,  sui.dress_up,  sui.id   sui.user_id,  sui.nick_name user_name,  sui.wealth_grade,  sui.charm_grade
+        from sys_user_information sui
+        left  join sys_user_app sua on sua.user_id=sui.id
+        where sua.del_flag=0
+       <if test="userIds != null ">   and  sui.id IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">#{userId}</foreach>
+       </if>
+    </select>
+    <select id="countByActive" resultType="int">
+        select COUNT(*) from broadcast_room where room_active='1'
+    </select>
+    <select id="roomRole" resultType="java.lang.Integer">
+        select count(*) from broadcast_role_arrange where room_id =#{roomId} and user_id =#{userId} and role_id =1
+    </select>
+</mapper>

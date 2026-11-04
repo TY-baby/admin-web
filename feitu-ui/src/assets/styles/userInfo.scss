@@ -1,0 +1,22 @@
+.left-img {
+  display: grid;
+  place-items: center;
+  float: left;
+  width: 50%; /* 调整 div 宽度以适应你的布局需求 */
+  height: 100%; /* 调整 div 高度以适应你的布局需求 */
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  transform: translate(-85%, -50%);
+}
+
+.right-desc {
+  float: right;
+  width: 50%;
+}
+.li-txt {
+  display: flex;
+  justify-content: flex-start;
+  place-items: center;
+  font-size: 12px;
+}

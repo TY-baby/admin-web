@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyRoomRewardsMapper">
+    
+    <resultMap type="MoneyRoomRewards" id="MoneyRoomRewardsResult">
+        <result property="id"    column="id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="guildId"    column="guild_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="dailyRewards"    column="daily_rewards"    />
+        <result property="totalDailyRewards"    column="total_daily_rewards"    />
+        <result property="cycleValidRevenue"    column="cycle_valid_revenue"    />
+        <result property="cycleReturnPoint"    column="cycle_return_point"    />
+        <result property="cycleRewards"    column="cycle_rewards"    />
+        <result property="totalRewards"    column="total_rewards"    />
+        <result property="time"    column="time"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="oper"    column="oper"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="editTime"    column="edit_time"    />
+    </resultMap>
+
+    <sql id="selectMoneyRoomRewardsVo">
+        select id, room_id, guild_id, user_id, start_time, end_time, daily_rewards, total_daily_rewards, cycle_valid_revenue, cycle_return_point, cycle_rewards, total_rewards, time, approval_status, oper, oper_id, edit_time from broadcast_room_rewards
+    </sql>
+
+    <select id="selectMoneyRoomRewardsList" parameterType="MoneyRoomRewards" resultMap="MoneyRoomRewardsResult">
+        <include refid="selectMoneyRoomRewardsVo"/>
+        <where>  
+            <if test="roomId != null "> and room_id = #{roomId}</if>
+            <if test="guildId != null "> and guild_id = #{guildId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="startTime != null  and startTime != ''"> and start_time = #{startTime}</if>
+            <if test="endTime != null  and endTime != ''"> and end_time = #{endTime}</if>
+            <if test="totalDailyRewards != null "> and total_daily_rewards = #{totalDailyRewards}</if>
+            <if test="cycleValidRevenue != null "> and cycle_valid_revenue = #{cycleValidRevenue}</if>
+            <if test="cycleReturnPoint != null "> and cycle_return_point = #{cycleReturnPoint}</if>
+            <if test="cycleRewards != null "> and cycle_rewards = #{cycleRewards}</if>
+            <if test="totalRewards != null "> and total_rewards = #{totalRewards}</if>
+            <if test="time != null  and time != ''"> and time = #{time}</if>
+            <if test="approvalStatus != null "> and approval_status = #{approvalStatus}</if>
+            <if test="oper != null  and oper != ''"> and oper = #{oper}</if>
+            <if test="operId != null "> and oper_id = #{operId}</if>
+            <if test="editTime != null  and editTime != ''"> and edit_time = #{editTime}</if>
+        </where>
+        ORDER BY time DESC
+    </select>
+    
+    <select id="selectMoneyRoomRewardsById" parameterType="Long" resultMap="MoneyRoomRewardsResult">
+        <include refid="selectMoneyRoomRewardsVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectGuildIdByAppId" resultType="java.lang.Long">
+        SELECT
+            a.user_app_id
+        FROM
+            broadcast_guild b
+                LEFT JOIN sys_back_connect_app a ON b.user_id = a.user_id
+        WHERE
+            b.guild_type = 1
+          AND a.del_flag = 0
+          AND guild_id = #{guildId}
+    </select>
+
+    <insert id="insertMoneyRoomRewards" parameterType="MoneyRoomRewards" useGeneratedKeys="true" keyProperty="id">
+        insert into broadcast_room_rewards
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">room_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="dailyRewards != null">daily_rewards,</if>
+            <if test="totalDailyRewards != null">total_daily_rewards,</if>
+            <if test="cycleValidRevenue != null">cycle_valid_revenue,</if>
+            <if test="cycleReturnPoint != null">cycle_return_point,</if>
+            <if test="cycleRewards != null">cycle_rewards,</if>
+            <if test="totalRewards != null">total_rewards,</if>
+            <if test="time != null">time,</if>
+            <if test="approvalStatus != null">approval_status,</if>
+            <if test="oper != null">oper,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="editTime != null">edit_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">#{roomId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="dailyRewards != null">#{dailyRewards},</if>
+            <if test="totalDailyRewards != null">#{totalDailyRewards},</if>
+            <if test="cycleValidRevenue != null">#{cycleValidRevenue},</if>
+            <if test="cycleReturnPoint != null">#{cycleReturnPoint},</if>
+            <if test="cycleRewards != null">#{cycleRewards},</if>
+            <if test="totalRewards != null">#{totalRewards},</if>
+            <if test="time != null">#{time},</if>
+            <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="oper != null">#{oper},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="editTime != null">#{editTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyRoomRewards" parameterType="MoneyRoomRewards">
+        update broadcast_room_rewards
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="dailyRewards != null">daily_rewards = #{dailyRewards},</if>
+            <if test="totalDailyRewards != null">total_daily_rewards = #{totalDailyRewards},</if>
+            <if test="cycleValidRevenue != null">cycle_valid_revenue = #{cycleValidRevenue},</if>
+            <if test="cycleReturnPoint != null">cycle_return_point = #{cycleReturnPoint},</if>
+            <if test="cycleRewards != null">cycle_rewards = #{cycleRewards},</if>
+            <if test="totalRewards != null">total_rewards = #{totalRewards},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="oper != null">oper = #{oper},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="editTime != null">edit_time = #{editTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyRoomRewardsById" parameterType="Long">
+        delete from broadcast_room_rewards where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyRoomRewardsByIds" parameterType="String">
+        delete from broadcast_room_rewards where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

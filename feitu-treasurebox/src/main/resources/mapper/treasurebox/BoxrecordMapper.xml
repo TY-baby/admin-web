@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.BoxrecordMapper">
+
+    <resultMap type="Boxrecord" id="BoxrecordResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="anchorId"    column="anchor_id"    />
+        <result property="liveRoomId"    column="live_room_id"    />
+        <result property="liveRoomAccount"    column="live_room_account"    />
+        <result property="treasureboxId"    column="treasurebox_id"    />
+        <result property="treasureboxPrice"    column="treasurebox_price"    />
+        <result property="boxPic"    column="box_pic"    />
+        <result property="boxgiftId"    column="boxgift_id"    />
+        <result property="giftName"    column="gift_name"    />
+        <result property="giftPic"    column="gift_pic"    />
+        <result property="giftPrice"    column="gift_price"    />
+        <result property="drawTime"    column="draw_time"    />
+    </resultMap>
+
+    <sql id="selectBoxrecordVo">
+        select id, user_id, anchor_id, live_room_id, live_room_account, treasurebox_id, treasurebox_price, box_pic, boxgift_id, gift_name, gift_pic, gift_price, draw_time from feitu_boxrecord
+    </sql>
+
+    <!--查询抽奖记录列表-->
+    <select id="selectBoxrecordList" resultMap="BoxrecordListMap">
+        SELECT
+        sui.nick_name suinickname,
+        fb.id fbId,
+        fb.user_id fbuserId,
+        fb.anchor_id fbanchorId,
+        fb.live_room_id fbroomId,
+        fb.live_room_account fbroomaccount,
+        fb.treasurebox_id fbboxId,
+        fb.treasurebox_price fbboxprice,
+        fb.box_pic fbboxpic,
+        fb.boxgift_id fbgiftId,
+        fb.gift_name fbgiftname,
+        fb.gift_pic fbgiftpic,
+        fb.gift_price fbgiftprice,
+        fb.draw_time fbtime,
+        ft.box_name ftboxname
+        FROM
+        feitu_boxrecord fb
+        LEFT JOIN sys_user_information sui ON sui.id = fb.user_id
+        LEFT JOIN feitu_treasurebox ft ON fb.treasurebox_id = ft.id
+        <where>
+            <if test="id != null">
+                and fb.id = #{id}
+            </if>
+            <if test="liveRoomId != null">
+                and fb.live_room_id = #{liveRoomId}
+            </if>
+            <if test="userId != null and userId != ''">
+                and fb.user_id = #{userId}
+            </if>
+            <if test="treasureboxPrice != null and treasureboxPrice != ''">
+                and fb.treasurebox_price = #{treasureboxPrice}
+            </if>
+            <if test="boxgiftId != null">
+                and fb.boxgift_id = #{boxgiftId}
+            </if>
+            <if test="giftName != null">
+                and fb.gift_name = #{giftName}
+            </if>
+            <if test="treasureboxId != null">
+                and fb.treasurebox_id = #{treasureboxId}
+            </if>
+            <if test="giftPrice != null">
+                and fb.gift_price = #{giftPrice}
+            </if>
+            <if test="drawTime != null">
+                and fb.draw_time = #{drawTime}
+            </if>
+        </where>
+        ORDER BY fb.draw_time DESC
+    </select>
+
+    <!--查询抽奖记录-->
+    <select id="selectBoxrecordById" parameterType="Long" resultMap="BoxrecordResult">
+        <include refid="selectBoxrecordVo"/>
+        where id = #{id}
+    </select>
+
+    <!--根据用户id查询记录，待用-->
+    <select id="selectBoxrecordByUserId" resultType="com.feitu.treasurebox.domain.Boxrecord">
+        SELECT * FROM feitu_boxrecord
+        WHERE user_id = #{userId}
+        AND draw_time  &lt; NOW()
+        ORDER BY draw_time DESC
+    </select>
+
+    <!--用户宝箱抽奖记录查询-->
+    <select id="getBoxrecord" resultMap="boxrecordMap">
+        SELECT
+            fb.id fbId,
+            fb.draw_time fbdt,
+            sua.user_id suaId,
+            sua.user_name suausername,
+            ftb.id ftbId,
+            ftb.treasurebox_level ftbtl,
+            gg.id ggId,
+            gg.gift_name gname,
+            gg.gift_diamond ggd,
+            br.room_id brrId
+        FROM
+            feitu_boxrecord fb
+                LEFT JOIN sys_user_app sua ON fb.user_id = sua.user_id
+                LEFT JOIN feitu_treasurebox ftb ON fb.treasurebox_id = ftb.id
+                LEFT JOIN gift_gift gg ON fb.boxgift_id = gg.id
+                LEFT JOIN broadcast_room br ON br.room_id = fb.live_room_id
+        WHERE
+            fb.user_id = #{userId}
+        ORDER BY
+            fb.draw_time DESC
+    </select>
+
+    <!--宝箱抽奖历史记录营收比-->
+    <select id="treasureboxRevenueRatioHistory" resultType="com.feitu.treasurebox.domain.TreasureboxResultVO">
+        SELECT SUM(treasurebox_price) consumption, SUM(gift_price) prizeCurrency
+        FROM feitu_boxrecord
+    </select>
+
+    <!--宝箱抽奖历史记录营收比-->
+    <select id="treasureboxRevenueRatioNow" resultType="com.feitu.treasurebox.domain.TreasureboxResultVO">
+        SELECT SUM(treasurebox_price) consumption, SUM(gift_price) prizeCurrency
+        FROM feitu_boxrecord
+        WHERE DATE (draw_time) = CURDATE()
+    </select>
+
+    <!--新增抽奖记录-->
+    <insert id="insertBoxrecord" parameterType="com.feitu.treasurebox.domain.Boxrecord" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_boxrecord
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="liveRoomId != null">live_room_id,</if>
+            <if test="liveRoomAccount != null">live_room_account,</if>
+            <if test="treasureboxId != null">treasurebox_id,</if>
+            <if test="treasureboxPrice != null">treasurebox_price,</if>
+            <if test="boxPic != null">box_pic,</if>
+            <if test="boxgiftId != null">boxgift_id,</if>
+            <if test="giftName != null">gift_name,</if>
+            <if test="giftPic != null">gift_pic,</if>
+            <if test="giftPrice != null">gift_price,</if>
+            <if test="drawTime != null">draw_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="anchorId != null">#{id},</if>
+            <if test="liveRoomId != null">#{liveRoomId},</if>
+            <if test="liveRoomAccount != null">#{liveRoomAccount},</if>
+            <if test="treasureboxId != null">#{treasureboxId},</if>
+            <if test="treasureboxPrice != null">#{treasureboxPrice},</if>
+            <if test="boxPic != null">#{boxPic},</if>
+            <if test="boxgiftId != null">#{boxgiftId},</if>
+            <if test="giftName != null">#{giftName},</if>
+            <if test="giftPic != null">#{giftPic},</if>
+            <if test="giftPrice != null">#{giftPrice},</if>
+            <if test="drawTime != null">#{drawTime},</if>
+        </trim>
+    </insert>
+
+    <!--修改抽奖记录-->
+    <update id="updateBoxrecord" parameterType="Boxrecord">
+        update feitu_boxrecord
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="liveRoomId != null">live_room_id = #{liveRoomId},</if>
+            <if test="liveRoomAccount != null">live_room_account = #{liveRoomAccount},</if>
+            <if test="treasureboxId != null">treasurebox_id = #{treasureboxId},</if>
+            <if test="treasureboxPrice != null">treasurebox_price = #{treasureboxPrice},</if>
+            <if test="boxPic != null">box_pic = #{boxPic},</if>
+            <if test="boxgiftId != null">boxgift_id = #{boxgiftId},</if>
+            <if test="giftName != null">gift_name = #{giftName},</if>
+            <if test="giftPic != null">gift_pic = #{giftPic},</if>
+            <if test="giftPrice != null">gift_price = #{giftPrice},</if>
+            <if test="drawTime != null">draw_time = #{drawTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--删除抽奖记录-->
+    <delete id="deleteBoxrecordById" parameterType="Long">
+        delete from feitu_boxrecord where id = #{id}
+    </delete>
+
+    <!--批量删除抽奖记录-->
+    <delete id="deleteBoxrecordByIds" parameterType="String">
+        delete from feitu_boxrecord where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--自定义映射-->
+    <!--用户宝箱抽奖记录查询-->
+    <resultMap id="boxrecordMap" type="Boxrecord">
+        <id column="fbId" property="id"></id>
+        <result column="fbdt" property="drawTime"></result>
+        <association property="userApp" javaType="sysUserApp">
+            <id column="suaId" property="userId"></id>
+            <result column="suausername" property="userName"></result>
+        </association>
+        <association property="treasurebox" javaType="treasurebox">
+            <id column="ftbId" property="id"></id>
+            <result column="ftbtl" property="treasureboxLevel"></result>
+        </association>
+        <association property="giftGift" javaType="giftGift">
+            <id column="ggId" property="id"></id>
+            <result column="gname" property="giftName"></result>
+            <result column="ggd" property="giftDiamond"></result>
+        </association>
+        <association property="broadcastRoom" javaType="BroadcastRoom">
+            <id column="brrId" property="roomId"></id>
+        </association>
+    </resultMap>
+
+    <!--查询抽奖记录列表-->
+    <resultMap id="BoxrecordListMap" type="com.feitu.treasurebox.domain.Boxrecord">
+        <id column="fbId" property="id"></id>
+        <result column="fbuserId" property="userId"></result>
+        <result column="fbanchorId" property="anchorId"></result>
+        <result column="fbroomId" property="liveRoomId"></result>
+        <result column="fbroomaccount" property="liveRoomAccount"></result>
+        <result column="fbboxId" property="treasureboxId"></result>
+        <result column="fbboxprice" property="treasureboxPrice"></result>
+        <result column="fbboxpic" property="boxPic"></result>
+        <result column="fbgiftId" property="boxgiftId"></result>
+        <result column="fbgiftname" property="giftName"></result>
+        <result column="fbgiftpic" property="giftPic"></result>
+        <result column="fbgiftprice" property="giftPrice"></result>
+        <result column="fbtime" property="drawTime"></result>
+        <association property="sysUserInformation" javaType="com.feitu.common.core.domain.entity.SysUserInformation">
+            <result column="suinickname" property="nickName"></result>
+        </association>
+        <association property="treasurebox" javaType="com.feitu.treasurebox.domain.Treasurebox">
+            <result column="ftboxname" property="boxName"></result>
+        </association>
+    </resultMap>
+</mapper>

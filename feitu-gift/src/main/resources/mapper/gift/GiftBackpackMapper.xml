@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.gift.mapper.GiftBackpackMapper">
+
+    <resultMap type="GiftBackpack" id="GiftBackpackResult">
+        <result property="id"    column="id"/>
+        <result property="userId"    column="user_id"/>
+        <result property="giftId"    column="gift_id"/>
+        <result property="giftName" column="gift_name"/>
+        <result property="giftLittlePicture" column="gift_little_picture"/>
+        <result property="giftPicture" column="gift_picture"/>
+        <result property="giftNum"    column="gift_num"/>
+        <result property="isDelete"    column="is_delete"/>
+        <result property="operId"    column="oper_id"/>
+        <result property="operPerson"    column="oper_person"/>
+        <result property="operTime"    column="oper_time"/>
+        <result property="createdTime"    column="created_time"/>
+        <result property="updatedTime"    column="updated_time"/>
+    </resultMap>
+
+    <sql id="selectGiftBackpackVo">
+        select id, user_id, gift_id, gift_num, is_delete, oper_id, oper_person, oper_time, created_time, updated_time,expire_time from gift_backpack
+    </sql>
+
+    <select id="selectGiftBackpackList" parameterType="GiftBackpack" resultMap="GiftBackpackResult">
+        <include refid="selectGiftBackpackVo"/>
+        <where>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="giftId != null "> and gift_id = #{giftId}</if>
+            <if test="giftNum != null "> and gift_num = #{giftNum}</if>
+            <if test="isDelete != null "> and is_delete = #{isDelete}</if>
+            <if test="operId != null "> and oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''"> and oper_person = #{operPerson}</if>
+            <if test="operTime != null "> and oper_time = #{operTime}</if>
+            <if test="createdTime != null "> and created_time = #{createdTime}</if>
+            <if test="updatedTime != null "> and updated_time = #{updatedTime}</if>
+        </where>
+    </select>
+
+    <select id="selectGiftBackpackById" parameterType="Long" resultMap="GiftBackpackResult">
+        <include refid="selectGiftBackpackVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectUserBack" resultType="com.feitu.common.domain.GiftGiftForm">
+        select b.id id,
+                g.id giftId,
+               g.gift_name giftName,
+               g.gift_diamond giftDiamond,
+               g.gift_gray_picture giftGrayPicture,
+               g.gift_little_picture giftLittlePicture,
+               g.gift_picture giftPicture,
+               b.gift_num giftNumber
+        from gift_backpack b left join gift_gift g on b.gift_id = g.id where b.user_id = #{userId} and b.gift_num >0
+    </select>
+    <select id="selectGift" resultMap="GiftBackpackResult">
+        <include refid="selectGiftBackpackVo"></include>
+         where user_id =#{userId} and gift_id=#{giftId}
+    </select>
+
+    <insert id="insertGiftBackpack" parameterType="GiftBackpack" useGeneratedKeys="true" keyProperty="id">
+        insert into gift_backpack
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="giftId != null">gift_id,</if>
+            <if test="giftNum != null">gift_num,</if>
+            <if test="isDelete != null">is_delete,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+            <if test="operTime != null">oper_time,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="giftId != null">#{giftId},</if>
+            <if test="giftNum != null">#{giftNum},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+            <if test="operTime != null">#{operTime},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGiftBackpack" parameterType="GiftBackpack">
+        update gift_backpack
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="giftId != null">gift_id = #{giftId},</if>
+            <if test="giftNum != null">gift_num = #{giftNum},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+            <if test="operTime != null">oper_time = #{operTime},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="updateUserBack">
+        update gift_backpack set gift_num = gift_num - #{giftNum} where id = #{id}
+    </update>
+
+    <update id="deleteGiftBackpackById" parameterType="Long">
+        update gift_backpack set is_delete = #{isDelete} where id = #{id}
+    </update>
+
+    <update id="deleteGiftBackpackByIds" parameterType="String">
+        update gift_backpack set is_delete = #{isDelete} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

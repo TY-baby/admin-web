@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.board.mapper.BoardWeeklyMapper">
+    
+    <resultMap type="BoardWeekly" id="BoardWeeklyResult">
+        <result property="id"    column="id"    />
+        <result property="startDate"    column="start_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="boardData"    column="board_data"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <sql id="selectBoardWeeklyVo">
+        select id, start_date, end_date, board_data, add_time, type from board_weekly
+    </sql>
+
+    <select id="selectBoardWeeklyList" parameterType="BoardWeekly" resultMap="BoardWeeklyResult">
+        <include refid="selectBoardWeeklyVo"/>
+        <where>  
+            <if test="startDate != null "> and start_date = #{startDate}</if>
+            <if test="endDate != null "> and end_date = #{endDate}</if>
+            <if test="boardData != null  and boardData != ''"> and JSON_SEARCH(board_data, 'one', #{boardData}) IS NOT NULL</if>
+            <if test="type != null "> and type = #{type}</if>
+        </where>
+        order by `start_date` DESC
+    </select>
+    
+    <select id="selectBoardWeeklyById" parameterType="Long" resultMap="BoardWeeklyResult">
+        <include refid="selectBoardWeeklyVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertBoardWeekly" parameterType="BoardWeekly" useGeneratedKeys="true" keyProperty="id">
+        insert into board_weekly
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="boardData != null">board_data,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="type != null">type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="boardData != null">#{boardData},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBoardWeekly" parameterType="BoardWeekly">
+        update board_weekly
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="boardData != null">board_data = #{boardData},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="type != null">type = #{type},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBoardWeeklyById" parameterType="Long">
+        delete from board_weekly where id = #{id}
+    </delete>
+
+    <delete id="deleteBoardWeeklyByIds" parameterType="String">
+        delete from board_weekly where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

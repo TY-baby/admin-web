@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastCareMapper">
+    
+    <resultMap type="BroadcastCare" id="BroadcastCareResult">
+        <result property="careId"    column="care_id"    />
+        <result property="fansId"    column="fans_id"    />
+        <result property="anchorId"    column="anchor_id"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectBroadcastCareVo">
+        select care_id, fans_id, anchor_id, create_time from broadcast_care
+    </sql>
+
+    <select id="selectBroadcastCareList" parameterType="BroadcastCare" resultMap="BroadcastCareResult">
+        <include refid="selectBroadcastCareVo"/>
+        <where>  
+            <if test="fansId != null "> and fans_id = #{fansId}</if>
+            <if test="anchorId != null "> and anchor_id = #{anchorId}</if>
+        </where>
+    </select>
+    
+    <select id="selectBroadcastCareByCareId" parameterType="Long" resultMap="BroadcastCareResult">
+        <include refid="selectBroadcastCareVo"/>
+        where care_id = #{careId}
+    </select>
+        
+    <insert id="insertBroadcastCare" parameterType="BroadcastCare">
+        insert into broadcast_care
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="careId != null">care_id,</if>
+            <if test="fansId != null">fans_id,</if>
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="careId != null">#{careId},</if>
+            <if test="fansId != null">#{fansId},</if>
+            <if test="anchorId != null">#{anchorId},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBroadcastCare" parameterType="BroadcastCare">
+        update broadcast_care
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fansId != null">fans_id = #{fansId},</if>
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where care_id = #{careId}
+    </update>
+
+    <delete id="deleteBroadcastCareByCareId" parameterType="Long">
+        delete from broadcast_care where care_id = #{careId}
+    </delete>
+
+    <delete id="deleteBroadcastCareByCareIds" parameterType="String">
+        delete from broadcast_care where care_id in 
+        <foreach item="careId" collection="array" open="(" separator="," close=")">
+            #{careId}
+        </foreach>
+    </delete>
+</mapper>

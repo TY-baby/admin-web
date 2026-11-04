@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyTransferRecordsAlipayMapper">
+    
+    <resultMap type="MoneyTransferRecordsAlipay" id="MoneyTransferRecordsAlipayResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="outBizNo"    column="out_biz_no"    />
+        <result property="payFundOrderId"    column="pay_fund_order_id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="status"    column="status"    />
+        <result property="transAmount"    column="trans_amount"    />
+        <result property="identityType"    column="identity_type"    />
+        <result property="account"    column="account"    />
+        <result property="name"    column="name"    />
+        <result property="transDate"    column="trans_date"    />
+        <result property="responseBody"    column="response_body"    />
+        <result property="oper"    column="oper"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="editTime"    column="edit_time"    />
+        <result property="commitTime"    column="add_time"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectMoneyTransferRecordsAlipayVo">
+        select id, user_id, out_biz_no, pay_fund_order_id, order_id, status, trans_amount, identity_type, account, name, trans_date, response_body, oper, oper_id, edit_time, add_time, add_time, update_time from money_transfer_records
+    </sql>
+
+    <select id="selectMoneyTransferRecordsAlipayList" parameterType="MoneyTransferRecordsAlipay" resultMap="MoneyTransferRecordsAlipayResult">
+        <include refid="selectMoneyTransferRecordsAlipayVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="outBizNo != null  and outBizNo != ''"> and out_biz_no = #{outBizNo}</if>
+            <if test="payFundOrderId != null  and payFundOrderId != ''"> and pay_fund_order_id = #{payFundOrderId}</if>
+            <if test="orderId != null  and orderId != ''"> and order_id = #{orderId}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="transAmount != null  and transAmount != ''"> and trans_amount = #{transAmount}</if>
+            <if test="identityType != null  and identityType != ''"> and identity_type = #{identityType}</if>
+            <if test="account != null  and account != ''"> and account = #{account}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="transDate != null "> and trans_date = #{transDate}</if>
+            <if test="responseBody != null  and responseBody != ''"> and response_body = #{responseBody}</if>
+            <if test="oper != null  and oper != ''"> and oper = #{oper}</if>
+            <if test="operId != null "> and oper_id = #{operId}</if>
+            <if test="editTime != null "> and edit_time = #{editTime}</if>
+            <if test="commitTime != null "> and add_time = #{commitTime}</if>
+        </where>
+        ORDER BY add_time DESC
+    </select>
+    
+    <select id="selectMoneyTransferRecordsAlipayById" parameterType="Long" resultMap="MoneyTransferRecordsAlipayResult">
+        <include refid="selectMoneyTransferRecordsAlipayVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyTransferRecordsAlipay" parameterType="MoneyTransferRecordsAlipay" useGeneratedKeys="true" keyProperty="id">
+        insert into money_transfer_records
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="outBizNo != null and outBizNo != ''">out_biz_no,</if>
+            <if test="payFundOrderId != null">pay_fund_order_id,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="transAmount != null and transAmount != ''">trans_amount,</if>
+            <if test="identityType != null and identityType != ''">identity_type,</if>
+            <if test="account != null and account != ''">account,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="transDate != null">trans_date,</if>
+            <if test="responseBody != null">response_body,</if>
+            <if test="oper != null">oper,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="editTime != null">edit_time,</if>
+            <if test="commitTime != null">add_time,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="outBizNo != null and outBizNo != ''">#{outBizNo},</if>
+            <if test="payFundOrderId != null">#{payFundOrderId},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="transAmount != null and transAmount != ''">#{transAmount},</if>
+            <if test="identityType != null and identityType != ''">#{identityType},</if>
+            <if test="account != null and account != ''">#{account},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="transDate != null">#{transDate},</if>
+            <if test="responseBody != null">#{responseBody},</if>
+            <if test="oper != null">#{oper},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="editTime != null">#{editTime},</if>
+            <if test="commitTime != null">#{commitTime},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyTransferRecordsAlipay" parameterType="MoneyTransferRecordsAlipay">
+        update money_transfer_records
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="outBizNo != null and outBizNo != ''">out_biz_no = #{outBizNo},</if>
+            <if test="payFundOrderId != null">pay_fund_order_id = #{payFundOrderId},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="transAmount != null and transAmount != ''">trans_amount = #{transAmount},</if>
+            <if test="identityType != null and identityType != ''">identity_type = #{identityType},</if>
+            <if test="account != null and account != ''">account = #{account},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="transDate != null">trans_date = #{transDate},</if>
+            <if test="responseBody != null">response_body = #{responseBody},</if>
+            <if test="oper != null">oper = #{oper},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="editTime != null">edit_time = #{editTime},</if>
+            <if test="commitTime != null">add_time = #{commitTime},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyTransferRecordsAlipayById" parameterType="Long">
+        delete from money_transfer_records where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyTransferRecordsAlipayByIds" parameterType="String">
+        delete from money_transfer_records where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

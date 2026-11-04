@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.audio.mapper.FeituAudioMapper">
+
+    <resultMap type="FeituAudio" id="FeituAudioResult">
+        <result property="audioId"    column="audio_id"    />
+        <result property="audioImg"    column="audio_img"    />
+        <result property="audioTitle"    column="audio_title"    />
+        <result property="audioKindId"    column="audio_kind_id"    />
+        <result property="audioDescribe"    column="audio_describe"    />
+        <result property="audioCreateTime"    column="audio_create_time"    />
+        <result property="audioTime"    column="audio_time"    />
+        <result property="audioStatus"    column="audio_status"    />
+        <result property="isDelete"    column="is_delete"    />
+        <result property="userId"    column="user_id"    />
+        <result property="audioPath"    column="audio_path"    />
+    </resultMap>
+
+    <sql id="selectFeituAudioVo">
+        select audio_id, audio_img, audio_title, audio_kind_id, audio_describe, audio_create_time, audio_time, audio_status, is_delete,user_id,audio_path from feitu_audio
+    </sql>
+
+    <select id="selectFeituAudioList" parameterType="FeituAudio" resultMap="FeituAudioResult">
+        <include refid="selectFeituAudioVo"/>
+        <where>
+            <if test="audioImg != null  and audioImg != ''"> and audio_img = #{audioImg}</if>
+            <if test="audioTitle != null  and audioTitle != ''"> and audio_title = #{audioTitle}</if>
+            <if test="audioKindId != null "> and audio_kind_id = #{audioKindId}</if>
+            <if test="audioDescribe != null  and audioDescribe != ''"> and audio_describe = #{audioDescribe}</if>
+            <if test="audioCreateTime != null "> and audio_create_time = #{audioCreateTime}</if>
+            <if test="audioTime != null "> and audio_time = #{audioTime}</if>
+            <if test="audioStatus != null "> and audio_status = #{audioStatus}</if>
+            <if test="isDelete != null "> and is_delete = #{isDelete}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="audioPath != null and audioPath != ''"> and audio_path = #{audioPath}</if>
+        </where>
+        order by audio_create_time desc
+    </select>
+
+    <select id="selectFeituAudioByAudioId" parameterType="Long" resultMap="FeituAudioResult">
+        <include refid="selectFeituAudioVo"/>
+        where audio_id = #{audioId}
+    </select>
+    <select id="selectAudioListId" resultType="java.lang.Long">
+        select audio_id from feitu_audio where user_id =637630810 and audio_status = 1 and is_delete = 1 ORDER BY audio_create_time desc;
+    </select>
+
+    <insert id="insertFeituAudio" parameterType="FeituAudio" useGeneratedKeys="true" keyProperty="audioId">
+        insert into feitu_audio
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="audioImg != null">audio_img,</if>
+            <if test="audioTitle != null">audio_title,</if>
+            <if test="audioKindId != null">audio_kind_id,</if>
+            <if test="audioDescribe != null">audio_describe,</if>
+            <if test="audioCreateTime != null">audio_create_time,</if>
+            <if test="audioTime != null">audio_time,</if>
+            <if test="audioStatus != null">audio_status,</if>
+            <if test="isDelete != null">is_delete,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="audioPath != null and audioPath !=''">audio_path,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="audioImg != null">#{audioImg},</if>
+            <if test="audioTitle != null">#{audioTitle},</if>
+            <if test="audioKindId != null">#{audioKindId},</if>
+            <if test="audioDescribe != null">#{audioDescribe},</if>
+            <if test="audioCreateTime != null">#{audioCreateTime},</if>
+            <if test="audioTime != null">#{audioTime},</if>
+            <if test="audioStatus != null">#{audioStatus},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="audioPath != null and audioPath !=''">#{audioPath},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFeituAudio" parameterType="FeituAudio">
+        update feitu_audio
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="audioImg != null">audio_img = #{audioImg},</if>
+            <if test="audioTitle != null">audio_title = #{audioTitle},</if>
+            <if test="audioKindId != null">audio_kind_id = #{audioKindId},</if>
+            <if test="audioDescribe != null">audio_describe = #{audioDescribe},</if>
+            <if test="audioCreateTime != null">audio_create_time = #{audioCreateTime},</if>
+            <if test="audioTime != null">audio_time = #{audioTime},</if>
+            <if test="audioStatus != null">audio_status = #{audioStatus},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="audioPath != null and audioPath !=''">audio_path = #{audioPath},</if>
+        </trim>
+        where audio_id = #{audioId}
+    </update>
+
+    <delete id="deleteFeituAudioByAudioId" parameterType="Long">
+        delete from feitu_audio where audio_id = #{audioId}
+    </delete>
+
+    <delete id="deleteFeituAudioByAudioIds" parameterType="String">
+        delete from feitu_audio where audio_id in
+        <foreach item="audioId" collection="array" open="(" separator="," close=")">
+            #{audioId}
+        </foreach>
+    </delete>
+</mapper>

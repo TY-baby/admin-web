@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.operate.mapper.BroadcastDurationMapper">
+
+    <resultMap type="BroadcastDuration" id="BroadcastDurationResult">
+        <result property="id"    column="id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="guildId"    column="guild_id"    />
+        <result property="totalSeconds"    column="total_seconds"    />
+        <result property="totalRevenue"    column="total_revenue"    />
+        <result property="validRevenue"    column="valid_revenue"    />
+        <result property="invalidRevenue"    column="invalid_revenue"    />
+        <result property="numberPeople" column="number_people"/>
+        <result property="date"    column="date"    />
+    </resultMap>
+
+    <sql id="selectBroadcastDurationVo">
+        select d.id,
+               r.room_title,
+               d.room_id,
+               g.guild_name,
+               d.number_people,
+               d.guild_id,
+               d.total_seconds,
+               d.total_revenue,
+               d.valid_revenue,
+               d.invalid_revenue,
+               d.date
+        from broadcast_duration d
+                 JOIN broadcast_room r ON d.room_id = r.room_id
+                 JOIN broadcast_guild g ON d.guild_id = g.guild_id
+    </sql>
+
+    <select id="selectBroadcastDurationList" parameterType="BroadcastDuration" resultMap="BroadcastDurationResult">
+        <include refid="selectBroadcastDurationVo"/>
+        <where>
+            <if test="id != null "> and id = #{id}</if>
+            <if test="roomId != null "> and d.room_id = #{roomId}</if>
+            <if test="guildId != null "> and d.guild_id = #{guildId}</if>
+            <if test="totalSeconds != null "> and total_seconds = #{totalSeconds}</if>
+            <if test="totalRevenue != null "> and total_revenue = #{totalRevenue}</if>
+            <if test="validRevenue != null "> and valid_revenue = #{validRevenue}</if>
+            <if test="invalidRevenue != null "> and invalid_revenue = #{invalidRevenue}</if>
+            <if test="startTime != null "> and date BETWEEN #{startTime} AND #{endTime}</if>
+        </where>
+        ORDER BY date DESC
+    </select>
+
+    <select id="selectBroadcastDurationById" parameterType="Long" resultMap="BroadcastDurationResult">
+        <include refid="selectBroadcastDurationVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBroadcastDuration" parameterType="BroadcastDuration" useGeneratedKeys="true" keyProperty="id">
+        insert into broadcast_duration
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">room_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="totalSeconds != null">total_seconds,</if>
+            <if test="totalRevenue != null">total_revenue,</if>
+            <if test="validRevenue != null">valid_revenue,</if>
+            <if test="invalidRevenue != null">invalid_revenue,</if>
+            <if test="date != null">date,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roomId != null">#{roomId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="totalSeconds != null">#{totalSeconds},</if>
+            <if test="totalRevenue != null">#{totalRevenue},</if>
+            <if test="validRevenue != null">#{validRevenue},</if>
+            <if test="invalidRevenue != null">#{invalidRevenue},</if>
+            <if test="date != null">#{date},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastDuration" parameterType="BroadcastDuration">
+        update broadcast_duration
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="totalSeconds != null">total_seconds = #{totalSeconds},</if>
+            <if test="totalRevenue != null">total_revenue = #{totalRevenue},</if>
+            <if test="validRevenue != null">valid_revenue = #{validRevenue},</if>
+            <if test="invalidRevenue != null">invalid_revenue = #{invalidRevenue},</if>
+            <if test="date != null">date = #{date},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBroadcastDurationById" parameterType="Long">
+        delete from broadcast_duration where id = #{id}
+    </delete>
+
+    <delete id="deleteBroadcastDurationByIds" parameterType="String">
+        delete from broadcast_duration where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

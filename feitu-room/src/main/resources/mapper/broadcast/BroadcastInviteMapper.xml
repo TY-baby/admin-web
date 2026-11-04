@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastInviteMapper">
+
+    <resultMap type="BroadcastInvite" id="BroadcastInviteResult">
+        <result property="inviteId" column="invite_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="guildId" column="guild_id"/>
+        <result property="inviteStatus" column="invite_status"/>
+        <result property="inviteNotes" column="invite_notes"/>
+        <result property="ackTime" column="ack_time"/>
+        <result property="inviteExclusive" column="invite_exclusive"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="anchorType" column="anchor_type"/>
+    </resultMap>
+
+    <sql id="selectBroadcastInviteVo">
+        select invite_id,
+               user_id,
+               guild_id,
+               invite_status,
+               invite_notes,
+               ack_time,
+               invite_exclusive,
+               create_by,
+               create_time,
+               update_time,
+               anchor_type
+        from broadcast_invite
+    </sql>
+
+    <select id="selectBroadcastInviteList" parameterType="BroadcastInvite" resultMap="BroadcastInviteResult">
+        select
+        bi.user_id,
+        bi.ack_time,
+        bi.create_time,bg.guild_name,
+        bi.invite_status,
+        bi.invite_notes,
+        bi.invite_id,
+        bi.update_time,
+        sui.nick_name user_name,
+        sui.avatar,
+        sua.`status` chat_status,
+        bm.anchor_type,
+        bm.invite_exclusive,
+        su.user_name create_name,
+        bg.guild_id,
+        bg.guild_head
+        FROM (
+        SELECT * from broadcast_invite
+        UNION
+        SELECT * from broadcast_invite_log
+        ) bi
+        LEFT JOIN sys_user_app sua on sua.user_id = bi.user_id
+        LEFT JOIN sys_user_information sui on sui.id = bi.user_id
+        LEFT JOIN broadcast_guild bg on bg.guild_id = bi.guild_id
+        LEFT JOIN sys_user su on su.user_id = bi.create_by
+        LEFT JOIN broadcast_member bm on bm.user_id = bi.user_id and bm.del_flag = 0
+        where sua.del_flag=0
+        <if test="userId != null">and bi.user_id = #{userId}</if>
+        <if test="guildName != null and guildName != ''">and bg.guild_name like concat('%',#{guildName},'%')</if>
+        <if test="guildId != null ">and bg.guild_id = #{guildId}</if>
+        <if test="createName != null">and su.user_name LIKE concat('%',#{createName},'%')</if>
+        <if test="inviteStatus != null and inviteStatus != ''">and bi.invite_status = #{inviteStatus}</if>
+        <if test="params != null and params != '' ">
+            <if test="params.beginTime != null and params.beginTime != '' and params.endTime != null and params.endTime != '' ">
+                and bi.create_time between #{params.beginTime} and #{params.endTime}
+            </if>
+        </if>
+        ORDER BY bi.create_time DESC
+
+    </select>
+
+    <select id="selectBroadcastInviteByInviteId" parameterType="Long" resultMap="BroadcastInviteResult">
+        <include refid="selectBroadcastInviteVo"/>
+        where invite_id = #{inviteId}
+        <if test="guildId != null">and guild_id = #{guildId}</if>
+    </select>
+
+    <insert id="insertBroadcastInvite" parameterType="BroadcastInvite">
+        insert into broadcast_invite
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="inviteId != null">invite_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="inviteStatus != null">invite_status,</if>
+            <if test="inviteNotes != null">invite_notes,</if>
+            <if test="ackTime != null">ack_time,</if>
+            <if test="inviteExclusive != null">invite_exclusive,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="anchorType != null">anchor_type,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="inviteId != null">#{inviteId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="inviteStatus != null">#{inviteStatus},</if>
+            <if test="inviteNotes != null">#{inviteNotes},</if>
+            <if test="ackTime != null">#{ackTime},</if>
+            <if test="inviteExclusive != null">#{inviteExclusive},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="anchorType != null">#{anchorType},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastInvite" parameterType="BroadcastInvite">
+        update broadcast_invite
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="inviteStatus != null">invite_status = #{inviteStatus},</if>
+            <if test="inviteNotes != null">invite_notes = #{inviteNotes},</if>
+            <if test="ackTime != null">ack_time = #{ackTime},</if>
+            <if test="inviteExclusive != null">invite_exclusive = #{inviteExclusive},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="anchorType != null">anchor_type = #{anchorType},</if>
+        </trim>
+        where invite_id = #{inviteId}
+    </update>
+
+    <delete id="deleteBroadcastInviteByInviteId" parameterType="Long">
+        delete
+        from broadcast_invite
+        where invite_id = #{inviteId}
+    </delete>
+
+    <delete id="deleteBroadcastInviteByInviteIds" parameterType="String">
+        delete from broadcast_invite where invite_id in
+        <foreach item="inviteId" collection="array" open="(" separator="," close=")">
+            #{inviteId}
+        </foreach>
+        <if test="guildId != null">and guild_id = #{guildId}</if>
+    </delete>
+    <insert id="insertLog" parameterType="BroadcastInvite">
+        insert into broadcast_invite_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="guildId != null">guild_id,</if>
+            <if test="inviteStatus != null">invite_status,</if>
+            <if test="inviteNotes != null">invite_notes,</if>
+            <if test="ackTime != null">ack_time,</if>
+            <if test="inviteExclusive != null">invite_exclusive,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="anchorType != null">anchor_type,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="guildId != null">#{guildId},</if>
+            <if test="inviteStatus != null">#{inviteStatus},</if>
+            <if test="inviteNotes != null">#{inviteNotes},</if>
+            <if test="ackTime != null">#{ackTime},</if>
+            <if test="inviteExclusive != null">#{inviteExclusive},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="anchorType != null">#{anchorType},</if>
+        </trim>
+    </insert>
+    <insert id="insertLogByUserId">
+        insert into broadcast_invite_log
+        (`user_id`, `guild_id`, `invite_status`, `invite_notes`,
+         `ack_time`, `invite_exclusive`, `create_by`, `create_time`, `update_time`, `anchor_type`)
+        SELECT `user_id`,
+               `guild_id`,
+               IF(invite_status = '0', '2', invite_status)                           AS invite_status,
+               IF(invite_status = '0' or invite_status = '3', #{mess}, invite_notes) AS invite_notes,
+               `ack_time`,
+               `invite_exclusive`,
+               `create_by`,
+               `create_time`,
+               `update_time`,
+               `anchor_type`
+        from broadcast_invite
+        where user_id = #{userId}
+          and invite_id != #{inviteId}
+    </insert>
+    <delete id="deleteUserId" parameterType="Long">
+        delete
+        from broadcast_invite
+        where user_id = #{userId}
+    </delete>
+    <select id="checkInfo" resultType="int">
+        SELECT CASE
+                   WHEN EXISTS(SELECT * from broadcast_member where user_id = #{userId} and guild_id = #{guildId} and del_flag = 0)
+                       THEN 1
+                   WHEN EXISTS(SELECT *
+                               from broadcast_invite
+                               where user_id = #{userId} and guild_id = #{guildId} and invite_status in (0, 3)) THEN 2
+                   ELSE 0
+                   END AS checkJoin
+
+    </select>
+    <select id="findByUserId" parameterType="BroadcastInvite" resultMap="BroadcastInviteResult">
+        SELECT bi.*,bg.guild_head,bg.guild_name from broadcast_invite bi
+        LEFT JOIN broadcast_guild bg on bg.guild_id=bi.guild_id
+        <where>
+            <if test=" inviteStatus != null and inviteStatus != '' ">and bi.invite_status=#{inviteStatus}</if>
+            <if test=" userId != null and userId != '' ">and bi.user_id=#{userId}</if>
+        </where>
+    </select>
+
+</mapper>

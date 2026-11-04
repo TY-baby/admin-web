@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.app.mapper.FeituFriendMapper">
+    <resultMap id="BaseResultMap" type="com.feitu.app.app.domain.FeituFriend">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <id property="userId" column="user_id" jdbcType="BIGINT"/>
+        <id property="friendId" column="friend_id" jdbcType="BIGINT"/>
+        <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,friend_id,del_flag
+    </sql>
+
+    <insert id="insertBy">
+        insert into feitu_friend (user_id, friend_id)
+        values (#{userId}, #{friendId})
+    </insert>
+
+    <select id="existUserId" parameterType="Long" resultType="com.feitu.app.app.domain.FeituFriend">
+        select
+        <include refid="Base_Column_List"/>
+        from feitu_friend
+        where user_id = #{userId}
+        and friend_id = #{friendId}
+    </select>
+
+    <select id="MutualAttention" resultType="java.lang.Long">
+        SELECT f1.friend_id
+        FROM feitu_friend AS f1,
+             feitu_friend AS f2
+        WHERE f1.user_id = #{userId}
+          AND f1.friend_id = f2.user_id
+          AND f2.friend_id = #{userId}
+          and f1.del_flag = 0
+          and f2.del_flag = 0
+    </select>
+
+    <update id="updateStatus">
+        update feitu_friend
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="status == 0 ">
+                del_flag = 1,
+            </if>
+            <if test="status == 1 ">
+                del_flag = 0,
+            </if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="DelMutualAttention">
+        UPDATE feitu_friend
+        set del_flag = 1
+        WHERE (user_id = #{userId} AND friend_id = #{friendId})
+           OR (user_id = #{friendId} AND friend_id = #{userId})
+    </delete>
+</mapper>

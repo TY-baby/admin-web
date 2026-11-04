@@ -1,0 +1,36 @@
+package com.feitu.money.config;
+
+public class AliPayWebConfig {
+    // 应用ID,APPID，收款账号既是APPID对应支付宝账号
+//    public static String app_id = "9021000129639770";
+//    // 商户私钥，PKCS8格式RSA2私钥  生成的私钥
+//    public static String merchant_private_key ="MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCJVIYZFMr0JB10vhqh/Mq/OKdS3Gd2G+wkyI32fWOEPq7lcWlIhqf6J06Z+hbbQH5hqYdKDNXbH2T/Zt5JgJ7sslE5w/H5GDXl4pYre7hjvwvDewQ7GG24dGYGC/6cg9lesETPkpHiQ3F3eODFVPXy8QXzbAazbReJiVhLy6gBMlNYlgXG6TCIbcXy5KWuou0qbYLNihe/bzhv87y1XBMZEDECkEIMhGK48oq6lHfzTO0bF6jHYDisQivyYZaTPSJQ26hj/k38FgjZo32AEE5+7DyBvI3y3+sdMfGvKWjeMUnDDuUzFubDWk1PcCbwjbPza/yORNoE32qsAbZPtERhAgMBAAECggEAK5mpRXdDhEWfEHx2qi0/FXzgKr+NHYN58qe14qcmnErmbjQWkA8ob5RhMSOkdBHCzjDrogf3Ma2C/E9ljYKHcnCety9NuJ8GJalNshqCjTCPhI2e50A3PZO+/HZ8bKazsYtXHWvUYzi0YpD/E8eImowJLqKCch7VlTYE0XOkMFSWOXN+lK0xFFFO+0hCvIOxivXbBCcEp+DxvN6PX+IKQt8Jv76ZRT7vdHtrSSJSxwsr6sDu5e/FGNFxYCpwrkI6wIKEdBXIrIca1PahiYwXz0I0cycIxZCqCTapGZz5H+LkE9JaigVRWoR+PZ0OsJDARH94Oc1WOeJqKlfIH2AVDQKBgQDwja8VuKQs8TqFN7mkb0MN8L0shYLdQZRqrhcIu9yF4s5Xz9lWVFQrE9Xgw8G1fUez0hB4eALQVjmPwcUWylEKK5W9jOhzoF1WKOTHAlg7kPjxDm5p65+H/EXPUhpGRc+wdeJGVYLOveSP4a0JOu1MpCGXQGZeXFp6+Is7pF7sKwKBgQCSJgNriDZ/s9zah9KBVI5RMokZ7q3ugZNGjktVZEm4x6grYE6l4u2oqQarA/S7FjBMio8DC/6lK35dclOtI7LukBOx17wKPWiC5w84nHuC78u0mr6Vda7N4C9R8B9hCZkspv9KMz/4R7qOg5XC7Rw0NcOTqR4at0NrV6eD8bgvowKBgBHkyDBacsPxEcRVF9cWe6tuy/Oi3tAsj6i72HTK3KWM8IJxsJ4OWdB2gkNc7Gzeq9XBe34qlzL+Jvv9kvaWCB80jMfz0lq/hBHjqtju4LdVml78DtSMNWq9Jkg8uD2f9coPisxmkftk/rqBNAjqvDomP2Vr4fGE9yoMkPbXzEPPAoGBAI047lUaao873k3MsT0H1/3eN103phqyWv3ywhjhr9s+EuLXTSg/ACfaLPdT+0hNSJ6txUPMc2RngtQJhZHozR55Wo6fSLUcYcEcRTkO/MqprM34OfFypleKKi+jOK8r9zeOp2Gr5ESmCz9rJ2wUcwyAZ1xoLw7hx+QR720wRirBAoGBAIPinfekkqx3exXFhKtzqzX/Dxfi68nWAfwMLWKexnO3/6g1hZsLQ2uLVvfVzbFBxcMSPUALHBWJsJ97cuqp8hPOCQz79D/1BFsc1Og/4CBQ37P0dNlZ40nHim5F8bZ/wb/JQPputO1oPp8yzmLtgUc6z+tRaGHVRfqzJ1phfDsE";
+//    // 支付宝公钥,对应APPID下的支付宝公钥，别填成商户公钥
+//    public static String alipay_public_key ="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjkasmR0pidX4DI3Gp7xgfZdFuUiwYE/+gZ+Htm388Ji4FcCvT3glaoCqrSgqSXKpkzoxQHw2Xl/MtKstiwGStlZEJE1dNZ+PcVE92515J+3hzt3I36UaCxcoB+A8u2hcFpB3o3LO584nYDF5mfWzODs6it4F5FaWpclITrNPWVQ0tA4BZn2d8PCcmg3Qtc+CwwCmkNV3EPLKiQhE2AW2v6wx91umWxmpfxT8vsm2B1x6Dvrw0CHAZvayTwx3Lp35Lp2n9nY1G7fCbY30j8v05W4uyerT5WmM76yfXutrd29w4g23duNKCLC2bbC9kKFnsbEGFFVyi5XOg44UYsNaxwIDAQAB";
+
+
+    // 应用ID,APPID，收款账号既是APPID对应支付宝账号
+    public static String app_id = "2021004124616971";
+    // 商户私钥，PKCS8格式RSA2私钥  生成的私钥
+    public static String merchant_private_key ="MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCf0O3OXXGWbSFqz1kfHXEOxLRqTEtdib8nDQ46FcIDPwIp/JaX7zlY2lz7bY5BZG/x5M7swqV7AIRTqpPi9jT0+8FEMIaS45a/t0bwTES1IR+RSZhBB5c49sjRKsVtVjsZTGFNnsaL8Q7T9pJd4HwkQe28qu8O8SaAQ2ypIjvqwzML1DO/0vAjbfLHr2+BaANAdpvpefOBU4qL+vWu7Gc/rtfaeFqPEaeY8T/ORvD0BnZvV4Vz9GgR3IcI8H7tYRN/PquxJlm0LkuRGQOGdd/vkyDkK0m3/H8+pLRynSu6AEdl+KxhfYVCHSTVe1+9dw/ROkH2h/0voJWFKSz5WMaDAgMBAAECggEBAJJKtxS7dtmjBf721PblhXNmXlwbgLWb/O2rRsWm2xULnVh/zf5ATndmU80XyStU3CBKOZyCxOXmYDsSHxOYGnvS5GQeI2HckUbnZzlaJ17CdloRSxzj7OqJBORrSZO/ZpPO1hcua0L4o4El6W+jqR+rdgrJUdGUr5Cjp5jfLIfFMQnV4ZvSYtptmC4/7UqucEC5wid7P9kkrUiN2kp8HmkA7346vPcxbx/vP/PbD03Y/WZFvn9nBjjUe8Ce7yrP/T/TpL5vz2loGQyWUe74lTmyURq8LH9Qf96EWJ6B5bcX/s2YSIu6zC/JtezIbFvgBsly/EfMliq51bo8uEEcNkECgYEA/rE7zu5gz0R9ksXISf1MOBqlICjfyZKEu7fiUuu4XhiZ0TiuDOUCRI7doTIaAeSaThBSTTWP/vfCB4UwVgVK8IUC7T+mMMpjIvClFsA9RXwhdbh0i8ea9dId9cLqFLNLYkUsmqX2NPrMO5rBlkSPl7lf7iKNxiSCYwfQKdbi+uMCgYEAoKL9kMS2UkQGeQpFSQjV9IBiH9EETZjpyuSfeHWSF4dYyeLchiEtDlyTK3tgf9Dzvv0pciM8tHI3U1bLvxZFV2BjjjJksRp6JFXP0bJucFcIxCsdf2mOMpnqsXIMLowxh9v9n/mATplZ6GL6TcZLXkLZ5/kH7z6iBEQPvHkWt+ECgYEAmZCNajCKyI4YVNXR9OK4AR/3rhNXE3e3dmPiH3MnP/z/SYouT3IJUwL9GMNXsQqAC0+GAC2qe+Yw5E3nHgak766TXC9DaimtapTERZp1lx7IIe2sv9cDVPJyxArZDtAoRMFGqpwkfj81wz6FOLBwD+Biufe1meHLiCBe38tEIlcCgYAoZXTA0EdNXuAF1mhgGoG7sAF9INIlNXwt0tqrr11i312bv5pXfMZY4zz7ZVZ6LjDt6bpfgq8Ebeit45jvYAlmFM5UdyXNR+xJcO8HPAj75VdGBdWwMfpZjU1w/E5F8mmOUetxLIxwt63de+6YWnKfrM4hwQWWy7hwvDD847Kr4QKBgGOjLjqdLx5xYC5dJnOPP4Orxkmx5zrroKhpMLWDz3IpJXuwMU0QWociKh7F8cVONDdS1g2NFjzNBFOj6NKEP6ItTLVDkKaOb6hhTWefbTL3l1VKcYwz7lJJh7gvnw4Sl1G7x6OScSTd2XgSOav6b4gdgWCxPbOzqita8BEs2IKz";
+    // 支付宝公钥,对应APPID下的支付宝公钥，别填成商户公钥
+    public static String alipay_public_key ="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAonnpIJyJTp46oX0K5tU4yD5NWeqJ84OmM2noYPQ7aaBu1+vxO0SK7riMqYS36HTPpf6W6vYnPd8DvqhcoC3ZAryyhUQwRm2UlGx20tcrycUTiXUiGT9mw2fm6SM+ASIONpHml/aBw7MiNWJr0XLtegv+zWOs/auxKwhBLCbY1DJmzVYV9L66QL+nC2ni1KUKka1hYTaQWU7sY4lnbVICpvcvfj/wX8TWcMb7iNTF2KdcBBUbtak/dg02ye+D48mL81k6+BvxoazQfmU07at2cFaFBg/KXpqJs0R4OHHIRJ1AlenfVg2l5qpPSErjVB7TGLci71KKsZ/F6FbP7iuliwIDAQAB";
+
+
+
+    // 服务器异步通知页面路径
+//    public static String notify_url = neturl+"/alipay/notify_url";
+    public static String notify_url ="http://47.109.140.231:8083/payment/notify_url";
+    // 页面跳转同步通知页面路径
+//    public static String return_url = neturl+"/alipay/return_url";
+    public static String return_url ="http://47.109.140.231:8083/payment/return_url";
+    // 签名方式
+    public static String sign_type = "RSA2";
+    // 字符编码格式
+    public static String charset = "utf-8";
+    // 支付宝网关
+//    public static String gatewayUrl = "https://openapi-sandbox.dl.alipaydev.com/gateway.do";
+
+    public static String gatewayUrl = "https://openapi.alipay.com/gateway.do";
+
+}

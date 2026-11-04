@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastCardMapper">
+
+    <resultMap type="BroadcastCardVo" id="BroadcastCardResult">
+        <result property="cardId" column="card_id" jdbcType="BIGINT"/>
+        <result property="cardName" column="card_name"/>
+        <result property="cardNumber" column="card_number"/>
+        <result property="cardAgeing" column="card_ageing"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="cardPrice" column="card_price"/>
+        <result property="effectiveDateStart" column="effective_date_start"/>
+        <result property="effectiveDateEnd" column="effective_date_end"/>
+        <result property="effectiveTimeStart" column="effective_time_start"/>
+        <result property="effectiveTimeEnd" column="effective_time_end"/>
+        <result property="cardScene" column="card_scene"/>
+    </resultMap>
+
+    <sql id="selectBroadcastCardVo">
+    select card_id, card_name, card_number, card_ageing, create_time,
+    create_by,card_price, effective_date_end, effective_time_start, effective_time_end, effective_date_start,card_scene
+    FROM broadcast_card
+    </sql>
+
+    <select id="selectBroadcastCardList" parameterType="BroadcastCard" resultMap="BroadcastCardResult">
+        <include refid="selectBroadcastCardVo"/>
+        <where>
+            <if test="cardName != null  and cardName != ''">and card_name like concat('%', #{cardName}, '%')</if>
+            <if test="cardScene != null  and cardScene != ''">and card_scene = #{cardScene}</if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastCardByCardId"  resultMap="BroadcastCardResult">
+        <include refid="selectBroadcastCardVo"/>
+        where card_id = #{cardId}
+    </select>
+
+
+
+    <insert id="insertBroadcastCard" parameterType="BroadcastCard" useGeneratedKeys="true" keyProperty="cardId">
+        insert into broadcast_card
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="cardName != null">card_name,</if>
+            <if test="cardNumber != null">card_number,</if>
+            <if test="cardAgeing != null">card_ageing,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="cardPrice != null">card_price,</if>
+            <if test="effectiveDateStart != null">effective_date_start,</if>
+            <if test="effectiveDateEnd != null">effective_date_end,</if>
+            <if test="effectiveTimeStart != null">effective_time_start,</if>
+            <if test="effectiveTimeEnd != null">effective_time_end,</if>
+            <if test="cardScene != null">card_scene,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="cardName != null">#{cardName},</if>
+            <if test="cardNumber != null">#{cardNumber},</if>
+            <if test="cardAgeing != null">#{cardAgeing},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="cardPrice != null">#{cardPrice},</if>
+            <if test="effectiveDateStart != null">#{effectiveDateStart},</if>
+            <if test="effectiveDateEnd != null">#{effectiveDateEnd},</if>
+            <if test="effectiveTimeStart != null">#{effectiveTimeStart},</if>
+            <if test="effectiveTimeEnd != null">#{effectiveTimeStart},</if>
+            <if test="cardScene != null">#{cardScene},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastCard" parameterType="BroadcastCard">
+        update broadcast_card
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="cardName != null">card_name = #{cardName},</if>
+            <if test="cardNumber != null">card_number = #{cardNumber},</if>
+            <if test="cardAgeing != null">card_ageing = #{cardAgeing},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="cardPrice != null">card_price = #{cardPrice},</if>
+            <if test="effectiveDateStart != null">effective_date_start = #{effectiveDateStart},</if>
+            <if test="effectiveDateEnd != null">effective_date_end = #{effectiveDateEnd},</if>
+            <if test="effectiveTimeStart != null">effective_time_start = #{effectiveTimeStart},</if>
+            <if test="effectiveTimeEnd != null">effective_time_end = #{effectiveTimeEnd},</if>
+            <if test="cardScene != null">card_scene = #{cardScene},</if>
+        </trim>
+        where
+        NOT EXISTS (select guild_card_id from broadcast_guild_card where card_id=#{cardId})
+        and
+        card_id = #{cardId}
+    </update>
+
+    <delete id="deleteBroadcastCardByCardId" parameterType="Long">
+        delete from broadcast_card where
+        NOT EXISTS (select guild_card_id from broadcast_guild_card where card_id=#{cardId})
+         and  card_id = #{cardId}
+
+    </delete>
+
+    <delete id="deleteBroadcastCardByCardIds" parameterType="String">
+        delete from broadcast_card where
+        card_id in
+        <foreach item="cardId" collection="array" open="(" separator="," close=")">
+            #{cardId}
+        </foreach>
+    </delete>
+</mapper>

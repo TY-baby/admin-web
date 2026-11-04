@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.unionApplication.mapper.UnionApplicationMapper">
+
+    <resultMap type="UnionApplication" id="UnionApplicationResult">
+        <result property="unionApplicationId"    column="union_application_id"    />
+        <result property="feituId"    column="feitu_id"    />
+        <result property="phone"    column="phone"    />
+        <result property="wechat"    column="wechat"    />
+        <result property="attribute"    column="attribute"    />
+        <result property="qualifications"    column="qualifications"    />
+    </resultMap>
+
+    <sql id="selectUnionApplicationVo">
+        select union_application_id, feitu_id, phone, wechat, attribute, qualifications from union_application
+    </sql>
+
+    <select id="selectUnionApplicationList" parameterType="UnionApplication" resultMap="UnionApplicationResult">
+        <include refid="selectUnionApplicationVo"/>
+        <where>
+            <if test="feituId != null  and feituId != ''"> and feitu_id = #{feituId}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="wechat != null  and wechat != ''"> and wechat = #{wechat}</if>
+            <if test="attribute != null  and attribute != ''"> and attribute = #{attribute}</if>
+            <if test="qualifications != null  and qualifications != ''"> and qualifications = #{qualifications}</if>
+        </where>
+    </select>
+
+    <select id="selectUnionApplicationByUnionApplicationId" parameterType="String" resultMap="UnionApplicationResult">
+        <include refid="selectUnionApplicationVo"/>
+        where union_application_id = #{unionApplicationId}
+    </select>
+
+    <insert id="insertUnionApplication" parameterType="UnionApplication">
+        insert into union_application
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="unionApplicationId != null">union_application_id,</if>
+            <if test="feituId != null">feitu_id,</if>
+            <if test="phone != null">phone,</if>
+            <if test="wechat != null">wechat,</if>
+            <if test="attribute != null">attribute,</if>
+            <if test="qualifications != null">qualifications,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="unionApplicationId != null">#{unionApplicationId},</if>
+            <if test="feituId != null">#{feituId},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="wechat != null">#{wechat},</if>
+            <if test="attribute != null">#{attribute},</if>
+            <if test="qualifications != null">#{qualifications},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUnionApplication" parameterType="UnionApplication">
+        update union_application
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="feituId != null">feitu_id = #{feituId},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="wechat != null">wechat = #{wechat},</if>
+            <if test="attribute != null">attribute = #{attribute},</if>
+            <if test="qualifications != null">qualifications = #{qualifications},</if>
+        </trim>
+        where union_application_id = #{unionApplicationId}
+    </update>
+
+    <delete id="deleteUnionApplicationByUnionApplicationId" parameterType="String">
+        delete from union_application where union_application_id = #{unionApplicationId}
+    </delete>
+
+    <delete id="deleteUnionApplicationByUnionApplicationIds" parameterType="String">
+        delete from union_application where union_application_id in
+        <foreach item="unionApplicationId" collection="array" open="(" separator="," close=")">
+            #{unionApplicationId}
+        </foreach>
+    </delete>
+</mapper>

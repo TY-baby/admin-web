@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.lottery.mapper.GlobalGuaranteeMapper">
+
+    <resultMap type="GlobalGuarantee" id="GlobalGuaranteeResult">
+        <result property="id"    column="id"    />
+        <result property="guaranteeMoney"    column="guarantee_money"    />
+        <result property="payMoney"    column="pay_money"    />
+    </resultMap>
+
+    <sql id="selectGlobalGuaranteeVo">
+        select id, guarantee_money,pay_money from feitu_global_guarantee
+    </sql>
+
+    <update id="updateGlobal">
+        update feitu_global_guarantee set guarantee_money = guarantee_money - #{bigDecimal} where id = 1
+    </update>
+    <select id="selectGlobalGuaranteeById" parameterType="Long" resultMap="GlobalGuaranteeResult">
+        <include refid="selectGlobalGuaranteeVo"/>
+        <if test="id != null " >where id = #{id}</if>
+        <if test="id == null " >limit 1</if>
+    </select>
+    <update id="updateGlobalAdd">
+        update feitu_global_guarantee set guarantee_money = guarantee_money + #{bigDecimal1} where id = 1
+    </update>
+
+</mapper>

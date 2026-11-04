@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.operate.mapper.RealTimeDataMapper">
+
+    <resultMap type="RealTimeData" id="RealTimeDataResult">
+        <result property="family_id" column="family_id"/>
+        <result property="anchor_id" column="anchor_id"/>
+    </resultMap>
+
+    <sql id="selectRealTimeDataVo">
+        SELECT m.anchor_id   as anchorId,
+               u.nick_name   as nickName,
+               SUM(m.amount) AS total
+        FROM money_anchor_bean_record m
+                 JOIN
+             sys_user_information u ON m.anchor_id = u.id
+    </sql>
+
+    <select id="selectRealTimeDataList" parameterType="RealTimeData" resultMap="RealTimeDataResult">
+        <include refid="selectRealTimeDataVo"/>
+        <where>
+            <if test="familyId != null">AND m.family_id = #{familyId}</if>
+            <if test="anchorId != null">AND anchor_id=#{anchorId}</if>
+        </where>
+        AND m.add_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY
+        m.anchor_id
+        ORDER BY
+        total DESC
+    </select>
+
+    <select id="selectRealTimeDataById" parameterType="Long" resultMap="RealTimeDataResult">
+        <include refid="selectRealTimeDataVo"/>
+        where anchor_id = #{anchorId} AND m.family_id = #{familyId}
+    </select>
+
+    <insert id="insertRealTimeData" parameterType="RealTimeData">
+        insert into operate_operate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+        </trim>
+    </insert>
+
+    <update id="updateRealTimeData" parameterType="RealTimeData">
+        update operate_operate
+        <trim prefix="SET" suffixOverrides=",">
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRealTimeDataById" parameterType="Long">
+        delete
+        from operate_operate
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteRealTimeDataByIds" parameterType="java.math.BigDecimal">
+        delete from operate_operate where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="findRevenue" resultType="java.math.BigDecimal">
+        SELECT sum(gift_price)
+        FROM gift_anchor_accept_log
+        WHERE anchor_id = #{anchorId}
+          AND accept_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+</mapper>

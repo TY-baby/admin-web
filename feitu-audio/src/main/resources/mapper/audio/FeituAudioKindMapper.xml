@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.audio.mapper.FeituAudioKindMapper">
+    
+    <resultMap type="FeituAudioKind" id="FeituAudioKindResult">
+        <result property="audioKindId"    column="audio_kind_id"    />
+        <result property="kindName"    column="kind_name"    />
+        <result property="isDelete"    column="is_delete"    />
+    </resultMap>
+
+    <sql id="selectFeituAudioKindVo">
+        select audio_kind_id, kind_name, is_delete from feitu_audio_kind
+    </sql>
+
+    <select id="selectFeituAudioKindList" parameterType="FeituAudioKind" resultMap="FeituAudioKindResult">
+        <include refid="selectFeituAudioKindVo"/>
+        <where>  
+            <if test="kindName != null  and kindName != ''"> and kind_name like concat('%', #{kindName}, '%')</if>
+            <if test="isDelete != null  and isDelete != ''"> and is_delete = #{isDelete}</if>
+        </where>
+    </select>
+    
+    <select id="selectFeituAudioKindByAudioKindId" parameterType="Long" resultMap="FeituAudioKindResult">
+        <include refid="selectFeituAudioKindVo"/>
+        where audio_kind_id = #{audioKindId}
+    </select>
+        
+    <insert id="insertFeituAudioKind" parameterType="FeituAudioKind" useGeneratedKeys="true" keyProperty="audioKindId">
+        insert into feitu_audio_kind
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="kindName != null">kind_name,</if>
+            <if test="isDelete != null and isDelete != ''">is_delete,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="kindName != null">#{kindName},</if>
+            <if test="isDelete != null and isDelete != ''">#{isDelete},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFeituAudioKind" parameterType="FeituAudioKind">
+        update feitu_audio_kind
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="kindName != null">kind_name = #{kindName},</if>
+            <if test="isDelete != null and isDelete != ''">is_delete = #{isDelete},</if>
+        </trim>
+        where audio_kind_id = #{audioKindId}
+    </update>
+
+    <delete id="deleteFeituAudioKindByAudioKindId" parameterType="Long">
+        delete from feitu_audio_kind where audio_kind_id = #{audioKindId}
+    </delete>
+
+    <delete id="deleteFeituAudioKindByAudioKindIds" parameterType="String">
+        delete from feitu_audio_kind where audio_kind_id in 
+        <foreach item="audioKindId" collection="array" open="(" separator="," close=")">
+            #{audioKindId}
+        </foreach>
+    </delete>
+</mapper>

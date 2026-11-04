@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.BroadcastRoomRoleAuthorityMapper">
+
+    <resultMap type="BroadcastRoomRoleAuthority" id="BroadcastRoomRoleAuthorityResult">
+        <result property="roleAuthorityId" column="role_authority_id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="authorityId" column="authority_id"/>
+    </resultMap>
+
+    <sql id="selectBroadcastRoomRoleAuthorityVo">
+        select role_authority_id, role_id, authority_id from broadcast_room_role_authority
+    </sql>
+
+    <select id="selectBroadcastRoomRoleAuthorityList" parameterType="BroadcastRoomRoleAuthority"
+            resultMap="BroadcastRoomRoleAuthorityResult">
+        <include refid="selectBroadcastRoomRoleAuthorityVo"/>
+        <where>
+            <if test="roleId != null ">and role_id = #{roleId}</if>
+            <if test="authorityId != null ">and authority_id = #{authorityId}</if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastRoomRoleAuthorityByRoleAuthorityId" parameterType="Long"
+            resultMap="BroadcastRoomRoleAuthorityResult">
+        <include refid="selectBroadcastRoomRoleAuthorityVo"/>
+        where role_authority_id = #{roleAuthorityId}
+    </select>
+
+    <insert id="insertBroadcastRoomRoleAuthority" parameterType="BroadcastRoomRoleAuthority" useGeneratedKeys="true"
+            keyProperty="roleAuthorityId">
+        insert into broadcast_room_role_authority
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roleId != null">role_id,</if>
+            <if test="authorityId != null">authority_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roleId != null">#{roleId},</if>
+            <if test="authorityId != null">#{authorityId},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastRoomRoleAuthority" parameterType="BroadcastRoomRoleAuthority">
+        update broadcast_room_role_authority
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="authorityId != null">authority_id = #{authorityId},</if>
+        </trim>
+        where role_authority_id = #{roleAuthorityId}
+    </update>
+
+    <delete id="deleteBroadcastRoomRoleAuthorityByRoleAuthorityId" parameterType="Long">
+        delete from broadcast_room_role_authority where role_authority_id = #{roleAuthorityId}
+    </delete>
+
+    <delete id="deleteBroadcastRoomRoleAuthorityByRoleAuthorityIds" parameterType="String">
+        delete from broadcast_room_role_authority where role_authority_id in
+        <foreach item="roleAuthorityId" collection="array" open="(" separator="," close=")">
+            #{roleAuthorityId}
+        </foreach>
+    </delete>
+
+    <insert id="addList" parameterType="java.util.List">
+    insert into broadcast_room_role_authority (role_id, authority_id) values
+        <foreach collection="list" item="item" separator=",">(#{item.roleId}, #{item.authorityId})</foreach>
+    </insert>
+</mapper>

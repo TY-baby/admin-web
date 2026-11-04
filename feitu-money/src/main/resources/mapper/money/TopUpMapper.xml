@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.TopUpMapper">
+    <insert id="addTopUpOrder" parameterType="com.feitu.money.model.TopUpRecord">
+        INSERT INTO `feitu`.`money_recharge_record`(`user_id`, `recharge_time`, `top_up_amount`,
+                                                    `recharge_diamond`, `out_trade_no`, `type`, `del_flag`,
+                                                    `state`)
+        VALUES (#{userId}, #{rechargeTime}, #{topUpAmount}, #{rechargeDiamond}, #{outTradeNo}, #{type}, #{delFlag},
+                #{state})
+    </insert>
+    <update id="updateTopUpOrder" parameterType="com.feitu.money.model.TopUpRecord">
+        UPDATE `feitu`.`money_recharge_record`
+        SET `end_time` = #{endTime},
+            `trade_no` = #{tradeNo},
+            `state`    = #{state},
+            `notify`   = #{notify}
+        WHERE `out_trade_no` = #{outTradeNo}
+    </update>
+    <update id="userTopUp" parameterType="com.feitu.money.model.TopUpRecord">
+        UPDATE `feitu`.`money_user_diamond`
+        SET `diamond_num`            = `diamond_num` + #{rechargeDiamond},
+            `cumulative_diamond_num` = `cumulative_diamond_num` + #{rechargeDiamond}
+        WHERE `user_id` = #{user_id};
+    </update>
+    <select id="orderByOutTrade" resultType="com.feitu.money.model.TopUpRecord">
+        SELECT money_recharge_record.user_id          as userId,
+               money_recharge_record.recharge_diamond as rechargeDiamond
+        FROM money_recharge_record
+        WHERE money_recharge_record.out_trade_no = #{out_trade_no}
+    </select>
+    <update id="companyBalanceUpdate">
+        UPDATE `feitu`.`money_company_account`
+        SET `balance` = `balance` + #{balance}
+        WHERE `id` = #{id}
+    </update>
+    <insert id="companyMoneyLog" parameterType="com.feitu.money.model.CompanyLog">
+        INSERT INTO `feitu`.`money_company_income_log`(`account_type`, `resource_kind`, `account`, `amount`,
+                                                       `trade_no`, `notify_id`, `notify`)
+        VALUES (#{accountType}, #{resourceKind}, #{account}, #{amount}, #{tradeNo},
+                #{notifyId}, #{notify})
+    </insert>
+    <insert id="addTransferAli" parameterType="com.feitu.money.model.TransferRecordsAlipay">
+        INSERT INTO `money_transfer_records`
+        (`user_id`, `out_biz_no`, `pay_fund_order_id`, `order_id`, `status`, `trans_amount`, `identity_type`, `account`,
+         `name`, `trans_date`, `response_body`, `type`, `amount`, `six`)
+        VALUES (#{userid}, #{outBizNo}, #{payFundOrderId}, #{orderId}, #{status}, #{transAmount}, #{identityType},
+                #{account}, #{name}, #{transDate}, #{responseBody}, #{type}, #{amount}, #{six})
+    </insert>
+    <update id="companyTransferBalanceUpdate">
+        UPDATE `feitu`.`money_company_account`
+        SET `balance` = `balance` - #{balance}
+        WHERE `id` = #{id}
+    </update>
+    <select id="anchorBean" resultType="java.math.BigDecimal">
+        SELECT money_anchor_bean.anchor_bean
+        FROM money_anchor_bean
+        WHERE money_anchor_bean.anchor_id = #{userid} FOR UPDATE
+    </select>
+    <update id="anchorBeanMinus">
+        UPDATE money_anchor_bean
+        SET money_anchor_bean.anchor_bean = money_anchor_bean.anchor_bean - #{amount}
+        WHERE money_anchor_bean.anchor_id = #{userid}
+          AND money_anchor_bean.anchor_bean >= #{amount};
+    </update>
+    <update id="anchorBeanPlus">
+        UPDATE money_anchor_bean
+        SET money_anchor_bean.anchor_bean = money_anchor_bean.anchor_bean + #{amount}
+        WHERE money_anchor_bean.anchor_id = #{userid}
+    </update>
+    <update id="doTransfer" parameterType="com.feitu.money.model.TransferRecordsAlipay">
+        UPDATE `feitu`.`money_transfer_records`
+        SET `pay_fund_order_id` = #{payFundOrderId},
+            `order_id`          = #{orderId},
+            `status`            = #{status},
+            `trans_date`        = #{transDate},
+            `response_body`     = #{responseBody},
+            `oper`              = #{oper},
+            `oper_id`           = #{operid},
+            `edit_time`         = #{editTime}
+        WHERE out_biz_no = #{outBizNo}
+    </update>
+    <update id="editTransfer" parameterType="com.feitu.money.model.TransferRecordsAlipay">
+        UPDATE `feitu`.`money_transfer_records`
+        SET `status`        = #{status},
+            `oper`          = #{oper},
+            `oper_id`       = #{operid},
+            `edit_time`     = #{editTime},
+            `response_body` = #{responseBody}
+        WHERE out_biz_no = #{outBizNo}
+    </update>
+    <update id="underwayTransfer" parameterType="com.feitu.money.model.TransferRecordsAlipay">
+        UPDATE `feitu`.`money_transfer_records`
+        SET `status`    = #{status},
+            `oper`      = #{oper},
+            `oper_id`   = #{operid},
+            `edit_time` = #{editTime}
+        WHERE out_biz_no = #{outBizNo}
+          AND status = "SUBMITTED"
+    </update>
+    <select id="underwayQuery" resultType="com.feitu.money.model.TransferRecordsAlipay">
+        SELECT money_transfer_records.user_id       as userid,
+               money_transfer_records.trans_amount  as transAmount,
+               money_transfer_records.identity_type as identityType,
+               money_transfer_records.account       as account,
+               money_transfer_records.`name`        as `name`,
+               money_transfer_records.out_biz_no    as outBizNo,
+               money_transfer_records.`amount`      as amount,
+               money_transfer_records.`six`         as six
+        FROM money_transfer_records
+        WHERE money_transfer_records.out_biz_no = #{outBizNo}
+    </select>
+    <insert id="addFamilyTransferAli" parameterType="com.feitu.money.model.TransferRecordsAlipay">
+        INSERT INTO `money_transfer_records`
+        (`user_id`, `out_biz_no`, `pay_fund_order_id`, `order_id`, `status`, `trans_amount`, `identity_type`, `account`,
+         `name`, `trans_date`, `response_body`, `commit_userid`)
+        VALUES (#{userid}, #{outBizNo}, #{payFundOrderId}, #{orderId}, #{status}, #{transAmount}, #{identityType},
+                #{account}, #{name}, #{transDate}, #{responseBody}, #{commitUserid})
+    </insert>
+    <update id="updateIndex">
+        UPDATE `feitu`.`sys_index`
+        SET `value` = `value` + #{value}
+        WHERE `key` = "topup_count"
+    </update>
+    <select id="getFamilyBalance" resultType="java.math.BigDecimal">
+        SELECT
+        SUM(money_anchor_bean.anchor_bean) AS totalBean
+        FROM
+        money_anchor_bean
+        WHERE
+        money_anchor_bean.anchor_id IN
+        <foreach item="user" collection="userids" open="(" separator="," close=")">
+            #{user}
+        </foreach>
+    </select>
+
+    <insert id="addNotify">
+        INSERT INTO `feitu`.`money_notify`(`order_id`, `notify`)
+        VALUES (#{orderId},
+                #{notify})
+    </insert>
+    <update id="addSix">
+        UPDATE `feitu`.`money_company_account`
+        SET `balance` = `balance` + #{amount}
+        WHERE `id` = 100
+    </update>
+
+    <select id="findUnderwayTopUp" resultType="String">
+        SELECT out_trade_no
+        FROM money_recharge_record
+        WHERE state = 0
+          AND recharge_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+    <select id="findTopUpConfig" resultType="String">
+        SELECT data
+        FROM money_top_up_config
+        WHERE id = 1
+    </select>
+    <select id="findFirst12Status" resultType="int">
+        SELECT COUNT(*)
+        FROM money_first_recharge_12
+        WHERE user_id = #{userId}
+    </select>
+    <insert id="addFirst12Used">
+        INSERT INTO `feitu`.`money_first_recharge_12`(`user_id`, `use_time`)
+        VALUES (#{userId}, #{useTime})
+    </insert>
+    <update id="ediTopUpOrderFirst" parameterType="com.feitu.money.model.TopUpRecord">
+        UPDATE `feitu`.`money_recharge_record`
+        SET `recharge_diamond` = #{rechargeDiamond}
+        WHERE `out_trade_no` = #{outTradeNo}
+    </update>
+    <select id="findUserById" resultType="com.feitu.money.model.UserInfo">
+        SELECT a.user_id     as userId,
+               a.phonenumber as phoneNumber,
+               i.nick_name   as nickName,
+               i.avatar
+        FROM sys_user_app a
+                 JOIN sys_user_information i ON a.user_id = i.id
+        WHERE a.user_id = #{userId}
+          AND a.del_flag = 0
+    </select>
+    <select id="findUserByPhone" resultType="com.feitu.money.model.UserInfo">
+        SELECT a.user_id     as userId,
+               a.phonenumber as phoneNumber,
+               i.nick_name   as nickName,
+               i.avatar
+        FROM sys_user_app a
+                 JOIN sys_user_information i ON a.user_id = i.id
+        WHERE a.phonenumber = #{phone}
+          AND a.del_flag = 0
+    </select>
+
+    <select id="findTopUpResult" resultType="com.feitu.money.model.TopUpRecord">
+        SELECT recharge_diamond rechargeDiamond, state
+        from money_recharge_record
+        where out_trade_no = #{order}
+    </select>
+</mapper>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.BeanRecordMapper">
+    
+    <resultMap type="BeanRecord" id="BeanRecordResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="anchorId"    column="anchor_id"    />
+        <result property="familyId"    column="family_id"    />
+        <result property="liveRoomId"    column="live_room_id"    />
+        <result property="amount"    column="amount"    />
+        <result property="time"    column="time"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="type"    column="type"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="mode"    column="mode"    />
+    </resultMap>
+
+    <sql id="selectBeanRecordVo">
+        select id, user_id, anchor_id, family_id, live_room_id, amount, time, order_id, type, add_time, mode from money_anchor_bean_record
+    </sql>
+
+    <select id="selectBeanRecordList" parameterType="BeanRecord" resultMap="BeanRecordResult">
+        <include refid="selectBeanRecordVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="anchorId != null "> and anchor_id = #{anchorId}</if>
+            <if test="familyId != null "> and family_id = #{familyId}</if>
+            <if test="liveRoomId != null "> and live_room_id = #{liveRoomId}</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+            <if test="time != null "> and time = #{time}</if>
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="addTime != null "> and add_time = #{addTime}</if>
+            <if test="mode != null "> and mode = #{mode}</if>
+        </where>
+    </select>
+    
+    <select id="selectBeanRecordById" parameterType="Long" resultMap="BeanRecordResult">
+        <include refid="selectBeanRecordVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertBeanRecord" parameterType="BeanRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into money_anchor_bean_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="familyId != null">family_id,</if>
+            <if test="liveRoomId != null">live_room_id,</if>
+            <if test="amount != null">amount,</if>
+            <if test="time != null">time,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="type != null">type,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="mode != null">mode,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="anchorId != null">#{anchorId},</if>
+            <if test="familyId != null">#{familyId},</if>
+            <if test="liveRoomId != null">#{liveRoomId},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="time != null">#{time},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="mode != null">#{mode},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBeanRecord" parameterType="BeanRecord">
+        update money_anchor_bean_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="familyId != null">family_id = #{familyId},</if>
+            <if test="liveRoomId != null">live_room_id = #{liveRoomId},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="mode != null">mode = #{mode},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBeanRecordById" parameterType="Long">
+        delete from money_anchor_bean_record where id = #{id}
+    </delete>
+
+    <delete id="deleteBeanRecordByIds" parameterType="String">
+        delete from money_anchor_bean_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

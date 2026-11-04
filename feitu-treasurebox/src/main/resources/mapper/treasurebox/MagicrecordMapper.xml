@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.treasurebox.mapper.MagicrecordMapper">
+
+    <resultMap type="Magicrecord" id="MagicrecordResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="anchorId" column="anchor_id"/>
+        <result property="liveRoomId" column="live_room_id"/>
+        <result property="consumption" column="consumption"/>
+        <result property="nowPlace" column="now_place"/>
+        <result property="positionSelected" column="position_selected"/>
+        <result property="chooseNum" column="choose_num"/>
+        <result property="probabilityNum" column="probability_num"/>
+        <result property="earningsNum" column="earnings_num"/>
+        <result property="writeMoment" column="write_moment"/>
+        <result property="prizeCurrency" column="prize_currency"/>
+        <result property="bubble" column="bubble"/>
+        <result property="type" column="type"/>
+        <result property="winner" column="winner"/>
+    </resultMap>
+
+    <sql id="selectMagicrecordVo">
+        select id,
+               user_id,
+               anchor_id,
+               live_room_id,
+               consumption,
+               now_place,
+               position_selected,
+               choose_num,
+               probability_num,
+               earnings_num,
+               write_moment,
+               prize_currency,
+               bubble,
+               type,
+               winner
+        from feitu_magicrecord
+    </sql>
+
+    <!--查询魔法学院玩法抽奖记录列表-->
+    <select id="selectMagicrecordList" resultMap="MagicrecordMap">
+        SELECT
+        fm.id AS fmId,
+        fm.user_id AS fmuserId,
+        fm.live_room_id AS fmroomId,
+        fm.consumption AS fmc,
+        fm.now_place AS fmnp,
+        fm.position_selected AS fmps,
+        fm.choose_num AS fmcn,
+        fm.probability_num AS fmpn,
+        fm.write_moment AS fmwm,
+        fm.winner AS fmw,
+        fm.prize_currency AS fmpz,
+        fm.earnings_num AS fmen,
+        fm.type AS fmt,
+        fm.anchor_id AS fmaId,
+        sui.id AS suiId,
+        sui.nick_name AS suinickname
+        FROM
+        feitu_magicrecord fm
+        LEFT JOIN sys_user_information sui ON fm.user_id = sui.id
+        <where>
+            <if test="id != null">
+                and sui.id = #{id}
+            </if>
+            <if test="anchorId != null">
+                and fm.anchor_id = #{anchorId}
+            </if>
+            <if test="consumption != null">
+                and fm.consumption = #{consumption}
+            </if>
+            <if test="nowPlace != null and nowPlace != ''">
+                and fm.now_place = #{nowPlace}
+            </if>
+            <if test="positionSelected != null and positionSelected != ''">
+                and fm.position_selected = #{positionSelected}
+            </if>
+            <if test="chooseNum != null">
+                and fm.choose_num = #{chooseNum}
+            </if>
+            <if test="probabilityNum != null">
+                and fm.probability_num = #{probabilityNum}
+            </if>
+            <if test="earningsNum != null">
+                and fm.earnings_num = #{earningsNum}
+            </if>
+            <if test="writeMoment != null">
+                and fm.write_moment LIKE CONCAT(#{writeMoment}, %)
+            </if>
+            <if test="prizeCurrency != null">
+                and fm.prize_currency = #{prizeCurrency}
+            </if>
+            <if test="type != null">
+                and fm.type = #{type}
+            </if>
+            <if test="winner != null">
+                and fm.winner = #{winner}
+            </if>
+        </where>
+        ORDER BY fm.write_moment DESC
+    </select>
+
+    <!--查询魔法学院玩法抽奖记录-->
+    <select id="selectMagicrecordById" parameterType="Long" resultMap="MagicrecordResult">
+        <include refid="selectMagicrecordVo"/>
+        where id = #{id}
+    </select>
+
+    <!--查询最近一条塔罗牌抽奖记录-->
+    <select id="selectMagicrecordByUserIdNow" resultType="com.feitu.treasurebox.domain.Magicrecord">
+        SELECT *
+        FROM feitu_magicrecord
+        WHERE user_id = #{userId}
+          AND write_moment &lt; NOW()
+        ORDER BY write_moment DESC LIMIT 1
+    </select>
+
+    <!--塔罗牌用户抽奖记录查询-->
+    <select id="getMagicrecord" resultMap="winMap">
+        SELECT fm.write_moment fmwm,
+               CASE WHEN fm.winner = 1 THEN fm.prize_currency ELSE NULL END as fmpc,
+               fm.now_place fmnp,fp.plcae fpp,fm.position_selected fmps,fm.winner,fm.earnings_num
+        FROM feitu_magicrecord fm
+                 LEFT JOIN feitu_plcaedetalis fp ON fm.now_place = fp.id
+        WHERE fm.user_id = #{userId}
+            AND MONTH(fm.write_moment) = MONTH(CURRENT_DATE)
+          AND YEAR(fm.write_moment) = YEAR(CURRENT_DATE)
+        ORDER BY fm.write_moment DESC
+    </select>
+
+    <!--塔罗牌列表展示-->
+    <select id="getTarotList" resultType="com.feitu.treasurebox.domain.Plcaedetalis">
+        select id, plcae, place_pic, black_pic
+        from feitu_plcaedetalis
+    </select>
+
+    <!--获取塔罗牌历史营收比-->
+    <select id="getHistoryResult" resultType="com.feitu.treasurebox.domain.MagicResultVO">
+        SELECT SUM(consumption) consumption, SUM(prize_currency) prizeCurrency
+        FROM feitu_magicrecord
+    </select>
+
+    <!--获取塔罗牌今日营收比-->
+    <select id="getNowResult" resultType="com.feitu.treasurebox.domain.MagicResultVO">
+        SELECT SUM(consumption) consumption, SUM(prize_currency) prizeCurrency
+        FROM feitu_magicrecord
+        WHERE DATE (write_moment) = CURDATE()
+    </select>
+
+    <!--消息列表展示系统消息-->
+    <select id="selectOneNow" resultMap="SysNoticeVOMap">
+        SELECT
+            n.notice_title AS nntl,
+            n.notice_type AS nnt,
+            CAST(n.notice_content AS CHAR) AS nnc,
+            n.create_by AS ncb,
+            n.create_time AS nct,
+            n.remark AS nr,
+            u.avatar AS ua
+        FROM
+            sys_notice n
+                JOIN sys_user u ON n.create_by = u.user_name
+        WHERE n.status = 0
+        ORDER BY n.create_time DESC
+            LIMIT 1
+    </select>
+
+    <!--点击查看系统消息详情-->
+    <select id="clickGetDetails" resultMap="SysNoticeVOMap">
+        SELECT
+            n.notice_title AS nntl,
+            n.notice_type AS nnt,
+            CAST(n.notice_content AS CHAR) AS nnc,
+            n.create_by AS ncb,
+            n.create_time AS nct,
+            n.remark AS nr,
+            u.avatar AS ua
+        FROM
+            sys_notice n
+                JOIN sys_user u ON n.create_by = u.user_name
+        WHERE n.status = 0
+        ORDER BY n.create_time ASC
+    </select>
+
+    <!--新增魔法学院玩法抽奖记录-->
+    <insert id="insertMagicrecord" parameterType="Magicrecord" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_magicrecord
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="anchorId != null">anchor_id,</if>
+            <if test="liveRoomId != null">live_room_id,</if>
+            <if test="consumption != null">consumption,</if>
+            <if test="nowPlace != null">now_place,</if>
+            <if test="positionSelected != null">position_selected,</if>
+            <if test="chooseNum != null">choose_num,</if>
+            <if test="probabilityNum != null">probability_num,</if>
+            <if test="earningsNum != null">earnings_num,</if>
+            <if test="writeMoment != null">write_moment,</if>
+            <if test="prizeCurrency != null">prize_currency,</if>
+            <if test="bubble != null">bubble,</if>
+            <if test="type != null">type,</if>
+            <if test="winner != null">winner,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="anchorId != null">#{anchorId},</if>
+            <if test="liveRoomId != null">#{liveRoomId},</if>
+            <if test="consumption != null">#{consumption},</if>
+            <if test="nowPlace != null">#{nowPlace},</if>
+            <if test="positionSelected != null">#{positionSelected},</if>
+            <if test="chooseNum != null">#{chooseNum},</if>
+            <if test="probabilityNum != null">#{probabilityNum},</if>
+            <if test="earningsNum != null">#{earningsNum},</if>
+            <if test="writeMoment != null">#{writeMoment},</if>
+            <if test="prizeCurrency != null">#{prizeCurrency},</if>
+            <if test="bubble != null">#{bubble},</if>
+            <if test="type != null">#{type},</if>
+            <if test="winner != null">#{winner},</if>
+        </trim>
+    </insert>
+
+    <!--修改魔法学院玩法抽奖记录-->
+    <update id="updateMagicrecord" parameterType="Magicrecord">
+        update feitu_magicrecord
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="anchorId != null">anchor_id = #{anchorId},</if>
+            <if test="liveRoomId != null">live_room_id = #{liveRoomId},</if>
+            <if test="consumption != null">consumption = #{consumption},</if>
+            <if test="nowPlace != null">now_place = #{nowPlace},</if>
+            <if test="positionSelected != null">position_selected = #{positionSelected},</if>
+            <if test="chooseNum != null">choose_num = #{chooseNum},</if>
+            <if test="probabilityNum != null">probability_num = #{probabilityNum},</if>
+            <if test="earningsNum != null">earnings_num = #{earningsNum},</if>
+            <if test="writeMoment != null">write_moment = #{writeMoment},</if>
+            <if test="prizeCurrency != null">prize_currency = #{prizeCurrency},</if>
+            <if test="bubble != null">bubble = #{bubble},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="winner != null">winner = #{winner},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--删除魔法学院玩法抽奖记录-->
+    <delete id="deleteMagicrecordById" parameterType="Long">
+        delete
+        from feitu_magicrecord
+        where id = #{id}
+    </delete>
+
+    <!--批量删除魔法学院玩法抽奖记录-->
+    <delete id="deleteMagicrecordByIds" parameterType="String">
+        delete from feitu_magicrecord where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--自定义映射-->
+
+    <!--消息列表展示系统消息、点击查看系统消息详情-->
+    <resultMap id="SysNoticeVOMap" type="com.feitu.treasurebox.domain.SysNocticeVO">
+        <result column="nntl" property="noticeTitle"></result>
+        <result column="nnt" property="noticeType"></result>
+        <result column="nnc" property="noticeContent"></result>
+        <result column="ncb" property="createBy"></result>
+        <result column="nct" property="updateTime"></result>
+        <result column="nr" property="remark"></result>
+        <association property="sysUser" javaType="com.feitu.common.core.domain.entity.SysUser">
+            <result column="ua" property="avatar"></result>
+        </association>
+    </resultMap>
+
+    <!--塔罗牌用户抽奖记录查询-->
+    <resultMap id="winMap" type="com.feitu.treasurebox.domain.Magicrecord">
+        <result column="fmwm" property="writeMoment"></result>
+        <result column="fmpc" property="prizeCurrency"></result>
+        <result column="fmnp" property="nowPlace"></result>
+        <result column="fmps" property="positionSelected"></result>
+        <result column="winner" property="winner"></result>
+        <result column="earnings_num" property="earningsNum"></result>
+        <association property="plcaedetalis" javaType="com.feitu.treasurebox.domain.Plcaedetalis">
+            <result column="fpp" property="plcae"></result>
+        </association>
+    </resultMap>
+
+    <!--查询魔法学院玩法抽奖记录列表-->
+    <resultMap id="MagicrecordMap" type="com.feitu.treasurebox.domain.Magicrecord">
+        <id column="fmId" property="id"></id>
+        <result column="fmuserId" property="userId"></result>
+        <result column="fmroomId" property="liveRoomId"></result>
+        <result column="fmc" property="consumption"></result>
+        <result column="fmnp" property="nowPlace"></result>
+        <result column="fmps" property="positionSelected"></result>
+        <result column="fmcn" property="chooseNum"></result>
+        <result column="fmpn" property="probabilityNum"></result>
+        <result column="fmwm" property="writeMoment"></result>
+        <result column="fmw" property="winner"></result>
+        <result column="fmpz" property="prizeCurrency"></result>
+        <result column="fmen" property="earningsNum"></result>
+        <result column="fmt" property="type"></result>
+        <result column="fmaId" property="anchorId"></result>
+        <association property="sysUserInformation" javaType="com.feitu.common.core.domain.entity.SysUserInformation">
+            <id column="suiId" property="id"></id>
+            <result column="suinickname" property="nickName"></result>
+        </association>
+    </resultMap>
+</mapper>

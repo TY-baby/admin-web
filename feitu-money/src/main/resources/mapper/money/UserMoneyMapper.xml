@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.UserMoneyMapper">
+    <select id="userDiamondQuery" resultType="String">
+        select diamond_num
+        from money_user_diamond
+        where user_id = #{userid}
+    </select>
+    <select id="userTopUpQuery" resultType="com.feitu.money.model.MoneyRechargeRecord">
+        SELECT money_recharge_record.user_id          as userId,
+               money_recharge_record.recharge_time    as rechargeTime,
+               money_recharge_record.end_time         as endTime,
+               money_recharge_record.top_up_amount    as topUpAmount,
+               money_recharge_record.recharge_diamond as rechargeDiamond,
+               money_recharge_record.out_trade_no     as outTradeNo,
+               money_recharge_record.trade_no         as tradeNo,
+               money_recharge_record.type             as type,
+               money_recharge_record.del_flag         as delFlag,
+               money_recharge_record.state            as state
+        FROM money_recharge_record
+        WHERE money_recharge_record.user_id = #{userid}
+          AND money_recharge_record.state = #{state}
+        ORDER BY endTime DESC
+            LIMIT #{startRow}, #{pageSize}
+    </select>
+    <select id="receivedNum" resultType="String">
+        select anchor_bean
+        from money_anchor_bean
+        where anchor_id = #{userid}
+    </select>
+    <select id="lockReceivedNum" resultType="String">
+        select anchor_bean_lock
+        from money_anchor_bean
+        where anchor_id = #{userid}
+    </select>
+    <select id="userTransferList" resultType="com.feitu.money.model.MoneyTransferRecordAlipay">
+        SELECT money_transfer_records.user_id           AS userId,
+               money_transfer_records.out_biz_no        AS outBizNo,
+               money_transfer_records.pay_fund_order_id AS payFundOrderId,
+               money_transfer_records.`status`          AS status,
+               money_transfer_records.trans_amount      AS transAmount,
+               money_transfer_records.account           AS account,
+               money_transfer_records.`name`            AS name,
+               money_transfer_records.trans_date        AS transDate,
+               money_transfer_records.add_time          AS addTime,
+               money_transfer_records.`type`            AS type,
+               money_transfer_records.`amount`          as amount,
+               money_transfer_records.`six`             as six
+        FROM money_transfer_records
+        WHERE money_transfer_records.user_id = #{userid}
+        ORDER BY money_transfer_records.add_time DESC
+            LIMIT #{startRow}, #{pageSize}
+    </select>
+
+    <update id="diamondMinus">
+        UPDATE `feitu`.`money_user_diamond`
+        SET `diamond_num`      = `diamond_num` - #{amount},
+            `cumulative_money` = `cumulative_money` + #{amount}
+        WHERE `user_id` = #{userid}
+          AND `diamond_num` >= #{amount}
+    </update>
+    <update id="coinPlus">
+        UPDATE `feitu`.`money_user_coin`
+        SET `star_coin`       = `star_coin` + #{starCoin},
+            `star_coin_total` = `star_coin_total` + #{starCoin}
+        WHERE `user_id` = #{userid};
+    </update>
+    <insert id="coinExchangeRecord">
+        INSERT INTO `feitu`.`money_user_coin_record`(`user_id`, `amount`, `type`, `create_time`, `order_id`)
+        VALUES (#{userid}, #{amount}, 0, #{createTime}, #{orderid})
+    </insert>
+    <select id="findCoin" resultType="java.math.BigDecimal">
+        SELECT `star_coin`
+        FROM `feitu`.`money_user_coin`
+        WHERE `user_id` = #{userid}
+    </select>
+    <insert id="createAnchor">
+        INSERT INTO `feitu`.`money_anchor_bean`(`anchor_id`)
+        VALUES (#{userid})
+    </insert>
+    <insert id="createCoin">
+        INSERT INTO `feitu`.`money_user_coin`(`user_id`)
+        VALUES (#{userid})
+    </insert>
+    <insert id="createDiamond">
+        INSERT INTO `feitu`.`money_user_diamond`(`user_id`)
+        VALUES (#{userid})
+    </insert>
+    <select id="transferTotal" resultType="int">
+        SELECT COUNT(*)
+        FROM feitu.money_transfer_records
+        WHERE user_id = #{userid}
+    </select>
+    <select id="topupTotal" resultType="int">
+        SELECT COUNT(*)
+        FROM feitu.money_recharge_record
+        WHERE user_id = #{userid}
+          AND money_recharge_record.state = 1
+    </select>
+    <select id="findAnchorReceivedList" resultType="com.feitu.money.model.AnchorBeanRecord">
+        SELECT `id`           AS `id`,
+               `user_id`      AS `userId`,
+               `anchor_id`    AS `anchorId`,
+               `family_id`    AS `familyId`,
+               `live_room_id` AS `liveRoomId`,
+               `amount`       AS `amount`,
+               `time`         AS `time`,
+               `order_id`     AS `orderId`,
+               `type`         AS `type`,
+               `add_time`     AS `addTime`,
+               `mode`         AS `mode`
+        FROM `money_anchor_bean_record`
+        WHERE anchor_id = #{anchorId}
+        ORDER BY `time` DESC
+            LIMIT #{offset}, #{rows}
+    </select>
+    <select id="findAnchorReceivedListCount" resultType="int">
+        SELECT COUNT(*)
+        FROM `money_anchor_bean_record`
+        WHERE anchor_id = #{anchorId}
+    </select>
+    <select id="findConsumeRecord" resultType="com.feitu.money.model.ConsumeRecord">
+        SELECT
+            m.consume_diamond as consumeDiamond,
+            t.name as name,
+            m.order_id as orderId,
+            m.time as time
+        FROM money_user_consume_record as m
+            JOIN money_consume_type as t on m.type=t.type
+        WHERE user_id = #{userId}
+        ORDER BY m.time DESC
+            LIMIT #{offset}, #{rows}
+    </select>
+    <select id="findConsumeRecordCount" resultType="int">
+        SELECT COUNT(*) as totalNum
+        FROM money_user_consume_record as m
+                 JOIN money_consume_type as t on m.type=t.type
+        WHERE user_id = #{userId}
+    </select>
+    <select id="findGiveAnchor" resultType="String">
+        SELECT sui.nick_name
+        FROM gift_user_give_log g
+                 JOIN sys_user_information sui ON g.anchor_id = sui.id
+        WHERE g.order_id =#{orderId}
+    </select>
+</mapper>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituUserManageMapper">
+
+    <select id="getInCome" resultType="java.math.BigDecimal">
+        select cumulative_bean_num
+        from money_anchor_bean
+        where anchor_id = #{id}
+    </select>
+</mapper>

@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.broadcast.mapper.FeituStreamMapper">
+    <insert id="streamCreate">
+        insert into feitu_stream(event,
+                                 appid,
+                                 timestamp,
+                                 nonce,
+                                 signature,
+                                 room_id,
+                                 user_id,
+                                 type,
+                                 user_name,
+                                 channel_id,
+                                 stream_id,
+                                 stream_sid,
+                                 title,
+                                 stream_alias,
+                                 stream_attr,
+                                 stream_seq,
+                                 create_time,
+                                 create_time_ms,
+                                 extra_info,
+                                 recreate,
+                                 publish_id,
+                                 publish_name,
+                                 rtmp_url,
+                                 hls_url,
+                                 hdl_url,
+                                 pic_url,
+                                 third_define_data,
+                                 destroy_timemillis,
+                                 status)
+        values (#{event},
+                #{appid},
+                FROM_UNIXTIME(#{timestamp}),
+                #{nonce},
+                #{signature},
+                #{room_id},
+                #{user_id},
+                #{type},
+                #{user_name},
+                #{channel_id},
+                #{stream_id},
+                #{stream_sid},
+                #{title},
+                #{stream_alias},
+                #{stream_attr},
+                #{stream_seq},
+                FROM_UNIXTIME(#{create_time}),
+                FROM_UNIXTIME(#{create_time_ms} / 1000),
+                #{extra_info},
+                #{recreate},
+                #{publish_id},
+                #{publish_name},
+                #{rtmpUrl},
+                #{hlsUrl},
+                #{hdlUrl},
+                #{picUrl},
+                #{third_define_data},
+                #{destroy_timemillis},
+                #{status})
+    </insert>
+    <insert id="roomLogin">
+        insert into feitu_room_login_and_loginout(event,
+                                                  appid,
+                                                  timestamp,
+                                                  nonce,
+                                                  signature,
+                                                  room_id,
+                                                  room_name,
+                                                  room_seq,
+                                                  user_account,
+                                                  user_nickname,
+                                                  session_id,
+                                                  login_time,
+                                                  logout_time,
+                                                  reason,
+                                                  user_role,
+                                                  relogin,
+                                                  user_update_seq,
+                                                  callback_data,
+                                                  status)
+        values (#{event},
+                #{appid},
+                FROM_UNIXTIME(#{timestamp}),
+                #{nonce},
+                #{signature},
+                #{room_id},
+                #{room_name},
+                #{room_seq},
+                #{user_account},
+                #{user_nickname},
+                #{session_id},
+                FROM_UNIXTIME(#{login_time} / 1000),
+                FROM_UNIXTIME(#{logout_time} / 1000),
+                #{reason},
+                #{user_role},
+                #{relogin},
+                #{user_update_seq},
+                #{callback_data},
+                #{status})
+    </insert>
+    <insert id="roomCreate">
+        insert into feitu_create_and_close_room(event,
+                                                appid,
+                                                timestamp,
+                                                nonce,
+                                                signature,
+                                                room_id,
+                                                room_session_id,
+                                                room_create_time,
+                                                room_close_time,
+                                                close_reason,
+                                                id_name,
+                                                status)
+        values (#{event},
+                #{appid},
+                FROM_UNIXTIME(#{timestamp}),
+                #{nonce},
+                #{signature},
+                #{room_id},
+                #{room_session_id},
+                FROM_UNIXTIME(#{room_create_time} / 1000),
+                FROM_UNIXTIME(#{room_close_time}),
+                #{close_reason},
+                #{id_name},
+                #{status})
+    </insert>
+    <insert id="communicateLogin">
+        insert into feitu_login_and_loginout_callback(appid,
+                                                      event,
+                                                      timestamp,
+                                                      nonce,
+                                                      signature,
+                                                      user_id,
+                                                      user_name,
+                                                      os,
+                                                      action,
+                                                      session_id,
+                                                      login_time,
+                                                      relogin,
+                                                      logout_time,
+                                                      logout_reason,
+                                                      offline_time)
+        values (#{appid},
+                #{event},
+                FROM_UNIXTIME(#{timestamp}),
+                #{nonce},
+                #{signature},
+                #{user_id},
+                #{user_name},
+                #{os},
+                #{action},
+                #{session_id},
+                FROM_UNIXTIME(#{login_time}),
+                #{relogin},
+                FROM_UNIXTIME(#{logout_time}),
+                #{logout_reason},
+                #{offline_time})
+    </insert>
+    <insert id="insertCall">
+        insert into feitu_call_list(event,
+                                    appid,
+                                    timestamp,
+                                    nonce,
+                                    signature,
+                                    call_id,
+                                    user_id,
+                                    create_time,
+                                    payload,
+                                    caller,
+                                    status)
+        values (#{event},
+                #{appid},
+                FROM_UNIXTIME(#{timestamp}),
+                #{nonce},
+                #{signature},
+                #{call_id},
+                #{user_id},
+                FROM_UNIXTIME(#{create_time}),
+                #{payload},
+                #{caller},
+                #{status})
+    </insert>
+    <update id="streamClose">
+        update feitu_stream set
+        <if test="event != null and event != ''">event =#{event},</if>
+        <if test="appid != null and appid != ''">appid =#{appid},</if>
+        <if test="timestamp != null">timestamp =FROM_UNIXTIME(#{timestamp}),</if>
+        <if test="nonce != null and nonce != ''">nonce =#{nonce},</if>
+        <if test="room_id != null and room_id != ''">room_id =#{room_id},</if>
+        <if test="user_id != null and user_id != ''">user_id =#{user_id},</if>
+        <if test="type != null and type != ''">type =#{type},</if>
+        <if test="user_name != null and user_name != ''">user_name =#{user_name},</if>
+        <if test="channel_id != null and channel_id != ''">channel_id =#{channel_id},</if>
+        <if test="stream_id != null and stream_id != ''">stream_id =#{stream_id},</if>
+        <if test="title != null and title != ''">title =#{title},</if>
+        <if test="stream_alias != null and stream_alias != ''">stream_alias =#{stream_alias},</if>
+        <if test="stream_attr != null and stream_attr != ''">stream_attr =#{stream_attr},</if>
+        <if test="stream_seq != null and stream_seq != ''">stream_seq =#{stream_seq},</if>
+        <if test="create_time != null">create_time =FROM_UNIXTIME(#{create_time}),</if>
+        <if test="create_time_ms != null">create_time_ms =FROM_UNIXTIME(#{create_time_ms}/1000),</if>
+        <if test="extra_info != null and extra_info != ''">extra_info =#{extra_info},</if>
+        <if test="recreate != null and recreate != ''">recreate =#{recreate},</if>
+        <if test="publish_id != null and publish_id != ''">publish_id =#{publish_id},</if>
+        <if test="publish_name != null and publish_name != ''">publish_name =#{publish_name},</if>
+        <if test="rtmpUrl != null and rtmpUrl != ''">rtmpUrl =#{rtmpUrl},</if>
+        <if test="hlsUrl != null and hlsUrl != ''">hlsUrl =#{hlsUrl},</if>
+        <if test="rtmpUrl != null and rtmpUrl != ''">rtmpUrl =#{rtmpUrl},</if>
+        <if test="hdlUrl != null and hdlUrl != ''">hdlUrl =#{hdlUrl},</if>
+        <if test="picUrl != null and picUrl != ''">picUrl =#{picUrl},</if>
+        <if test="third_define_data != null and third_define_data != ''">third_define_data =#{third_define_data},</if>
+        <if test="destroy_timemillis != null">destroy_timemillis =FROM_UNIXTIME(#{destroy_timemillis}/1000),</if>
+        <if test="status != null">status =#{status}</if>
+        where id=#{id}
+    </update>
+    <update id="roomLoginOut">
+        update feitu_room_login_and_loginout
+        set
+        <if test="room_id !=null and room_id !=''">room_id = #{room_id},</if>
+        <if test="room_name !=null and room_name !=''">room_name= #{room_name},</if>
+        <if test="room_seq !=null and room_seq !=''">room_seq = #{room_seq},</if>
+        <if test="user_account !=null and user_account !=''">user_account = #{user_account},</if>
+        <if test="user_nickname !=null and user_nickname !=''">user_nickname = #{user_nickname},</if>
+        <if test="session_id !=null and session_id !=''">session_id= #{session_id},</if>
+        <if test="login_time !=null and login_time !=''">login_time = FROM_UNIXTIME(#{login_time}/1000),</if>
+        <if test="logout_time !=null and logout_time !=''">logout_time = FROM_UNIXTIME(#{logout_time}/1000),</if>
+        <if test="reason !=null and reason !=''">reason = #{reason},</if>
+        <if test="user_role !=null and user_role !=''">user_role = #{user_role},</if>
+        <if test="relogin !=null and relogin !=''">relogin = #{relogin},</if>
+        <if test="user_update_seq !=null and user_update_seq !=''">user_update_seq = #{user_update_seq},</if>
+        <if test="callback_data !=null and callback_data !=''">callback_data = #{callback_data}</if>
+        <if test="status !=null">status = #{status}</if>
+        where id=#{id}
+    </update>
+    <update id="roomClose">
+        update feitu_create_and_close_room
+        set event           = #{event},
+            status          = 0,
+            room_close_time = FROM_UNIXTIME(#{room_close_time} / 1000),
+            close_reason    = #{close_reason}
+        where id = #{id}
+    </update>
+    <update id="updateCall">
+        update feitu_call_list
+        set status      = #{status},
+            create_time = FROM_UNIXTIME(#{create_time}),
+            event=#{event},
+            timestamp=FROM_UNIXTIME(#{timestamp}),
+            nonce=#{nonce},
+            signature=#{signature},
+            call_id=#{call_id}
+        where user_id = #{user_id}
+          and caller = #{caller}
+    </update>
+    <update id="updateCallCancel">
+        update feitu_call_list
+        set status      = #{status},
+            create_time = FROM_UNIXTIME(#{create_time}),
+            event=#{event},
+            timestamp=FROM_UNIXTIME(#{timestamp}),
+            nonce=#{nonce},
+            signature=#{signature},
+            call_id=#{call_id}
+        where call_id = #{call_id}
+    </update>
+    <update id="updateCallStatus">
+        update feitu_call_list
+        set status = #{status}
+        where id = #{id}
+    </update>
+    <update id="updateCallAll">
+        update feitu_call_list
+        set status = 0
+        where user_id = #{value}
+    </update>
+    <select id="selectRoomUserStream" resultType="java.lang.Long">
+        select DISTINCT user_id
+        from feitu_stream
+        where room_id = #{value}
+          and status = 1
+    </select>
+    <select id="selectRoomUser" resultType="com.feitu.broadcast.domain.callback.LoginAndLoginOutRoom">
+        select id,
+               room_id,
+               room_name,
+               room_seq,
+               user_account,
+               user_nickname,
+               session_id,
+               login_time,
+               logout_time,
+               reason,
+               user_role,
+               relogin,
+               user_update_seq,
+               callback_data,
+               status
+        from feitu_room_login_and_loginout
+        where room_id = #{roomId}
+          and user_account = #{userAccount}
+          and status = 1
+    </select>
+    <select id="selectCallList" resultMap="callBase">
+        select id,
+               event,
+               appid,
+               UNIX_TIMESTAMP(timestamp),
+               nonce,
+               signature,
+               call_id,
+               user_id,
+               UNIX_TIMESTAMP(create_time),
+               payload,
+               caller,
+               status
+        from feitu_call_list
+        where user_id = #{userId}
+          and caller = #{caller}
+    </select>
+    <select id="getCallList" resultMap="callBase">
+        select l.id,
+               l.event,
+               l.appid,
+               UNIX_TIMESTAMP(l.timestamp),
+               l.nonce,
+               l.signature,
+               l.call_id,
+               l.user_id,
+               UNIX_TIMESTAMP(l.create_time),
+               l.payload,
+               l.caller,
+               l.status,
+               i.nick_name,
+               i.avatar
+        from feitu_call_list l
+                 left join sys_user_information i on l.caller = i.id
+                 left join sys_user_app sua on sua.user_id = i.id
+        where sua.del_flag = 0
+          and l.user_id = #{userId}
+          and l.status in (1, 2)
+    </select>
+    <select id="selectStreamList" resultType="com.feitu.broadcast.domain.callback.CreateAndCloseStream">
+        select id,
+               event,
+               appid, timestamp, nonce, signature, room_id, user_id, type, user_name, channel_id, stream_id, stream_sid, title, stream_alias, stream_attr, stream_seq, create_time, create_time_ms, extra_info, recreate, publish_id, publish_name, rtmp_url, hls_url, hdl_url, pic_url, third_define_data, destroy_timemillis, status
+        from feitu_stream
+        where room_id = #{roomId}
+          and user_id =#{userId}
+          and status = 1
+    </select>
+    <select id="selectRoomList" resultType="com.feitu.broadcast.domain.callback.CreateAndCloseRoom">
+        select id,
+               event,
+               appid, timestamp, nonce, signature, room_id, room_session_id, room_create_time, room_close_time, close_reason, id_name, status
+        from feitu_create_and_close_room
+        where room_id = #{roomId}
+          and status = 1
+    </select>
+    <select id="selectHangUp" resultType="com.feitu.broadcast.domain.callback.CallCallback">
+        select id,
+               event,
+               appid,
+            timestamp,
+            nonce,
+            signature,
+            call_id,
+            user_id,
+            create_time,
+            payload,
+            caller,
+            status
+        from feitu_call_list
+        where call_id =#{value}
+
+    </select>
+    <resultMap id="callBase" type="com.feitu.broadcast.domain.callback.CallCallback">
+        <id property="id" column="id"/>
+        <result property="event" column="event"/>
+        <result property="appid" column="appid"/>
+        <result property="timestamp" column="timestamp"/>
+        <result property="nonce" column="nonce"/>
+        <result property="signature" column="signature"/>
+        <result property="call_id" column="call_id"/>
+        <result property="reason" column="reason"/>
+        <result property="create_time" column="create_time"/>
+        <result property="payload" column="payload"/>
+        <result property="caller" column="caller"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="user_id" column="user_id"/>
+        <result property="status" column="status"/>
+    </resultMap>
+</mapper>

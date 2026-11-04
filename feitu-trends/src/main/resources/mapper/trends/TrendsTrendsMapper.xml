@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.trends.mapper.TrendsTrendsMapper">
+
+    <resultMap type="TrendsTrends" id="TrendsTrendsResult">
+        <result property="trendsId" column="trends_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="content" column="content"/>
+        <result property="mediaType" column="media_type"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="status" column="status"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="pageviews" column="pageviews"/>
+        <collection property="medias" ofType="TrendsMedia">
+            <id property="mediaId" column="media_id"/>
+            <result property="mediaPath" column="media_path"/>
+        </collection>
+    </resultMap>
+
+    <sql id="selectTrendsTrendsVo">
+        select trends_id,
+               user_id,
+               content,
+               media_type,
+               like_count,
+               comment_count,
+               status,
+               created_time,
+               updated_time,
+               pageviews
+        from trends_trends
+    </sql>
+    <sql id="selectTrendsList">
+        select tt.trends_id,
+               tt.user_id,
+               su.nick_name,
+               su.avatar,
+               tt.content,
+               tt.media_type,
+               tt.like_count,
+               tt.comment_count,
+               tt.status,
+               tt.created_time,
+               tt.updated_time,
+               tt.pageviews,
+               tm.media_id,
+               tm.media_path
+        from trends_trends tt
+                 left join sys_user_information su on tt.user_id = su.id
+                 left join trends_media_mid tmm on tt.trends_id = tmm.trends_id
+                 left join trends_media tm on tmm.media_id = tm.media_id
+    </sql>
+
+    <select id="selectTrendsTrendsList" parameterType="TrendsTrends" resultMap="TrendsTrendsResult">
+        <include refid="selectTrendsTrendsVo"/>
+        <where>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="status !=null">and status = #{status}</if>
+        </where>
+        order by updated_time desc
+    </select>
+    <sql id="baseMap">
+        select tt.trends_id,
+               tt.user_id,
+               su.nick_name,
+               su.avatar,
+               tt.content,
+               tt.media_type,
+               tt.like_count,
+               tt.comment_count,
+               tt.status,
+               tt.created_time,
+               tt.updated_time,
+               tt.pageviews
+        from trends_trends tt
+                 left join sys_user_information su on tt.user_id = su.id
+    </sql>
+
+    <select id="selectTrendsList" resultMap="TrendsTrendsResult">
+        <include refid="baseMap"></include>
+        <where>
+            tt.status = 1 and tt.is_delete = 1
+            <if test="userIds !=null and userIds.size() > 0">and tt.user_id in(
+                <foreach collection="userIds" item="item" separator=",">
+                    #{item}
+                </foreach>
+                )
+            </if>
+            <if test="userIds !=null and userIds.size() ==0">and tt.user_id in (-1)</if>
+        </where>
+        order by tt.updated_time desc limit #{pageNums},#{pageSizes}
+    </select>
+
+
+    <select id="selectTrendsTrendsByTrendsId" parameterType="Long" resultMap="TrendsTrendsResult">
+        <include refid="selectTrendsTrendsVo"/>
+        where trends_id = #{trendsId}
+    </select>
+    <select id="selectAllNum" resultType="java.lang.Integer">
+        select count(0) from trends_trends where
+        status = 1 and is_delete = 1
+        <if test="list !=null and list.size() > 0">and user_id in(
+            <foreach collection="list" item="item" separator=",">
+                #{item}
+            </foreach>)
+        </if>
+        <if test="list !=null and list.size() ==0">
+            and user_id in(-1)
+        </if>
+    </select>
+    <select id="trendsNumber" resultType="java.lang.Integer">
+        select count(0) from trends_trends where user_id =#{value} and is_delete != 0
+    </select>
+
+
+    <insert id="insertTrendsTrends" parameterType="TrendsTrends" useGeneratedKeys="true" keyProperty="trendsId">
+        insert into trends_trends
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="trendsId != null">trends_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="content != null">content,</if>
+            <if test="mediaType != null">media_type,</if>
+            <if test="likeCount != null">like_count,</if>
+            <if test="commentCount != null">comment_count,</if>
+            <if test="status != null">status,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="isDelete != null">is_delete,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="trendsId != null">#{trendsId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="mediaType != null">#{mediaType},</if>
+            <if test="likeCount != null">#{likeCount},</if>
+            <if test="commentCount != null">#{commentCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+        </trim>
+    </insert>
+    <insert id="insertLog">
+        insert into trends_log(user_id, info)
+        values (#{userId}, #{info})
+    </insert>
+    <insert id="insertTrendsMid">
+        insert into trends_media_mid
+        (
+        <if test="trendsId !=null">trends_id,</if>
+        <if test="commentId !=null">comment_id,</if>
+        <if test="replyId !=null">reply_id,</if>media_id)
+        values
+        <foreach collection="mediaIds" item="mediaId" separator=",">
+            (
+            <if test="trendsId !=null">#{trendsId},</if>
+            <if test="commentId !=null">#{commentId},</if>
+            <if test="replyId !=null">#{replyId},</if>
+            #{mediaId}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateTrendsTrends" parameterType="TrendsTrends">
+        update trends_trends
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="mediaType != null">media_type = #{mediaType},</if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            <if test="commentCount != null">comment_count = #{commentCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+        </trim>
+        where trends_id = #{trendsId}
+    </update>
+    <update id="updateTrendsLike">
+        update trends_trends set
+        <if test="like ==1">like_count = like_count+1</if>
+        <if test="like ==0">like_count = like_count-1</if>
+        where trends_id = #{trendsId}
+    </update>
+    <update id="updatePageviews">
+        update trends_trends
+        set
+            pageviews = pageviews + 1
+        where trends_id = #{trendsId}
+    </update>
+
+    <update id="deleteTrendsTrendsByTrendsId" parameterType="Long">
+        update trends_trends
+        set is_delete = 0
+        where trends_id = #{trendsId}
+    </update>
+    <update id="updateCommentCount">
+        update trends_trends set
+        <if test="status == 1">comment_count = comment_count+1</if>
+        <if test="status == 0">comment_count = comment_count-1</if>
+        where trends_id = #{trendsId}
+    </update>
+
+
+    <delete id="deleteTrendsTrendsByTrendsIds" parameterType="String">
+        delete from trends_trends where trends_id in
+        <foreach item="trendsId" collection="array" open="(" separator="," close=")">
+            #{trendsId}
+        </foreach>
+    </delete>
+</mapper>

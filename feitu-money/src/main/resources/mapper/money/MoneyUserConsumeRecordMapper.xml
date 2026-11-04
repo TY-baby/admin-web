@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyUserConsumeRecordMapper">
+    
+    <resultMap type="MoneyUserConsumeRecord" id="MoneyUserConsumeRecordResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="consumeDiamond"    column="consume_diamond"    />
+        <result property="type"    column="type"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="description"    column="description"    />
+        <result property="time"    column="time"    />
+        <result property="status"    column="status"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectMoneyUserConsumeRecordVo">
+        select id, user_id, consume_diamond, type, order_id, description, time, status, add_time, update_time from money_user_consume_record
+    </sql>
+
+    <select id="selectMoneyUserConsumeRecordList" parameterType="MoneyUserConsumeRecord" resultMap="MoneyUserConsumeRecordResult">
+        <include refid="selectMoneyUserConsumeRecordVo"/>
+        <where>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="consumeDiamond != null ">and consume_diamond = #{consumeDiamond}</if>
+            <if test="type != null  and type != '' and type != 'other'">and type = #{type}</if>
+            <if test="type != null  and type != '' and type == 'other'">and type not in ('gift','box','exchange')</if>
+            <if test="orderId != null  and orderId != ''">and order_id = #{orderId}</if>
+            <if test="description != null  and description != ''">and description = #{description}</if>
+            <if test="time != null ">and time = #{time}</if>
+            <if test="status != null ">and status = #{status}</if>
+        </where>
+        ORDER BY money_user_consume_record.time DESC
+    </select>
+    
+    <select id="selectMoneyUserConsumeRecordById" parameterType="Long" resultMap="MoneyUserConsumeRecordResult">
+        <include refid="selectMoneyUserConsumeRecordVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyUserConsumeRecord" parameterType="MoneyUserConsumeRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into money_user_consume_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="consumeDiamond != null">consume_diamond,</if>
+            <if test="type != null">type,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="description != null">description,</if>
+            <if test="time != null">time,</if>
+            <if test="status != null">status,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="consumeDiamond != null">#{consumeDiamond},</if>
+            <if test="type != null">#{type},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="description != null">#{description},</if>
+            <if test="time != null">#{time},</if>
+            <if test="status != null">#{status},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyUserConsumeRecord" parameterType="MoneyUserConsumeRecord">
+        update money_user_consume_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="consumeDiamond != null">consume_diamond = #{consumeDiamond},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyUserConsumeRecordById" parameterType="Long">
+        delete from money_user_consume_record where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyUserConsumeRecordByIds" parameterType="String">
+        delete from money_user_consume_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

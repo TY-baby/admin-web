@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.FeituSharedInventoryAMapper">
+
+    <resultMap id="BaseResultMap" type="com.feitu.app.domain.FeituSharedInventoryA">
+            <id property="id" column="id" jdbcType="INTEGER"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="sdkName" column="sdk_name" jdbcType="VARCHAR"/>
+            <result property="serviceContent" column="service_content" jdbcType="VARCHAR"/>
+            <result property="serviceWay" column="service_way" jdbcType="VARCHAR"/>
+            <result property="sharedInfo" column="shared_info" jdbcType="VARCHAR"/>
+            <result property="sdkDescription" column="sdk_description" jdbcType="VARCHAR"/>
+            <result property="sdkOfficialWebsite" column="sdk_official_website" jdbcType="VARCHAR"/>
+            <result property="privacyPolicy" column="privacy_policy" jdbcType="VARCHAR"/>
+            <result property="version" column="version" jdbcType="VARCHAR"/>
+            <result property="status" column="status" jdbcType="CHAR"/>
+            <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,sdk_name,
+        service_content,service_way,shared_info,
+        sdk_description,sdk_official_website,privacy_policy,
+        version,status,del_flag
+    </sql>
+
+    <select id="GetSharedInventory" resultType="com.feitu.app.domain.FeituSharedInventoryA">
+        select
+        <include refid="Base_Column_List"/>
+        from feitu_shared_inventory_a where status = 0 and del_flag = 0
+    </select>
+</mapper>

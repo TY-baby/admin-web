@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.lottery.mapper.GashaponrecordMapper">
+
+    <resultMap type="Gashaponrecord" id="GashaponrecordResult">
+        <result property="id" column="id"/>
+        <result property="batchNum" column="batch_num"/>
+        <result property="userId" column="user_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="positionSelected" column="position_selected"/>
+        <result property="luckGashapon" column="luck_gashapon"/>
+        <result property="userDefined" column="user_defined"/>
+        <result property="writeMoment" column="write_moment"/>
+        <result property="payMoney" column="pay_money"/>
+        <result property="prizeCurrency" column="prize_currency"/>
+        <result property="winner" column="winner"/>
+    </resultMap>
+
+    <sql id="selectGashaponrecordVo">
+        select id,
+               batch_num,
+               user_id,
+               room_id,
+               position_selected,
+               luck_gashapon,
+               user_defined,
+               write_moment,
+               pay_money,
+               prize_currency,
+               winner
+        from feitu_gashaponrecord
+    </sql>
+
+    <!--根据用户id和批号查询用户当期游戏参与情况-->
+    <select id="selectByUserId" resultType="com.feitu.lottery.domain.Gashaponrecord">
+        <include refid="selectGashaponrecordVo"/>
+        WHERE user_id = #{userId}
+        And batch_num = #{batchNum}
+    </select>
+
+    <!--修改扭蛋机抽奖记录-->
+    <update id="updateGashaponrecord" parameterType="Gashaponrecord">
+        update feitu_gashaponrecord
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="batchNum != null">batch_num = #{batchNum},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="positionSelected != null">position_selected = #{positionSelected},</if>
+            <if test="luckGashapon != null">luck_gashapon = #{luckGashapon},</if>
+            <if test="userDefined != null">user_defined = #{userDefined},</if>
+            <if test="writeMoment != null">write_moment = #{writeMoment},</if>
+            <if test="payMoney != null">pay_money = #{payMoney},</if>
+            <if test="prizeCurrency != null">prize_currency = #{prizeCurrency},</if>
+            <if test="winner != null">winner = #{winner},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--新增扭蛋机抽奖记录-->
+    <insert id="insertGashaponrecord" parameterType="Gashaponrecord" useGeneratedKeys="true" keyProperty="id">
+        insert into feitu_gashaponrecord
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="batchNum != null">batch_num,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="positionSelected != null">position_selected,</if>
+            <if test="luckGashapon != null">luck_gashapon,</if>
+            <if test="userDefined != null">user_defined,</if>
+            <if test="writeMoment != null">write_moment,</if>
+            <if test="payMoney != null">pay_money,</if>
+            <if test="prizeCurrency != null">prize_currency,</if>
+            <if test="winner != null">winner,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="batchNum != null">#{batchNum},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="positionSelected != null">#{positionSelected},</if>
+            <if test="luckGashapon != null">#{luckGashapon},</if>
+            <if test="userDefined != null">#{userDefined},</if>
+            <if test="writeMoment != null">#{writeMoment},</if>
+            <if test="payMoney != null">#{payMoney},</if>
+            <if test="prizeCurrency != null">#{prizeCurrency},</if>
+            <if test="winner != null">#{winner},</if>
+        </trim>
+    </insert>
+
+    <!--修改扭蛋机抽奖记录-->
+    <update id="updateGashaponrecords">
+        update feitu_gashaponrecord set luck_gashapon = #{luckGashapon} where batch_num=#{batchNum}
+    </update>
+</mapper>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.gift.mapper.GiftGiftKindMapper">
+
+    <resultMap type="GiftGiftKind" id="GiftGiftKindResult">
+        <result property="id" column="id"/>
+        <result property="kindName" column="kind_name"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="addTime" column="add_time"/>
+        <result property="deleteTime" column="delete_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="operId" column="oper_id"/>
+        <result property="operPerson" column="oper_person"/>
+    </resultMap>
+
+    <sql id="selectGiftGiftKindVo">
+        select id,
+               kind_name,
+               del_flag,
+               add_time,
+               delete_time,
+               update_time,
+               oper_id,
+               oper_person
+        from gift_gift_kind
+    </sql>
+
+    <select id="selectGiftGiftKindList" parameterType="GiftGiftKind" resultMap="GiftGiftKindResult">
+        <include refid="selectGiftGiftKindVo"/>
+        <where>
+            <if test="kindName != null  and kindName != ''">and kind_name like concat('%', #{kindName}, '%')</if>
+            <if test="addTime != null ">and add_time = #{addTime}</if>
+            <if test="deleteTime != null ">and delete_time = #{deleteTime}</if>
+            <if test="operId != null ">and oper_id = #{operId}</if>
+            <if test="operPerson != null  and operPerson != ''">and oper_person = #{operPerson}</if>
+        </where>
+    </select>
+
+    <select id="selectGiftGiftKindById" parameterType="Long" resultMap="GiftGiftKindResult">
+        <include refid="selectGiftGiftKindVo"/>
+        where id = #{id}
+    </select>
+    <select id="getTypeList" resultMap="baseMap">
+        select k.id,
+               k.kind_name,
+               g.id gid,
+               g.gift_name,
+               g.gift_level,
+               g.gift_diamond,
+               g.gift_little_picture,
+               g.gift_picture
+        from gift_gift_kind k
+                 left join gift_gift g on k.id = g.gift_kind_id where k.del_flag = 0 and g.del_flag = 0 order by k.id asc, g.gift_diamond asc
+    </select>
+    <select id="getTreasureBoxLevel" resultType="com.feitu.common.domain.GiftGiftForm">
+        select id ,box_name giftName,box_pic giftLittlePicture,treasurebox_price giftDiamond  from feitu_treasurebox where state_type = 1
+    </select>
+    <select id="selectAllList" resultMap="GiftGiftKindResult">
+        <include refid="selectGiftGiftKindVo"></include>
+    </select>
+    <select id="getMyGift" resultType="com.feitu.common.domain.GiftGiftForm">
+        select
+               g.id,
+               g.gift_name giftName,
+               g.gift_little_picture giftLittlePicture,
+               g.gift_diamond giftDiamond,
+               g.gift_picture giftPicture,
+               g.gift_level giftLevel,
+               b.gift_num giftNumber
+        from gift_backpack b
+                 left join gift_gift g on b.gift_id = g.id where g.del_flag = 0 and is_delete = 0 and gift_num>0 and user_id =#{value}
+    </select>
+    <resultMap id="baseMap" type="GiftKindForm">
+        <id property="id" column="id"/>
+        <result property="kindName" column="kind_name"/>
+        <collection property="giftList" ofType="GiftGiftForm">
+            <id property="id" column="gid"/>
+            <result property="giftName" column="gift_name"/>
+            <result property="giftLevel" column="gift_level"/>
+            <result property="giftDiamond" column="gift_diamond"/>
+            <result property="giftLittlePicture" column="gift_little_picture"/>
+            <result property="giftPicture" column="gift_picture"/>
+            <result property="giftNumber" column="gift_num"/>
+        </collection>
+    </resultMap>
+
+
+    <insert id="insertGiftGiftKind" parameterType="GiftGiftKind" useGeneratedKeys="true" keyProperty="id">
+        insert into gift_gift_kind
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="kindName != null">kind_name,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="kindName != null">#{kindName},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+        </trim>
+    </insert>
+
+    <update id="updateGiftGiftKind" parameterType="GiftGiftKind">
+        update gift_gift_kind
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="kindName != null">kind_name = #{kindName},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+            <if test="id !=null">sort = #{id}</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteGiftGiftKindById" parameterType="Long">
+        update gift_gift_kind set del_flag = #{delFlag} where id = #{id}
+    </update>
+
+    <update id="deleteGiftGiftKindByIds" parameterType="String">
+        update gift_gift_kind set del_flag = #{delFlag} where in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

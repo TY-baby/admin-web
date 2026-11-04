@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.system.mapper.FeituSysUserAppMapper">
+    <resultMap type="com.feitu.common.core.domain.entity.SysUserApp" id="SysUserResult">
+        <id property="userId" column="user_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="email" column="email"/>
+        <result property="phonenumber" column="phonenumber"/>
+        <result property="password" column="password"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="loginIp" column="login_ip"/>
+        <result property="loginDate" column="login_date"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="unionId" column="union_id"/>
+        <result property="remark" column="remark"/>
+
+
+        <association property="sysUserInformation" column="user_id"
+                     javaType="com.feitu.common.core.domain.entity.SysUserInformation"
+                     resultMap="com.feitu.system.mapper.SysUserInformationMapper.BaseResultMap"/>
+
+        <association property="dept" javaType="com.feitu.common.core.domain.entity.SysDept" resultMap="deptResult"/>
+        <collection property="roles" javaType="java.util.List" resultMap="RoleResult"/>
+    </resultMap>
+
+    <resultMap id="deptResult" type="com.feitu.common.core.domain.entity.SysDept">
+        <id property="deptId" column="dept_id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="ancestors" column="ancestors"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="leader" column="leader"/>
+        <result property="status" column="dept_status"/>
+    </resultMap>
+
+    <resultMap id="RoleResult" type="com.feitu.common.core.domain.entity.SysRole">
+        <id property="roleId" column="role_id"/>
+        <result property="roleName" column="role_name"/>
+        <result property="roleKey" column="role_key"/>
+        <result property="roleSort" column="role_sort"/>
+        <result property="dataScope" column="data_scope"/>
+        <result property="status" column="role_status"/>
+    </resultMap>
+
+    <sql id="selectUserVo">
+        select u.user_id,
+               u.dept_id,
+               u.user_name,
+               u.email,
+               u.phonenumber,
+               u.password,
+               u.status,
+               u.del_flag,
+               u.login_ip,
+               u.login_date,
+               u.create_by,
+               u.create_time,
+               u.remark,
+               u.del_flag,
+
+               i.id,
+               i.nick_name,
+               i.experience,
+               i.charm_grade,
+               i.wealth_grade,
+               i.charm_value,
+               i.wealth_value,
+               i.avatar,
+               i.album,
+               i.dress_up,
+               i.signature,
+               i.care,
+               i.fans,
+               i.sex,
+               i.area,
+               i.personal_tags,
+               i.hope_tags,
+               i.noble_id,
+               i.real_authentication_id,
+               i.real_authentication_status,
+               i.birthday_time,
+               i.attire,
+
+               d.dept_id,
+               d.parent_id,
+               d.ancestors,
+               d.dept_name,
+               d.order_num,
+               d.leader,
+               d.status as dept_status,
+
+               r.role_id,
+               r.role_name,
+               r.role_key,
+               r.role_sort,
+               r.data_scope,
+               r.status as role_status
+        from sys_user_app u
+                 left join sys_dept d on u.dept_id = d.dept_id
+                 left join sys_user_role ur on u.user_id = ur.user_id
+                 left join sys_role r on r.role_id = ur.role_id
+                 left join sys_user_information i on u.user_id = i.id
+    </sql>
+
+    <select id="selectUserList" parameterType="com.feitu.common.core.domain.entity.SysUserApp"
+            resultMap="SysUserResult">
+        select u.user_id, u.dept_id, u.user_name,u.phonenumber,u.email, u.status, u.del_flag,
+        u.login_ip, u.login_date, u.create_by, u.create_time, u.remark,
+        d.dept_name, d.leader ,
+        i.nick_name,i.avatar,i.sex,i.area,i.charm_grade,i.charm_value,i.wealth_grade,i.wealth_value,i.real_authentication_status
+        from sys_user_app u
+        left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_information i on u.user_id = i.id
+        where u.del_flag = '0'
+        <if test="userId != null and userId != 0">
+            AND u.user_id = #{userId}
+        </if>
+        <if test="userName != null and userName != ''">
+            AND u.user_name like concat('%', #{userName}, '%')
+        </if>
+        <if test="phonenumber != null and phonenumber != ''">
+            and u.phonenumber = #{phonenumber}
+        </if>
+        <if test="status != null and status != ''">
+            AND u.status = #{status}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''">
+            <!-- 开始时间检索 -->
+            AND date_format(u.create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            <!-- 结束时间检索 -->
+            AND date_format(u.create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+        </if>
+        <if test="deptId != null and deptId != 0">
+            AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE find_in_set(#{deptId},
+            ancestors) ))
+        </if>
+        <!-- 数据范围过滤 -->
+        ${params.dataScope} ORDER BY u.create_time DESC
+    </select>
+
+    <select id="selectAllocatedList" parameterType="com.feitu.common.core.domain.entity.SysUserApp"
+            resultMap="SysUserResult">
+        select distinct u.user_id, u.dept_id, u.user_name, u.status, u.create_time
+        from sys_user_app u
+        left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on u.user_id = ur.user_id
+        left join sys_role r on r.role_id = ur.role_id
+        where u.del_flag = '0' and r.role_id = #{roleId}
+        <if test="userName != null and userName != ''">
+            AND u.user_name like concat('%', #{userName}, '%')
+        </if>
+        <!-- 数据范围过滤 -->
+        ${params.dataScope}
+    </select>
+
+    <select id="selectUnallocatedList" parameterType="com.feitu.common.core.domain.entity.SysUserApp"
+            resultMap="SysUserResult">
+        select distinct u.user_id, u.dept_id, u.user_name, u.status, u.create_time
+        from sys_user_app u
+        left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_user_role ur on u.user_id = ur.user_id
+        left join sys_role r on r.role_id = ur.role_id
+        where u.del_flag = '0' and (r.role_id != #{roleId} or r.role_id IS NULL)
+        and u.user_id not in (select u.user_id from sys_user_app u inner join sys_user_role ur on u.user_id = ur.user_id
+        and ur.role_id = #{roleId}) and u.del_flag = 0
+        <if test="userName != null and userName != ''">
+            AND u.user_name like concat('%', #{userName}, '%')
+        </if>
+        <!-- 数据范围过滤 -->
+        ${params.dataScope}
+    </select>
+
+    <select id="selectUserByUserName" parameterType="String" resultMap="SysUserResult">
+        <include refid="selectUserVo"/>
+        where u.user_name = #{userName} and u.del_flag = '0'
+    </select>
+
+    <select id="selectUserById" parameterType="Long" resultMap="SysUserResult">
+        <include refid="selectUserVo"/>
+        where u.user_id = #{userId} and u.del_flag = '0'
+    </select>
+
+    <select id="checkUserNameUnique" parameterType="String" resultMap="SysUserResult">
+        select user_id, user_name
+        from sys_user_app
+        where user_name = #{userName}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="checkPhoneUnique" parameterType="String" resultMap="SysUserResult">
+        select user_id, phonenumber
+        from sys_user_app
+        where phonenumber = #{phonenumber}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="checkEmailUnique" parameterType="String" resultMap="SysUserResult">
+        select user_id, email
+        from sys_user_app
+        where email = #{email}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <insert id="insertUser" parameterType="com.feitu.common.core.domain.entity.SysUserApp" useGeneratedKeys="true"
+            keyProperty="userId">
+        insert into sys_user_app(
+        <if test="userId != null and userId != 0">
+            user_id,
+        </if>
+        <if test="deptId != null and deptId != 0">
+            dept_id,
+        </if>
+        <if test="userName != null and userName != ''">
+            user_name,
+        </if>
+        <if test="phonenumber != null and phonenumber != ''">
+            phonenumber,
+        </if>
+        <if test="email != null and email != ''">
+            email,
+        </if>
+        <if test="password != null and password != ''">
+            password,
+        </if>
+        <if test="status != null and status != ''">
+            status,
+        </if>
+        <if test="createBy != null and createBy != ''">
+            create_by,
+        </if>
+        <if test="remark != null and remark != ''">
+            remark,
+        </if>
+        <if test="unionId != null and unionId != ''">
+            union_id,
+        </if>
+        create_time
+        )values(
+        <if test="userId != null and userId != ''">
+            #{userId},
+        </if>
+        <if test="deptId != null and deptId != ''">
+            #{deptId},
+        </if>
+        <if test="userName != null and userName != ''">
+            #{userName},
+        </if>
+        <if test="phonenumber != null and phonenumber != ''">
+            #{phonenumber},
+        </if>
+        <if test="email != null and email != ''">
+            #{email},
+        </if>
+        <if test="password != null and password != ''">
+            #{password},
+        </if>
+        <if test="status != null and status != ''">
+            #{status},
+        </if>
+        <if test="createBy != null and createBy != ''">
+            #{createBy},
+        </if>
+        <if test="remark != null and remark != ''">
+            #{remark},
+        </if>
+        <if test="unionId != null and unionId != ''">
+            #{unionId},
+        </if>
+        sysdate()
+        )
+    </insert>
+
+    <update id="updateUser" parameterType="com.feitu.common.core.domain.entity.SysUserApp">
+        update sys_user_app
+        <set>
+            <if test="deptId != null and deptId != 0">
+                dept_id = #{deptId},
+            </if>
+            <if test="userName != null and userName != ''">
+                user_name = #{userName},
+            </if>
+            <if test="phonenumber != null and phonenumber != ''">
+                phonenumber = #{phonenumber},
+            </if>
+            <if test="email != null and email != ''">
+                email = #{email},
+            </if>
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            <if test="status != null and status != ''">
+                status = #{status},
+            </if>
+            <if test="loginIp != null and loginIp != ''">
+                login_ip = #{loginIp},
+            </if>
+            <if test="loginDate != null">
+                login_date = #{loginDate},
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                update_by = #{updateBy},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            <if test="unionId != null and unionId != ''">
+                union_id = #{unionId},
+            </if>
+            update_time = sysdate()
+        </set>
+        where user_id = #{userId} and del_flag = 0
+    </update>
+
+    <!--    	<update id="updateUserStatus" parameterType="com.feitu.common.core.domain.entity.SysUserApp">-->
+    <!--     		update sys_user_app set status = #{status} where user_id = #{userId}-->
+    <!--    	</update>-->
+
+    <update id="updateUserAvatar" parameterType="com.feitu.common.core.domain.entity.SysUserApp">
+        update sys_user_app,sys_user_information
+        set avatar = #{avatar}
+        where sys_user_app.user_id = sys_user_information.id
+          and user_name = #{userName}
+          and del_flag = 0
+    </update>
+
+    <update id="resetUserPwd" parameterType="com.feitu.common.core.domain.entity.SysUserApp">
+        update sys_user_app
+        set password = #{password}
+        where user_name = #{userName}
+          and del_flag = 0
+    </update>
+
+    <update id="updateUserStatus">
+        update sys_user_app
+        set status = #{processingResults}
+        where user_id = #{reportedUserId}
+          and del_flag = 0
+    </update>
+
+    <update id="updatePhoneNumber">
+        update sys_user_app
+        set phonenumber = #{phoneNumber},
+            user_name = #{phoneNumber}
+        where user_id = #{userId} and del_flag = 0
+    </update>
+
+    <delete id="deleteUserById" parameterType="Long">
+        update sys_user_app
+        set del_flag = '1'
+        where user_id = #{userId}
+    </delete>
+
+    <delete id="deleteUserByIds" parameterType="Long">
+        update sys_user_app set del_flag = '1' where user_id in
+        <foreach collection="array" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+    <select id="selectUserIdByUserName" parameterType="java.lang.String" resultType="java.lang.Long">
+        select user_id
+        from sys_user_app
+        where user_name = #{username}
+          and del_flag = 0
+    </select>
+
+    <select id="selectUserIdByUnionId" parameterType="java.lang.String" resultType="java.lang.Long">
+        select user_id
+        from sys_user_app
+        where union_id = #{unionId}
+          and del_flag = 0
+    </select>
+
+    <select id="selectUserStatus" resultType="int">
+        select status
+        from sys_user_app
+        where user_id = #{userId}
+          and del_flag = 0
+    </select>
+
+    <select id="listId" resultType="java.lang.Long">
+        select user_id
+        from sys_user_app
+        where del_flag = 0
+    </select>
+</mapper>

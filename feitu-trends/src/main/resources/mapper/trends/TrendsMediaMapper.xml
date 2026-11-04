@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.trends.mapper.TrendsMediaMapper">
+
+
+    <insert id="insertMedia">
+        insert into trends_media
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mediaId!=null">media_id,</if>
+            <if test="mediaPath!=null">media_path,</if>
+            <if test="typeId!=null">type_id,</if>
+            <if test="userId!=null">user_id,</if>
+            created_time,
+            <if test="updatedTime!=null">updated_time,</if>
+        </trim>
+        <trim prefix="values(" suffix=")" suffixOverrides=",">
+            <if test="mediaId!=null">#{mediaId},</if>
+            <if test="mediaPath!=null">#{mediaPath},</if>
+            <if test="typeId!=null">#{typeId},</if>
+            <if test="userId!=null">#{userId},</if>
+            now(),
+            <if test="updatedTime!=null">#{updatedTime},</if>
+        </trim>
+
+    </insert>
+    <insert id="insertPath" parameterType="Long">
+        insert into trends_media
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            media_path,type_id,user_id,created_time,
+        </trim>
+            values
+            <foreach collection="list" item="path" separator=",">
+                (#{path},#{type},#{userId},now())
+            </foreach>
+    </insert>
+    <select id="selectTrendsMediaList" resultType="com.feitu.trends.domain.TrendsMedia">
+        select tm.media_id mediaId,tm.media_path mediaPath from trends_media tm join trends_media_mid tmm on tm.media_id = tmm.media_id where tmm.trends_id =#{trends} limit 10
+    </select>
+</mapper>

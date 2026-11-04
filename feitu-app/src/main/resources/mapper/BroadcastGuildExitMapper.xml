@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.app.mapper.BroadcastGuildExitMapper">
+
+    <resultMap type="com.feitu.app.domain.BroadcastGuildExit" id="BroadcastGuildExitResult">
+        <result property="id" column="id"/>
+        <result property="guildId" column="guild_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userReason" column="user_reason"/>
+        <result property="remarks" column="remarks"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="reason" column="reason"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <sql id="selectBroadcastGuildExitVo">
+        select id,
+               guild_id,
+               user_id,
+               user_reason,
+               remarks,
+               status,
+               create_time,
+               reason,
+               del_flag
+        from broadcast_guild_exit
+    </sql>
+
+    <select id="selectBroadcastGuildExitList" parameterType="BroadcastGuildExit" resultMap="BroadcastGuildExitResult">
+        <include refid="selectBroadcastGuildExitVo"/>
+        <where>
+            del_flag = 0
+            <if test="guildId != null ">and guild_id = #{guildId}</if>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="status == null || status == '' || status == 0 ">and status = 0</if>
+            <if test="status == 1 ">and status != 0</if>
+        </where>
+    </select>
+
+    <select id="selectBroadcastGuildExitById" parameterType="Long" resultMap="BroadcastGuildExitResult">
+        <include refid="selectBroadcastGuildExitVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="forceExitRecord" resultType="com.feitu.app.domain.BroadcastGuildExit">
+        <include refid="selectBroadcastGuildExitVo"/>
+        where user_id =#{userId} and guild_id = #{guildId}
+    </select>
+
+    <insert id="insertBroadcastGuildExit" parameterType="BroadcastGuildExit" useGeneratedKeys="true" keyProperty="id">
+        insert into broadcast_guild_exit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="guildId != null">guild_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="status != null">status,</if>
+            <if test="userReason != null and userReason != '' ">user_reason,</if>
+            <if test="remarks != null and remarks != '' ">remarks,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="reason != null">reason,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="guildId != null">#{guildId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="userReason != null and userReason != '' ">#{userReason},</if>
+            <if test="remarks != null and remarks != '' ">#{remarks},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBroadcastGuildExit" parameterType="BroadcastGuildExit">
+        update broadcast_guild_exit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="guildId != null">guild_id = #{guildId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="userReason != null and userReason != '' ">user_reason = #{userReason},</if>
+            <if test="remarks != null and remarks != '' ">remarks = #{remarks},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="reason != null">reason = #{reason},</if>
+        </trim>
+        where id = #{id} and del_flag = 0
+    </update>
+
+    <update id="deleteBroadcastGuildExitById" parameterType="Long">
+        update broadcast_guild_exit
+        set del_flag = 1
+        where id = #{id}
+    </update>
+
+    <update id="deleteBroadcastGuildExitByIds" parameterType="String">
+        update broadcast_guild_exit set del_flag = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="discard" parameterType="Long">
+        update broadcast_guild_exit
+        set app_status = 1
+        where user_id = #{userId}
+    </update>
+</mapper>

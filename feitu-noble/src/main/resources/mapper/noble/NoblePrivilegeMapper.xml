@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.noble.mapper.NoblePrivilegeMapper">
+
+    <resultMap type="NoblePrivilege" id="NoblePrivilegeResult">
+        <result property="privilegeId"    column="privilege_id"    />
+        <result property="privilegeName"    column="privilege_name"    />
+        <result property="status"    column="status"    />
+        <result property="isDelete"    column="is_delete"    />
+        <result property="createdTime"    column="created_time"    />
+        <result property="updatedTime"    column="updated_time"    />
+    </resultMap>
+
+    <sql id="selectNoblePrivilegeVo">
+        select privilege_id, privilege_name, status, is_delete, created_time, updated_time from noble_privilege
+    </sql>
+
+    <select id="selectNoblePrivilegeList" parameterType="NoblePrivilege" resultMap="NoblePrivilegeResult">
+        <include refid="selectNoblePrivilegeVo"/>
+        <where>
+            <if test="privilegeName != null  and privilegeName != ''"> and privilege_name like concat('%', #{privilegeName}, '%')</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="isDelete != null "> and is_delete = #{isDelete}</if>
+            <if test="createdTime != null "> and created_time = #{createdTime}</if>
+            <if test="updatedTime != null "> and updated_time = #{updatedTime}</if>
+        </where>
+    </select>
+
+    <select id="selectNoblePrivilegeByPrivilegeId" parameterType="Long" resultMap="NoblePrivilegeResult">
+        <include refid="selectNoblePrivilegeVo"/>
+        where privilege_id = #{privilegeId}
+    </select>
+
+    <insert id="insertNoblePrivilege" parameterType="NoblePrivilege" useGeneratedKeys="true" keyProperty="privilegeId">
+        insert into noble_privilege
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="privilegeName != null">privilege_name,</if>
+            <if test="status != null">status,</if>
+            <if test="isDelete != null">is_delete,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="privilegeName != null">#{privilegeName},</if>
+            <if test="status != null">#{status},</if>
+            <if test="isDelete != null">#{isDelete},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateNoblePrivilege" parameterType="NoblePrivilege">
+        update noble_privilege
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="privilegeName != null">privilege_name = #{privilegeName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+        </trim>
+        where privilege_id = #{privilegeId}
+    </update>
+
+    <delete id="deleteNoblePrivilegeByPrivilegeId" parameterType="Long">
+        delete from noble_privilege where privilege_id = #{privilegeId}
+    </delete>
+
+    <delete id="deleteNoblePrivilegeByPrivilegeIds" parameterType="String">
+        delete from noble_privilege where privilege_id in
+        <foreach item="privilegeId" collection="array" open="(" separator="," close=")">
+            #{privilegeId}
+        </foreach>
+    </delete>
+</mapper>

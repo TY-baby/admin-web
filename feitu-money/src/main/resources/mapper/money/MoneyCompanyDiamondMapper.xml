@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feitu.money.mapper.MoneyCompanyDiamondMapper">
+    
+    <resultMap type="MoneyCompanyDiamond" id="MoneyCompanyDiamondResult">
+        <result property="id"    column="id"    />
+        <result property="way"    column="way"    />
+        <result property="resourceKind"    column="resource_kind"    />
+        <result property="account"    column="account"    />
+        <result property="diamond"    column="diamond"    />
+        <result property="addTime"    column="add_time"    />
+        <result property="deleteTime"    column="delete_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="operId"    column="oper_id"    />
+        <result property="operPerson"    column="oper_person"    />
+    </resultMap>
+
+    <sql id="selectMoneyCompanyDiamondVo">
+        select id, way, resource_kind, account, diamond, add_time, delete_time, update_time, oper_id, oper_person from money_company_diamond
+    </sql>
+
+    <select id="selectMoneyCompanyDiamondList" parameterType="MoneyCompanyDiamond" resultMap="MoneyCompanyDiamondResult">
+        <include refid="selectMoneyCompanyDiamondVo"/>
+        <where>  
+            <if test="way != null  and way != ''"> and way = #{way}</if>
+            <if test="resourceKind != null  and resourceKind != ''"> and resource_kind = #{resourceKind}</if>
+            <if test="account != null  and account != ''"> and account = #{account}</if>
+            <if test="diamond != null "> and diamond = #{diamond}</if>
+            <if test="addTime != null "> and add_time = #{addTime}</if>
+            <if test="deleteTime != null "> and delete_time = #{deleteTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectMoneyCompanyDiamondById" parameterType="Long" resultMap="MoneyCompanyDiamondResult">
+        <include refid="selectMoneyCompanyDiamondVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMoneyCompanyDiamond" parameterType="MoneyCompanyDiamond" useGeneratedKeys="true" keyProperty="id">
+        insert into money_company_diamond
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="way != null and way != ''">way,</if>
+            <if test="resourceKind != null and resourceKind != ''">resource_kind,</if>
+            <if test="account != null and account != ''">account,</if>
+            <if test="diamond != null">diamond,</if>
+            <if test="addTime != null">add_time,</if>
+            <if test="deleteTime != null">delete_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="operId != null">oper_id,</if>
+            <if test="operPerson != null">oper_person,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="way != null and way != ''">#{way},</if>
+            <if test="resourceKind != null and resourceKind != ''">#{resourceKind},</if>
+            <if test="account != null and account != ''">#{account},</if>
+            <if test="diamond != null">#{diamond},</if>
+            <if test="addTime != null">#{addTime},</if>
+            <if test="deleteTime != null">#{deleteTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="operId != null">#{operId},</if>
+            <if test="operPerson != null">#{operPerson},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMoneyCompanyDiamond" parameterType="MoneyCompanyDiamond">
+        update money_company_diamond
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="way != null and way != ''">way = #{way},</if>
+            <if test="resourceKind != null and resourceKind != ''">resource_kind = #{resourceKind},</if>
+            <if test="account != null and account != ''">account = #{account},</if>
+            <if test="diamond != null">diamond = #{diamond},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+            <if test="deleteTime != null">delete_time = #{deleteTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="operId != null">oper_id = #{operId},</if>
+            <if test="operPerson != null">oper_person = #{operPerson},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMoneyCompanyDiamondById" parameterType="Long">
+        delete from money_company_diamond where id = #{id}
+    </delete>
+
+    <delete id="deleteMoneyCompanyDiamondByIds" parameterType="String">
+        delete from money_company_diamond where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
