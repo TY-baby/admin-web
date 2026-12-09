@@ -261,8 +261,9 @@ class Engine {
   }
 
   // ---------- 整页渲染 ----------
-  // target 传入时为离屏渲染（缩略图），不占用主画布与渲染令牌
-  async render (doc, target) {
+  // target 传入时为离屏渲染（缩略图/导出），不占用主画布与渲染令牌
+  // opts.hidePlaceholder：导出成品图时隐藏空槽相机占位（仅编辑引导，不属于设计内容）
+  async render (doc, target, opts = {}) {
     const canvas = target || this.canvas
     if (!canvas) return
     const isMain = !target
@@ -291,11 +292,13 @@ class Engine {
     imageObjs.filter(Boolean).forEach(ob => canvas.add(ob))
 
     // 空槽占位：相机图标 + 照片小字（大槽保留虚线框）
-    const filled = new Set(doc.objects.filter(o => o.kind === 'photo' && o.slotIndex != null).map(o => o.slotIndex))
-    doc.slots.forEach((s, i) => {
-      if (filled.has(i)) return
-      canvas.add(slotPlaceholder(s))
-    })
+    if (!opts.hidePlaceholder) {
+      const filled = new Set(doc.objects.filter(o => o.kind === 'photo' && o.slotIndex != null).map(o => o.slotIndex))
+      doc.slots.forEach((s, i) => {
+        if (filled.has(i)) return
+        canvas.add(slotPlaceholder(s))
+      })
+    }
 
     // 对象（异步加载图片）
     const jobs = doc.objects.filter(o => o.kind !== 'image').map(async o => {
@@ -400,6 +403,18 @@ class Engine {
     return url
   }
 
+  // ---------- 成品 PNG 导出 ----------
+  // multiplier=2 与照片烘焙分辨率 RES 一致，导出即照片原生清晰度
+  async exportPng (doc, multiplier = 2) {
+    const staticCanvas = new fabric.StaticCanvas(null, {
+      width: PAGE_W, height: PAGE_H, backgroundColor: '#fff'
+    })
+    await this.render(doc, staticCanvas, { hidePlaceholder: true })
+    const url = staticCanvas.toDataURL({ format: 'png', multiplier })
+    staticCanvas.dispose()
+    return url
+  }
+
   dispose () {
     if (this.canvas) this.canvas.dispose()
     this.canvas = null
@@ -407,6 +422,16 @@ class Engine {
 }
 
 export const engine = new Engine()
+
+// 触发浏览器下载（dataURL + a[download]）
+export function downloadDataUrl (url, filename) {
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+}
 
 // ---------- 文档级操作 ----------
 export function addPhotoObj (doc, photo, slotIndex) {

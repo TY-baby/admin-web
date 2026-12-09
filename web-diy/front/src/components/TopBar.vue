@@ -14,7 +14,7 @@
 
 <script>
 import { state, currentPage, toast, saveDraft } from '../store'
-import { fitAll, engine } from '../editor/engine'
+import { fitAll, engine, downloadDataUrl } from '../editor/engine'
 import { docChange } from '../bus'
 import { api } from '../api'
 
@@ -56,7 +56,8 @@ export default {
       }
     },
     async onSubmit () {
-      if (!window.confirm('确认提交当前设计？提交后将进入制作流程。')) return
+      if (!window.confirm('确认提交当前设计？提交后将进入制作流程，并把每一页导出为 PNG 图片下载到本地。')) return
+      let submitMsg = '提交成功！'
       try {
         const thumb = await engine.thumb(currentPage(), 200)
         await api.submit({
@@ -66,9 +67,20 @@ export default {
           pageCount: state.pages.length,
           data: { pages: state.pages, product: state.product }
         })
-        toast('提交成功！感谢您的设计')
       } catch (e) {
-        toast('提交失败：' + e.message)
+        submitMsg = '提交失败：' + e.message + '（仍为你下载 PNG）'
+      }
+      // 逐页导出高清 PNG 并触发浏览器下载（多页间隔触发，避免被拦截）
+      try {
+        const base = state.workName || '我的设计'
+        for (let i = 0; i < state.pages.length; i++) {
+          const url = await engine.exportPng(state.pages[i], 2)
+          downloadDataUrl(url, base + '_第' + (i + 1) + '页.png')
+          if (i < state.pages.length - 1) await new Promise(r => setTimeout(r, 400))
+        }
+        toast(submitMsg + '已下载 ' + state.pages.length + ' 页 PNG 图片')
+      } catch (e) {
+        toast(submitMsg + 'PNG 导出失败：' + e.message)
       }
     }
   }
