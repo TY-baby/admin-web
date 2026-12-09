@@ -1,0 +1,63 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #app { height: 100%; width: 100%; overflow: hidden; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  color: #333;
+  background: #fff;
+}
+button { font-family: inherit; cursor: pointer; background: none; border: none; }
+input, select, textarea { font-family: inherit; font-size: 12px; }
+ul, li { list-style: none; }
+a { text-decoration: none; }
+
+/* 顶栏描边按钮：红 / 绿 */
+.btn-line {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #e64545;
+  color: #e64545;
+  border-radius: 2px;
+  line-height: 1.4;
+}
+.btn-line:hover { background: #fdf0f0; }
+.btn-line.green { border-color: #2eb82e; color: #2eb82e; }
+.btn-line.green:hover { background: #f0fdf0; }
+.btn-line.active { background: #e64545; color: #fff; }
+.btn-line.active:hover { background: #d43c3c; }
+
+/* 面板内 salmon 粉操作按钮 */
+.btn-salmon {
+  display: inline-block;
+  padding: 8px 16px;
+  font-size: 13px;
+  background: #dd8f8f;
+  color: #fff;
+  border-radius: 2px;
+}
+.btn-salmon:hover { background: #d47c7c; }
+
+/* 品红提示文字 */
+.tip-magenta { color: #cc00cc; font-size: 12px; line-height: 1.9; }
+
+/* 细滚动条 */
+.thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: #9e9e9e; border-radius: 4px; }
+.thin-scroll::-webkit-scrollbar-track { background: #e8e8e8; }
+
+/* 全局 toast */
+.diy-toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 3px;
+  font-size: 13px;
+  z-index: 9999;
+  pointer-events: none;
+}

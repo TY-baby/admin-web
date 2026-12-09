@@ -10,10 +10,12 @@
     ├── nginx/default.conf        # 单域名多前端路由 + API 反向代理
     ├── deploy.sh                 # 一键部署
     ├── stop-admin-web.sh         # 下线旧的 admin-web 部署，释放 80 端口
+    ├── stop-my-project.sh        # 下线 my-project 部署，释放 80/8000/3307
     ├── init-git.ps1              # Git 初始化（同仓库，独立分支 my-project）
     ├── web-pc/                   # 官网前端  Vue2 + vue-cli5
     ├── web-front/                # 推流后台  Vue2 + vue-cli5 + Element UI + Vuex
-    └── web-back/                 # 后端接口  Python + FastAPI + SQLAlchemy
+    ├── web-back/                 # 后端接口  Python + FastAPI + SQLAlchemy
+    └── web-diy/                  # 新项目：DIY 在线设计编辑器（详见第十二节）
 
 ## 二、技术栈
 
@@ -141,6 +143,8 @@ http://localhost:8081/admin/  （不是根路径，直接访问 8081 会 404）
 
 ## 八、服务器部署
 
+本节为旧推流点击追踪项目的部署流程；新项目 web-diy 的功能说明与部署顺序见第十二节。
+
 服务器：腾讯云 Lighthouse，IP 124.220.135.116，域名 www.base-room.cn
 
 ### 第 1 步：本地推送代码
@@ -240,3 +244,128 @@ docker-compose ps 看 db 是否 healthy。后端有 20 次 x 3 秒的重试等�
 
 ### 80 端口被占用，frontend 起不来
 说明 admin-web 还没下线，执行 ./stop-admin-web.sh。
+
+## 十二、web-diy —— DIY 在线设计编辑器（新项目）
+
+参考「U亲网 DIY 在线设计」演示页（摆台 20×25.2cm 定制）1:1 还原布局与交互。
+模板版式、蒙版/边框/贴纸 SVG、背景纹理全部为代码原创绘制，未使用第三方图片资产。
+
+### 1. 功能说明
+
+| 模块 | 功能 |
+|---|---|
+| 编辑器主页 #/2 | 顶栏：更换模板 / 照片一键全显 / 内页排序 / 没设计完保存 / 设计完了提交 |
+| 左侧七标签 | 照片 / 蒙版 / 边框 / 背景 / 文字 / 装饰 / 艺术字 |
+| 照片面板 | 添加照片（多选上传）、智能排版、品红建议统计、绿色已用角标、隐藏已使用 |
+| 画布 | Fabric.js 拖拽/缩放/旋转，红色选框，浮动工具条（裁剪照片/移除蒙版&边框/删除） |
+| 裁剪浮层 | 全黑背景，取消/确定，缩放滑杆，全显/充满/左转/右转，拖拽平移 |
+| 素材库 | 蒙版 10 种、边框 10 种、背景 11 种、装饰贴纸 12 种、艺术字 8 种；文字支持横排/竖排（竖排列从右到左） |
+| 多页管理 | 底部橙框页缩略图条（1_0 标签+箭头）、换页面板（添加/复制/删除页）、内页排序拖拽 |
+| 模板页 #/3 | 38 个分类 76 套模板，分类列表+缩略图网格+「点我加载更多」 |
+| 我的作品 | 保存 / 继续编辑 / 删除；提交生成订单记录 |
+| 草稿 | localStorage 自动暂存，刷新不丢 |
+
+### 2. 目录结构
+
+    web-diy/
+    ├── docker-compose.yml        # 两服务编排：FastAPI + Nginx（SQLite 无需独立数据库容器）
+    ├── deploy.sh                 # 一键部署（含旧项目占用前置检查）
+    ├── front/                    # Vue2 + Fabric.js 编辑器
+    │   ├── Dockerfile            # node16 构建 -> nginx 托管
+    │   ├── nginx.conf            # / 托管前端，/api/ 反代 backend:8000
+    │   └── src/
+    │       ├── views/            # Editor(#2) / Templates(#3) / Works
+    │       ├── components/       # 顶栏/七面板/画布/裁剪浮层/页码条/换页面板
+    │       └── editor/           # 画布引擎 engine.js / 模板库 templates.js / 素材库 assets.js
+    └── back/                     # FastAPI + SQLite
+        ├── Dockerfile
+        └── app/main.py           # 作品/订单接口，建表自动完成
+
+### 3. 接口清单
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | /api/health | 健康检查 |
+| GET | /api/works | 作品列表（id/名称/缩略图/更新时间） |
+| GET | /api/works/{id} | 作品完整数据 |
+| POST | /api/works | 保存/更新作品（带 id 为更新） |
+| DELETE | /api/works/{id} | 删除作品 |
+| POST | /api/submit | 提交设计，生成订单 |
+
+统一响应体与旧项目一致：{ "code": 0, "message": "ok", "data": {...} }。
+数据库为 SQLite（works / orders 两张表，首次启动自动创建），容器内路径 /data/diy.db。
+
+### 4. 本地开发
+
+后端（可复用 web-back 的 venv，依赖相同）：
+
+    cd web-diy\back
+    ..\..\web-back\venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+
+前端：
+
+    cd web-diy\front
+    npm install
+    npm run serve
+
+访问 http://localhost:8082/#/2 ，/api 已代理到 8000。
+自动化验证钩子：URL 加 ?diytest=1 会注入一张程序生成的示例照片（仅 dev 环境生效，生产构建自动剔除）。
+
+### 5. 服务器部署（顺序重要）
+
+第 1 步 本地推送：
+
+    git add -A
+    git commit -m "feat: web-diy DIY 在线设计编辑器"
+    git push origin my-project
+
+第 2 步 服务器拉取：
+
+    ssh root@124.220.135.116
+    cd /www/my-project
+    git pull origin my-project
+    chmod +x stop-my-project.sh web-diy/deploy.sh
+
+第 3 步 停旧项目（必须先于部署）：
+
+    ./stop-my-project.sh
+
+第 4 步 部署新项目：
+
+    cd web-diy
+    ./deploy.sh
+
+第 5 步 验证：
+
+| 验证项 | 地址 | 预期 |
+|---|---|---|
+| 编辑器 | http://www.base-room.cn/#/2 | 灰工作区+白页画布+左侧七标签 |
+| 模板页 | http://www.base-room.cn/#/3 | 分类列表+模板缩略图网格 |
+| 接口 | http://www.base-room.cn/api/health | {"code":0,...} |
+| 保存链路 | 顶栏保存 -> 我的作品 | 出现作品卡片，可继续编辑 |
+
+顺序说明：
+
+1. 必须先 stop-my-project.sh 再 web-diy/deploy.sh：两套 compose 都占用 80 与 8000，
+   顺序反了新容器会报 port is already allocated。
+2. deploy.sh 已加前置检查：检测到 my-project-frontend 仍在运行会直接拒绝并提示先执行 stop 脚本。
+3. 两项目容器名/数据卷/网络完全独立（my-project-* 与 diy-*），stop 脚本只清旧容器，不会误删新项目。
+4. 旧项目下线后域名根路径由 web-diy 接管，旧官网 / 与后台 /admin/ 不再提供服务。
+5. .gitattributes 已约定 *.sh text eol=lf，服务器 checkout 不会出现 CRLF 导致的脚本报错。
+
+### 6. 日常运维
+
+    cd /www/my-project/web-diy
+    docker-compose ps                          # 容器状态
+    docker-compose logs -f backend             # 后端日志
+    docker-compose up -d --build frontend      # 只重建前端
+    docker-compose up -d --build backend       # 只重建后端
+
+数据备份（SQLite 在数据卷 web-diy_diy_data 中）：
+
+    docker run --rm -v web-diy_diy_data:/data -v $(pwd):/backup alpine cp /data/diy.db /backup/diy.db
+
+### 7. 已知无害提示
+
+构建时 style0 export warning 为 vue-loader 17 + Vue 2.7 组合的表面提示，
+CSS 正常产出（与 web-front 现有组合一致），不影响样式与功能。
