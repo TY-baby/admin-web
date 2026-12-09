@@ -259,9 +259,10 @@ docker-compose ps 看 db 是否 healthy。后端有 20 次 x 3 秒的重试等�
 | 照片面板 | 添加照片（多选上传）、智能排版、品红建议统计、绿色已用角标、隐藏已使用 |
 | 画布 | Fabric.js 拖拽/缩放/旋转，红色选框，浮动工具条（裁剪照片/移除蒙版&边框/删除） |
 | 裁剪浮层 | 全黑背景，取消/确定，缩放滑杆，全显/充满/左转/右转，拖拽平移 |
-| 素材库 | 蒙版 10 种、边框 10 种、背景 11 种、装饰贴纸 12 种、艺术字 8 种；文字支持横排/竖排（竖排列从右到左） |
+| 素材库 | 蒙版 10 种、边框 10 种、背景 11 种、装饰贴纸 13 种、艺术字 8 种；文字支持横排/竖排（竖排列从右到左） |
 | 多页管理 | 底部橙框页缩略图条（1_0 标签+箭头）、换页面板（添加/复制/删除页）、内页排序拖拽 |
-| 模板页 #/3 | 38 个分类 76 套模板，分类列表+缩略图网格+「点我加载更多」 |
+| 模板页 #/3 | 38 个分类 86 套模板，分类列表+缩略图网格+「点我加载更多」，卡片标注照片数 |
+| 周年纪念数字模板 | 一~十二周年灰色大数字轮廓，笔画内命中测试散布相机照片槽（单数字 13 槽/双数字 20 槽），右侧纪念日文案列+皇冠装饰 |
 | 我的作品 | 保存 / 继续编辑 / 删除；提交生成订单记录 |
 | 草稿 | localStorage 自动暂存，刷新不丢 |
 
@@ -352,14 +353,17 @@ docker-compose ps 看 db 是否 healthy。后端有 20 次 x 3 秒的重试等�
 3. 两项目容器名/数据卷/网络完全独立（my-project-* 与 diy-*），stop 脚本只清旧容器，不会误删新项目。
 4. 旧项目下线后域名根路径由 web-diy 接管，旧官网 / 与后台 /admin/ 不再提供服务。
 5. .gitattributes 已约定 *.sh text eol=lf，服务器 checkout 不会出现 CRLF 导致的脚本报错。
+6. 服务器 docker 29+（containerd 镜像存储）下 compose v1（docker-compose 1.29.2）会挂死或报
+   "No such image" 后交互提问失败；deploy.sh 已自动优先使用 compose v2（docker compose），
+   无 v2 时回退 v1 并禁用 buildkit。手动运维也请用 docker compose。
 
 ### 6. 日常运维
 
     cd /www/my-project/web-diy
-    docker-compose ps                          # 容器状态
-    docker-compose logs -f backend             # 后端日志
-    docker-compose up -d --build frontend      # 只重建前端
-    docker-compose up -d --build backend       # 只重建后端
+    docker compose ps                          # 容器状态
+    docker compose logs -f backend             # 后端日志
+    docker compose up -d --build frontend      # 只重建前端
+    docker compose up -d --build backend       # 只重建后端
 
 数据备份（SQLite 在数据卷 web-diy_diy_data 中）：
 

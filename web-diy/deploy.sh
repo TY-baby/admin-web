@@ -8,10 +8,17 @@ if docker ps --format '{{.Names}}' | grep -q '^my-project-frontend$'; then
   echo "请先执行: cd /www/my-project && ./stop-my-project.sh"
   exit 1
 fi
-echo "[2/3] 构建并启动容器（首次约 3-8 分钟）..."
-docker-compose up -d --build
+# 优先 compose v2：docker 29+（containerd 镜像存储）下 compose v1 会挂死/交互提示失败
+if docker compose version >/dev/null 2>&1; then
+  DC="docker compose"
+else
+  DC="docker-compose"
+  export DOCKER_BUILDKIT=0 COMPOSE_DOCKER_CLI_BUILD=0
+fi
+echo "[2/3] 构建并启动容器（首次约 3-8 分钟，使用 $DC）..."
+$DC up -d --build
 echo "[3/3] 容器状态："
-docker-compose ps
+$DC ps
 echo "=== 部署完成 ==="
 echo "编辑器:   http://<服务器IP>/#/2"
 echo "模板选择: http://<服务器IP>/#/3"
