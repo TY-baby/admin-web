@@ -423,14 +423,20 @@ class Engine {
 
 export const engine = new Engine()
 
-// 触发浏览器下载（dataURL + a[download]）
+// 触发浏览器下载：dataURL 转 Blob objectURL，避免 Chrome 对 data: URL 下载报不安全警告
 export function downloadDataUrl (url, filename) {
+  const mime = url.slice(5, url.indexOf(';'))
+  const bin = atob(url.split(',')[1])
+  const arr = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+  const objUrl = URL.createObjectURL(new Blob([arr], { type: mime }))
   const a = document.createElement('a')
-  a.href = url
+  a.href = objUrl
   a.download = filename
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(objUrl), 1000)
 }
 
 // ---------- 文档级操作 ----------
