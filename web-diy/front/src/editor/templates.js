@@ -213,23 +213,53 @@ function mulberry (a) {
 }
 
 const digitCache = {}
-// 绘制灰色压缩数字位图：先量墨迹包围盒再平移，保证数字上下左右居中；
-// 槽位按行密铺整个墨迹区域（照片马赛克填满笔画），边界槽由 doc 级蒙版沿轮廓裁剪
+// 绘制灰色胖体数字位图：复刻参考站体态（宽高比≈0.65~0.74、笔画肥厚）——
+// Segoe UI Black 自然比例最接近，双向独立缩放 fit 到胖盒（单 340×500 / 双 396×430）；
+// 先量墨迹包围盒再平移居中；槽位行密铺填满笔画，边界槽由 doc 级蒙版沿轮廓裁剪
+const DIGIT_FONT = '900 880px "Segoe UI Black", "Arial Black", Arial, sans-serif'
 function digitArt (n) {
   if (digitCache[n]) return digitCache[n]
   const c = document.createElement('canvas')
   c.width = PAGE_W
   c.height = PAGE_H
   const g = c.getContext('2d', { willReadFrequently: true })
+  // 先以自然比例在大试绘布上量墨迹原始宽高（双数字 880px 超页宽，小布会量到裁切后的假宽度）
+  const pc = document.createElement('canvas')
+  pc.width = 2000
+  pc.height = 1200
+  const pg = pc.getContext('2d', { willReadFrequently: true })
+  pg.font = DIGIT_FONT
+  pg.textAlign = 'center'
+  pg.textBaseline = 'middle'
+  pg.fillStyle = '#c9c9c9'
+  pg.fillText(String(n), 1000, 600)
+  const pre = (() => {
+    const d = pg.getImageData(0, 0, 2000, 1200).data
+    let minX = 2000, maxX = 0, minY = 1200, maxY = 0
+    for (let y = 0; y < 1200; y++) {
+      for (let x = 0; x < 2000; x++) {
+        if (d[(y * 2000 + x) * 4 + 3] > 128) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    return { w: maxX - minX + 1, h: maxY - minY + 1 }
+  })()
+  const small = n >= 10
+  const boxW = small ? 396 : 340
+  const boxH = small ? 430 : 500
+  const sx = Math.min(1.35, boxW / pre.w)
+  const sy = boxH / pre.h
   const draw = (tx, ty, stroke) => {
     g.save()
-    g.font = '900 880px "Arial Black", Arial, sans-serif'
+    g.font = DIGIT_FONT
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    const w0 = g.measureText(String(n)).width
-    const sx = Math.min(1, 370 / w0)
     g.translate(tx, ty)
-    g.scale(sx, 1)
+    g.scale(sx, sy)
     if (stroke) {
       g.strokeStyle = '#d9b36a'
       g.lineWidth = 4 / sx
@@ -280,22 +310,19 @@ function digitArt (n) {
   oc.height = PAGE_H
   const og = oc.getContext('2d')
   og.save()
-  og.font = '900 880px "Arial Black", Arial, sans-serif'
+  og.font = DIGIT_FONT
   og.textAlign = 'center'
   og.textBaseline = 'middle'
-  const ow = og.measureText(String(n)).width
-  const osx = Math.min(1, 370 / ow)
   og.translate(tx, ty)
-  og.scale(osx, 1)
+  og.scale(sx, sy)
   og.strokeStyle = '#d9b36a'
-  og.lineWidth = 4 / osx
+  og.lineWidth = 4 / sx
   og.strokeText(String(n), 0, 0)
   og.restore()
   const outline = oc.toDataURL('image/png')
   // 行密铺：行高固定，行内横/竖版单元格无缝拼接，覆盖率达标即入槽；
   // 迭代调整单元格面积使槽位数精确等于 want（单数字 16 张填满，人像够大）
   const rndSeed = n * 7919 + 13
-  const small = n >= 10
   const want = small ? 20 : 16
   const overlap = (x, y, w, h) => {
     let hit = 0
@@ -313,7 +340,7 @@ function digitArt (n) {
       let x = box.minX - rnd() * cw * 0.6
       while (x < box.maxX) {
         const w = rnd() < 0.38 ? cw * 0.62 : cw
-        if (overlap(x, y, w, ch) >= 0.35) {
+        if (overlap(x, y, w, ch) >= 0.15) {
           out.push({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(ch) })
         }
         x += w
@@ -324,10 +351,23 @@ function digitArt (n) {
   let cellArea = box.area / want
   let cw = Math.sqrt(cellArea * 1.28)
   let slots = tile(cw, cw / 1.28)
-  for (let attempt = 0; attempt < 6 && slots.length !== want; attempt++) {
-    cellArea *= slots.length / want
+  // 阻尼迭代收敛槽位数到精确 want（避免 15/17 振荡不命中 16）
+  for (let attempt = 0; attempt < 10 && slots.length !== want; attempt++) {
+    cellArea *= 1 + (slots.length - want) / want * 0.6
     cw = Math.sqrt(cellArea * 1.28)
     slots = tile(cw, cw / 1.28)
+  }
+  // 微调步长兜底：阻尼迭代后仍差 1 槽时试小步长取更近者
+  for (const f of [1.02, 1.04, 1.06, 1.08, 1.1, 1.12, 0.98, 0.96, 0.94, 0.92, 0.9]) {
+    if (slots.length === want) break
+    const ca = cellArea * f
+    const w2 = Math.sqrt(ca * 1.28)
+    const s2 = tile(w2, w2 / 1.28)
+    if (Math.abs(s2.length - want) < Math.abs(slots.length - want)) {
+      cellArea = ca
+      cw = w2
+      slots = s2
+    }
   }
   const art = { src, outline, slots }
   digitCache[n] = art
@@ -352,7 +392,7 @@ function digitLayout (n) {
       col('慢慢走 慢慢爱\n把日子过成诗\n最初的心不变\n最远的路一起', 452, 16)
     ],
     decors: [
-      { assetId: 'crown', x: 320, y: 42, w: 62, h: 62, angle: 18 },
+      { assetId: 'crown', x: 330, y: 96, w: 62, h: 62, angle: 18 },
       { assetId: 'heart', x: 488, y: 104, w: 34, h: 34 },
       { assetId: 'frame-line', x: 435, y: 232, w: 140, h: 26 },
       { assetId: 'couple', x: 448, y: 330, w: 110, h: 110 },
