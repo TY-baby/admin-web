@@ -373,3 +373,19 @@ docker-compose ps 看 db 是否 healthy。后端有 20 次 x 3 秒的重试等�
 
 构建时 style0 export warning 为 vue-loader 17 + Vue 2.7 组合的表面提示，
 CSS 正常产出（与 web-front 现有组合一致），不影响样式与功能。
+
+### 8. HTTPS（宿主机 nginx TLS 终结）
+
+架构：宿主机 nginx 监听 80/443，反代到前端容器回环端口 127.0.0.1:8080
+（docker-compose.yml 中 frontend 不再直接占 80）。域名 HTTP 301 到 HTTPS，IP 直连 HTTP 保持可用。
+配置文件入库：nginx/base-room-https.conf（含安装与签发命令注释）。
+
+    # 证书（Let's Encrypt，certbot webroot 经 80 口 ACME 挑战）
+    certbot certificates                          # 查看有效期
+    certbot renew --dry-run                       # 续期演练
+    systemctl list-timers certbot.timer           # 自动续期定时器
+    # 续期成功后自动 reload 宿主机 nginx：
+    # /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+
+注意：腾讯云安全组需放行 443；容器重建（deploy.sh）不影响宿主机 nginx 与证书。
+HTTP 站点下载时 Chrome 的 insecure connection 提示在上 HTTPS 后消除。

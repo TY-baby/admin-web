@@ -20,7 +20,8 @@ services:
     container_name: diy-frontend
     restart: always
     ports:
-      - "80:80"
+      # 80/443 由宿主机 nginx 终结 TLS 后反代到此回环端口（见 nginx/base-room-https.conf）
+      - "127.0.0.1:8080:80"
     depends_on:
       - backend
     networks:
