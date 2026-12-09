@@ -129,6 +129,33 @@ export function verticalDisplay (lines) {
   return out.join('\n')
 }
 
+// 空槽占位：相机图标 + 「照片」小字；大槽额外保留虚线框
+function slotPlaceholder (s) {
+  const objs = []
+  if (Math.min(s.w, s.h) >= 120) {
+    objs.push(new fabric.Rect({
+      left: 0, top: 0, width: s.w, height: s.h,
+      fill: 'rgba(0,0,0,0.03)', stroke: '#bbbbbb', strokeWidth: 1.5,
+      strokeDashArray: [7, 5]
+    }))
+  }
+  const k = Math.max(0.6, Math.min(s.w, s.h) / 46)
+  const cx = s.w / 2
+  const cy = s.h / 2
+  objs.push(new fabric.Rect({ left: cx - 15 * k, top: cy - 10 * k, width: 30 * k, height: 20 * k, rx: 3 * k, ry: 3 * k, fill: '#8a8a8a' }))
+  objs.push(new fabric.Rect({ left: cx - 5 * k, top: cy - 14 * k, width: 10 * k, height: 5 * k, rx: 1.5 * k, ry: 1.5 * k, fill: '#8a8a8a' }))
+  objs.push(new fabric.Ellipse({ left: cx, top: cy, rx: 6.5 * k, ry: 6.5 * k, fill: '#e8e8e8', originX: 'center', originY: 'center' }))
+  objs.push(new fabric.Ellipse({ left: cx, top: cy, rx: 3.5 * k, ry: 3.5 * k, fill: '#8a8a8a', originX: 'center', originY: 'center' }))
+  objs.push(new fabric.Text('照片', {
+    left: cx, top: cy + 12 * k, fontSize: 9 * k, fill: '#999999',
+    originX: 'center', originY: 'top', fontFamily: '"Microsoft YaHei", sans-serif'
+  }))
+  return new fabric.Group(objs, {
+    left: s.x, top: s.y, originX: 'left', originY: 'top',
+    selectable: false, evented: false
+  })
+}
+
 const SELECT_STYLE = {
   borderColor: '#e64545',
   cornerColor: '#e64545',
@@ -257,19 +284,21 @@ class Engine {
       fill: bgFill, selectable: false, evented: false
     }))
 
-    // 空槽虚线框
+    // 固定背景图（如数字轮廓）：先于空槽占位绘制，保证相机图标在轮廓之上
+    const imageJobs = doc.objects.filter(o => o.kind === 'image').map(o => this._imageObj(o))
+    const imageObjs = await Promise.all(imageJobs)
+    if (isMain && token !== this._renderToken) return
+    imageObjs.filter(Boolean).forEach(ob => canvas.add(ob))
+
+    // 空槽占位：相机图标 + 照片小字（大槽保留虚线框）
     const filled = new Set(doc.objects.filter(o => o.kind === 'photo' && o.slotIndex != null).map(o => o.slotIndex))
     doc.slots.forEach((s, i) => {
       if (filled.has(i)) return
-      canvas.add(new fabric.Rect({
-        left: s.x, top: s.y, width: s.w, height: s.h,
-        fill: 'rgba(0,0,0,0.03)', stroke: '#bbbbbb', strokeWidth: 1.5,
-        strokeDashArray: [7, 5], selectable: false, evented: false
-      }))
+      canvas.add(slotPlaceholder(s))
     })
 
     // 对象（异步加载图片）
-    const jobs = doc.objects.map(async o => {
+    const jobs = doc.objects.filter(o => o.kind !== 'image').map(async o => {
       if (o.kind === 'photo') return this._photoObj(o, doc)
       if (o.kind === 'decor') return this._decorObj(o)
       return this._textObj(o)
@@ -306,6 +335,17 @@ class Engine {
     return group
   }
 
+  async _imageObj (o) {
+    const img = await loadImage(o.src)
+    const ob = new fabric.Image(img, {
+      left: o.x, top: o.y, originX: 'left', originY: 'top',
+      selectable: false, evented: false
+    })
+    ob.scaleX = o.w / img.naturalWidth
+    ob.scaleY = o.h / img.naturalHeight
+    return ob
+  }
+
   async _decorObj (o) {
     const img = await loadDecorPng(o.assetId)
     if (!img) return null
@@ -338,7 +378,7 @@ class Engine {
       strokeWidth: o.stroke ? 1.5 : 0,
       angle: o.angle || 0,
       editable: !o.vertical,
-      textAlign: o.vertical ? 'center' : 'left',
+      textAlign: o.align || (o.vertical ? 'center' : 'left'),
       lineHeight: 1.15,
       charSpacing: o.vertical ? 0 : 20,
       ...SELECT_STYLE

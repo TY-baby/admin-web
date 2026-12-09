@@ -21,6 +21,7 @@
             <img v-if="thumbs[t.id]" :src="thumbs[t.id]" />
             <div v-else class="ph">加载中</div>
             <div class="tpl-name">{{ t.name }}</div>
+            <div class="tpl-count">照片数:{{ t.slots.length }}</div>
           </div>
         </div>
         <div class="more">
@@ -151,6 +152,7 @@ export default {
   justify-content: center;
 }
 .tpl-name { margin-top: 4px; color: #555; }
+.tpl-count { margin-top: 2px; color: #999; font-size: 12px; }
 .more { text-align: center; padding: 20px 0; }
 .more a { color: #2196f3; font-size: 13px; }
 .no-more { color: #bbb; }

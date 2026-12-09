@@ -199,9 +199,126 @@ function layoutFor (cat, variant) {
   }
 }
 
-// 生成全部模板：每分类 2 个变体
+// ---------- 数字轮廓模板（周年纪念 1~12） ----------
+const CN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
+
+// 可复现随机数：同一数字每次生成的槽位布局一致
+function mulberry (a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0
+    let t = Math.imul(a ^ a >>> 15, 1 | a)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+
+const digitCache = {}
+// 绘制灰色压缩数字位图，并在同一位图上做命中测试散布照片槽
+function digitArt (n) {
+  if (digitCache[n]) return digitCache[n]
+  const c = document.createElement('canvas')
+  c.width = PAGE_W
+  c.height = PAGE_H
+  const g = c.getContext('2d')
+  g.font = '900 880px "Arial Black", Arial, sans-serif'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  const w0 = g.measureText(String(n)).width
+  const sx = Math.min(1, 370 / w0)
+  g.save()
+  g.translate(215, 385)
+  g.scale(sx, 1)
+  g.fillStyle = '#c9c9c9'
+  g.fillText(String(n), 0, 0)
+  g.restore()
+  const data = g.getImageData(0, 0, PAGE_W, PAGE_H).data
+  const inside = (x, y) => {
+    const xi = Math.round(x)
+    const yi = Math.round(y)
+    if (xi < 0 || yi < 0 || xi >= PAGE_W || yi >= PAGE_H) return false
+    return data[(yi * PAGE_W + xi) * 4 + 3] > 128
+  }
+  const rnd = mulberry(n * 7919 + 13)
+  // 双数字压缩后笔画细：用小槽 + 密候选网格才能放满 20 槽
+  const small = n >= 10
+  const step = small ? 30 : 38
+  const cands = []
+  for (let y = 70; y <= 700; y += step) {
+    for (let x = 45; x <= 390; x += step) {
+      cands.push([x + (rnd() - 0.5) * 16, y + (rnd() - 0.5) * 16])
+    }
+  }
+  for (let i = cands.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1))
+    const tmp = cands[i]; cands[i] = cands[j]; cands[j] = tmp
+  }
+  const target = small ? 20 : 13
+  const gap = small ? 3 : 4
+  const inset = small ? 2 : 3
+  const slots = []
+  for (const [cx, cy] of cands) {
+    if (slots.length >= target) break
+    const horiz = rnd() < 0.55
+    const w = horiz ? (small ? 36 : 44) : (small ? 26 : 32)
+    const h = horiz ? (small ? 26 : 32) : (small ? 36 : 44)
+    const x = cx - w / 2
+    const y = cy - h / 2
+    const pts = [[cx, cy], [x + inset, y + inset], [x + w - inset, y + inset], [x + inset, y + h - inset], [x + w - inset, y + h - inset]]
+    if (!pts.every(p => inside(p[0], p[1]))) continue
+    if (slots.some(s => x < s.x + s.w + gap && s.x < x + w + gap && y < s.y + s.h + gap && s.y < y + h + gap)) continue
+    slots.push({ x: Math.round(x), y: Math.round(y), w, h })
+  }
+  const art = { src: c.toDataURL('image/png'), slots }
+  digitCache[n] = art
+  return art
+}
+
+// 数字版式：左侧数字轮廓 + 内部散槽，右侧纪念日文案列（文案原创）
+function digitLayout (n) {
+  const art = digitArt(n)
+  const col = (text, y, fontSize, extra = {}) => txt(text, 415, y, fontSize, '#333333', { w: 180, align: 'center', ...extra })
+  return {
+    slots: art.slots,
+    images: [{ src: art.src, x: 0, y: 0, w: PAGE_W, h: PAGE_H }],
+    texts: [
+      col(CN[n - 1] + '周年纪念日', 60, 28, { bold: true, color: '#1a1a1a' }),
+      col('牵手走过第' + n + '年\n粗茶淡饭也香甜\n平平淡淡亦浪漫', 150, 16),
+      col('愿往后的日子\n温柔且坚定', 268, 16),
+      col('慢慢走 慢慢爱\n把日子过成诗\n最初的心不变\n最远的路一起', 452, 16)
+    ],
+    decors: [
+      { assetId: 'crown', x: 320, y: 42, w: 62, h: 62, angle: 18 },
+      { assetId: 'heart', x: 488, y: 104, w: 34, h: 34 },
+      { assetId: 'frame-line', x: 435, y: 232, w: 140, h: 26 },
+      { assetId: 'couple', x: 448, y: 330, w: 110, h: 110 },
+      { assetId: 'heart', x: 416, y: 470, w: 20, h: 20 },
+      { assetId: 'heart', x: 560, y: 452, w: 26, h: 26, angle: -12 },
+      { assetId: 'heart', x: 420, y: 500, w: 16, h: 16 }
+    ]
+  }
+}
+
+// 生成全部模板：周年纪念为 12 个数字模板，其余每分类 2 个变体
 export const TEMPLATES = []
 CATEGORIES.forEach((cat, ci) => {
+  if (cat === '周年纪念') {
+    for (let n = 1; n <= 12; n++) {
+      const lay = digitLayout(n)
+      TEMPLATES.push({
+        id: 'tpl_' + ci + '_' + n,
+        name: CN[n - 1] + '周年',
+        cat,
+        bg: { type: 'color', value: '#ffffff' },
+        slots: lay.slots,
+        texts: lay.texts,
+        decors: lay.decors,
+        images: lay.images,
+        mask: null,
+        frame: null
+      })
+    }
+    return
+  }
   for (let v = 0; v < 2; v++) {
     const lay = layoutFor(cat, v)
     TEMPLATES.push({
@@ -212,6 +329,7 @@ CATEGORIES.forEach((cat, ci) => {
       slots: lay.slots,
       texts: lay.texts,
       decors: lay.decors,
+      images: lay.images || [],
       mask: lay.mask || null,
       frame: lay.frame || null
     })
@@ -241,6 +359,7 @@ export function templateToPage (tpl) {
     mask: tpl.mask || null,
     frame: tpl.frame || null,
     objects: [
+      ...(tpl.images || []).map(im => ({ ...im, kind: 'image', id: nextId('img') })),
       ...tpl.texts.map(t => ({ ...t, id: nextId('tx') })),
       ...tpl.decors.map(d => ({ ...d, kind: 'decor', id: nextId('dc') }))
     ]
