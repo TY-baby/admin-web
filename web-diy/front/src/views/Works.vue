@@ -27,7 +27,7 @@
 </template>
 
 <script>
-import { state, toast, saveDraft } from '../store'
+import { state, toast, saveDraft, clearDraft } from '../store'
 import { api } from '../api'
 import { bus } from '../bus'
 
@@ -56,7 +56,9 @@ export default {
         state.workName = full.name
         state.templateId = d.templateId || null
         state.selectedId = null
-        saveDraft()
+        // 大作品超出 localStorage 配额时草稿存不下：清掉旧草稿，
+        // 避免 Editor 首开 loadDraft 用旧布局覆盖刚加载的作品
+        if (!saveDraft()) clearDraft()
         bus.$emit('page-change')
         this.$router.push('/2')
       } catch (e) {

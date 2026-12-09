@@ -92,7 +92,7 @@ export function readPhotoFile (file) {
   })
 }
 
-// 草稿自动暂存（刷新不丢）
+// 草稿自动暂存（刷新不丢）；超出配额时返回 false 由调用方降级
 const DRAFT_KEY = 'diy_draft_v1'
 export function saveDraft () {
   try {
@@ -104,7 +104,12 @@ export function saveDraft () {
       workName: state.workName,
       templateId: state.templateId
     }))
+    return true
   } catch (e) { /* 超出配额时忽略 */ }
+  return false
+}
+export function clearDraft () {
+  try { localStorage.removeItem(DRAFT_KEY) } catch (e) { /* 忽略 */ }
 }
 export function loadDraft () {
   try {

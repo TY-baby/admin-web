@@ -213,62 +213,123 @@ function mulberry (a) {
 }
 
 const digitCache = {}
-// 绘制灰色压缩数字位图，并在同一位图上做命中测试散布照片槽
+// 绘制灰色压缩数字位图：先量墨迹包围盒再平移，保证数字上下左右居中；
+// 槽位按行密铺整个墨迹区域（照片马赛克填满笔画），边界槽由 doc 级蒙版沿轮廓裁剪
 function digitArt (n) {
   if (digitCache[n]) return digitCache[n]
   const c = document.createElement('canvas')
   c.width = PAGE_W
   c.height = PAGE_H
-  const g = c.getContext('2d')
-  g.font = '900 880px "Arial Black", Arial, sans-serif'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  const w0 = g.measureText(String(n)).width
-  const sx = Math.min(1, 370 / w0)
-  g.save()
-  g.translate(215, 385)
-  g.scale(sx, 1)
-  g.fillStyle = '#c9c9c9'
-  g.fillText(String(n), 0, 0)
-  g.restore()
-  const data = g.getImageData(0, 0, PAGE_W, PAGE_H).data
+  const g = c.getContext('2d', { willReadFrequently: true })
+  const draw = (tx, ty, stroke) => {
+    g.save()
+    g.font = '900 880px "Arial Black", Arial, sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    const w0 = g.measureText(String(n)).width
+    const sx = Math.min(1, 370 / w0)
+    g.translate(tx, ty)
+    g.scale(sx, 1)
+    if (stroke) {
+      g.strokeStyle = '#d9b36a'
+      g.lineWidth = 4 / sx
+      g.strokeText(String(n), 0, 0)
+    } else {
+      g.fillStyle = '#c9c9c9'
+      g.fillText(String(n), 0, 0)
+    }
+    g.restore()
+  }
+  const scan = () => {
+    const data = g.getImageData(0, 0, PAGE_W, PAGE_H).data
+    let minX = PAGE_W, maxX = 0, minY = PAGE_H, maxY = 0, area = 0
+    for (let y = 0; y < PAGE_H; y++) {
+      for (let x = 0; x < PAGE_W; x++) {
+        if (data[(y * PAGE_W + x) * 4 + 3] > 128) {
+          area++
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    return { minX, maxX, minY, maxY, area, data }
+  }
+  draw(215, 385, false)
+  let box = scan()
+  // 墨迹中心迭代对齐到数字区中心（215, PAGE_H/2），消除字体基线/光栅化带来的偏移
+  let tx = 215, ty = 385
+  for (let pass = 0; pass < 3; pass++) {
+    tx += 215 - (box.minX + box.maxX) / 2
+    ty += PAGE_H / 2 - (box.minY + box.maxY) / 2
+    g.clearRect(0, 0, PAGE_W, PAGE_H)
+    draw(tx, ty, false)
+    box = scan()
+  }
   const inside = (x, y) => {
     const xi = Math.round(x)
     const yi = Math.round(y)
     if (xi < 0 || yi < 0 || xi >= PAGE_W || yi >= PAGE_H) return false
-    return data[(yi * PAGE_W + xi) * 4 + 3] > 128
+    return box.data[(yi * PAGE_W + xi) * 4 + 3] > 128
   }
-  const rnd = mulberry(n * 7919 + 13)
-  // 双数字压缩后笔画细：用小槽 + 密候选网格才能放满 20 槽
+  const src = c.toDataURL('image/png')
+  // 顶层金色描边：照片马赛克之外的轮廓线
+  const oc = document.createElement('canvas')
+  oc.width = PAGE_W
+  oc.height = PAGE_H
+  const og = oc.getContext('2d')
+  og.save()
+  og.font = '900 880px "Arial Black", Arial, sans-serif'
+  og.textAlign = 'center'
+  og.textBaseline = 'middle'
+  const ow = og.measureText(String(n)).width
+  const osx = Math.min(1, 370 / ow)
+  og.translate(tx, ty)
+  og.scale(osx, 1)
+  og.strokeStyle = '#d9b36a'
+  og.lineWidth = 4 / osx
+  og.strokeText(String(n), 0, 0)
+  og.restore()
+  const outline = oc.toDataURL('image/png')
+  // 行密铺：行高固定，行内横/竖版单元格无缝拼接，覆盖率达标即入槽；
+  // 迭代调整单元格面积使槽位数精确等于 want（单数字 16 张填满，人像够大）
+  const rndSeed = n * 7919 + 13
   const small = n >= 10
-  const step = small ? 30 : 38
-  const cands = []
-  for (let y = 70; y <= 700; y += step) {
-    for (let x = 45; x <= 390; x += step) {
-      cands.push([x + (rnd() - 0.5) * 16, y + (rnd() - 0.5) * 16])
+  const want = small ? 20 : 16
+  const overlap = (x, y, w, h) => {
+    let hit = 0
+    for (let iy = 0; iy < 5; iy++) {
+      for (let ix = 0; ix < 5; ix++) {
+        if (inside(x + w * (ix + 0.5) / 5, y + h * (iy + 0.5) / 5)) hit++
+      }
     }
+    return hit / 25
   }
-  for (let i = cands.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1))
-    const tmp = cands[i]; cands[i] = cands[j]; cands[j] = tmp
+  const tile = (cw, ch) => {
+    const rnd = mulberry(rndSeed)
+    const out = []
+    for (let y = box.minY; y < box.maxY; y += ch) {
+      let x = box.minX - rnd() * cw * 0.6
+      while (x < box.maxX) {
+        const w = rnd() < 0.38 ? cw * 0.62 : cw
+        if (overlap(x, y, w, ch) >= 0.35) {
+          out.push({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(ch) })
+        }
+        x += w
+      }
+    }
+    return out
   }
-  const target = small ? 20 : 13
-  const gap = small ? 3 : 4
-  const inset = small ? 2 : 3
-  const slots = []
-  for (const [cx, cy] of cands) {
-    if (slots.length >= target) break
-    const horiz = rnd() < 0.55
-    const w = horiz ? (small ? 36 : 44) : (small ? 26 : 32)
-    const h = horiz ? (small ? 26 : 32) : (small ? 36 : 44)
-    const x = cx - w / 2
-    const y = cy - h / 2
-    const pts = [[cx, cy], [x + inset, y + inset], [x + w - inset, y + inset], [x + inset, y + h - inset], [x + w - inset, y + h - inset]]
-    if (!pts.every(p => inside(p[0], p[1]))) continue
-    if (slots.some(s => x < s.x + s.w + gap && s.x < x + w + gap && y < s.y + s.h + gap && s.y < y + h + gap)) continue
-    slots.push({ x: Math.round(x), y: Math.round(y), w, h })
+  let cellArea = box.area / want
+  let cw = Math.sqrt(cellArea * 1.28)
+  let slots = tile(cw, cw / 1.28)
+  for (let attempt = 0; attempt < 6 && slots.length !== want; attempt++) {
+    cellArea *= slots.length / want
+    cw = Math.sqrt(cellArea * 1.28)
+    slots = tile(cw, cw / 1.28)
   }
-  const art = { src: c.toDataURL('image/png'), slots }
+  const art = { src, outline, slots }
   digitCache[n] = art
   return art
 }
@@ -279,7 +340,11 @@ function digitLayout (n) {
   const col = (text, y, fontSize, extra = {}) => txt(text, 415, y, fontSize, '#333333', { w: 180, align: 'center', ...extra })
   return {
     slots: art.slots,
-    images: [{ src: art.src, x: 0, y: 0, w: PAGE_W, h: PAGE_H }],
+    images: [
+      { src: art.src, x: 0, y: 0, w: PAGE_W, h: PAGE_H },
+      { src: art.outline, x: 0, y: 0, w: PAGE_W, h: PAGE_H, top: true }
+    ],
+    digitMask: art.src,
     texts: [
       col(CN[n - 1] + '周年纪念日', 60, 28, { bold: true, color: '#1a1a1a' }),
       col('牵手走过第' + n + '年\n粗茶淡饭也香甜\n平平淡淡亦浪漫', 150, 16),
@@ -313,6 +378,7 @@ CATEGORIES.forEach((cat, ci) => {
         texts: lay.texts,
         decors: lay.decors,
         images: lay.images,
+        digitMask: lay.digitMask || null,
         mask: null,
         frame: null
       })
@@ -356,6 +422,7 @@ export function templateToPage (tpl) {
     id: nextId('page'),
     bg: JSON.parse(JSON.stringify(tpl.bg)),
     slots: tpl.slots.map(s => ({ ...s })),
+    digitMask: tpl.digitMask || null,
     mask: tpl.mask || null,
     frame: tpl.frame || null,
     objects: [

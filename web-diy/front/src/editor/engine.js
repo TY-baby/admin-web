@@ -156,6 +156,13 @@ function slotPlaceholder (s) {
   })
 }
 
+// doc 级蒙版（数字轮廓）：absolutePositioned 使裁剪固定在页面坐标，不随对象移动
+function maskClip (img) {
+  return new fabric.Image(img, {
+    left: 0, top: 0, absolutePositioned: true, selectable: false, evented: false
+  })
+}
+
 const SELECT_STYLE = {
   borderColor: '#e64545',
   cornerColor: '#e64545',
@@ -285,18 +292,22 @@ class Engine {
       fill: bgFill, selectable: false, evented: false
     }))
 
-    // 固定背景图（如数字轮廓）：先于空槽占位绘制，保证相机图标在轮廓之上
-    const imageJobs = doc.objects.filter(o => o.kind === 'image').map(o => this._imageObj(o))
-    const imageObjs = await Promise.all(imageJobs)
+    // 固定背景图（如数字轮廓）：先于空槽占位绘制；top:true 的描边图最后绘制压在照片之上
+    const imageAll = doc.objects.filter(o => o.kind === 'image')
+    const bottomObjs = await Promise.all(imageAll.filter(o => !o.top).map(o => this._imageObj(o)))
     if (isMain && token !== this._renderToken) return
-    imageObjs.filter(Boolean).forEach(ob => canvas.add(ob))
+    bottomObjs.filter(Boolean).forEach(ob => canvas.add(ob))
 
-    // 空槽占位：相机图标 + 照片小字（大槽保留虚线框）
+    // 空槽占位：相机图标 + 照片小字（大槽保留虚线框）；数字模板沿轮廓裁剪
     if (!opts.hidePlaceholder) {
       const filled = new Set(doc.objects.filter(o => o.kind === 'photo' && o.slotIndex != null).map(o => o.slotIndex))
+      const maskImg = doc.digitMask ? await loadImage(doc.digitMask) : null
+      if (isMain && token !== this._renderToken) return
       doc.slots.forEach((s, i) => {
         if (filled.has(i)) return
-        canvas.add(slotPlaceholder(s))
+        const ph = slotPlaceholder(s)
+        if (maskImg) ph.clipPath = maskClip(maskImg)
+        canvas.add(ph)
       })
     }
 
@@ -309,6 +320,9 @@ class Engine {
     const objs = await Promise.all(jobs)
     if (isMain && token !== this._renderToken) return
     objs.filter(Boolean).forEach(ob => canvas.add(ob))
+    const topObjs = await Promise.all(imageAll.filter(o => o.top).map(o => this._imageObj(o)))
+    if (isMain && token !== this._renderToken) return
+    topObjs.filter(Boolean).forEach(ob => canvas.add(ob))
     canvas.requestRenderAll()
   }
 
@@ -335,6 +349,11 @@ class Engine {
     })
     group.diyId = o.id
     group.diyKind = 'photo'
+    // 数字模板：照片马赛克沿数字轮廓裁剪，边界槽不露出笔画外
+    if (doc.digitMask) {
+      const m = await loadImage(doc.digitMask)
+      group.clipPath = maskClip(m)
+    }
     return group
   }
 
@@ -463,10 +482,14 @@ export function addPhotoObj (doc, photo, slotIndex) {
 export function smartLayout (doc, photos) {
   const filled = new Set(doc.objects.filter(o => o.kind === 'photo' && o.slotIndex != null).map(o => o.slotIndex))
   const empty = doc.slots.map((s, i) => ({ s, i })).filter(x => !filled.has(x.i))
-  const pool = photos.slice()
+  let pool = photos.slice()
   let n = 0
   empty.forEach(({ s, i }) => {
-    if (!pool.length) return
+    // 照片不够时循环复用，保证马赛克每个缝隙都填满
+    if (!pool.length) {
+      if (!photos.length) return
+      pool = photos.slice()
+    }
     const wantH = s.w >= s.h
     let idx = pool.findIndex(p => (p.orient === 'h') === wantH)
     if (idx < 0) idx = 0
